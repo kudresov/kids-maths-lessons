@@ -451,8 +451,8 @@
   }
   function spotTenth(rng) {
     var who = pick(rng, NAMES), k = rint(rng, 1, 9);
-    return { kind: 'spot', prompt: who + ' wrote <b>' + k + '/10</b> as a decimal. Tap the line where it goes wrong.', visual: barsSvg(0, k), lines: [k + '/10 means ' + pl(k, 'tenth') + '.', 'Tenths go in the first place after the point.', 'So ' + who + ' writes ' + k + '/10 as ' + k + '.10.'], answer: 2,
-      hint: 'Is the 10 from the bottom of the fraction written in the decimal?', cue: 'How many digits do we need after the point for tenths?', answerText: 'line 3', tag: 'fraction digits copied',
+    return { kind: 'spot', prompt: who + ' wrote <b>' + k + '/10</b> as a decimal. Tap the step where it goes wrong.', visual: barsSvg(0, k), lines: [k + '/10 means ' + pl(k, 'tenth') + '.', 'Tenths go in the first place after the point.', 'So ' + who + ' writes ' + k + '/10 as ' + k + '.10.'], answer: 2,
+      hint: 'Is the 10 from the bottom of the fraction written in the decimal?', cue: 'How many digits do we need after the point for tenths?', answerText: 'step 3', tag: 'fraction digits copied',
       worked: 'The bottom number 10 only tells us the place. ' + k + '/10 = <b>0.' + k + '</b>' };
   }
 
@@ -481,8 +481,8 @@
   }
   function spotHund(rng) {
     var who = pick(rng, NAMES), h = rint(rng, 1, 9);
-    return { kind: 'spot', prompt: who + ' writes <b>' + pl(h, 'hundredth') + '</b> as a decimal. Tap the line where it goes wrong.', lines: [h + ' hundredths means ' + h + ' of the 100 tiny pieces.', who + ' writes the ' + h + ' straight after the point: 0.' + h + '.', 'So ' + h + ' hundredths = 0.' + h + '.'], answer: 1,
-      hint: 'Which place is straight after the point? Is it hundredths?', cue: 'Straight after the point is the tenths place.', answerText: 'line 2', tag: 'tenths/hundredths swapped',
+    return { kind: 'spot', prompt: who + ' writes <b>' + pl(h, 'hundredth') + '</b> as a decimal. Tap the step where it goes wrong.', lines: [h + ' hundredths means ' + h + ' of the 100 tiny pieces.', who + ' writes the ' + h + ' straight after the point: 0.' + h + '.', 'So ' + h + ' hundredths = 0.' + h + '.'], answer: 1,
+      hint: 'Which place is straight after the point? Is it hundredths?', cue: 'Straight after the point is the tenths place.', answerText: 'step 2', tag: 'tenths/hundredths swapped',
       worked: 'The first place after the point is tenths, so ' + who + ' needs a 0 there first. ' + h + ' hundredths = <b>0.0' + h + '</b>' };
   }
   function tenthsToHund(rng) {
@@ -517,8 +517,8 @@
   var readArrow = readArrowFrom(NLCFG), readArrowEasy = readArrowFrom(NLCFG.slice(0, 4));
   function spotLine(rng) {
     var c = pick(rng, NLCFG.slice(0, 4)), who = pick(rng, NAMES), j = (c.b - c.a) / c.n, p = rint(rng, 2, c.n - 1);
-    return { kind: 'spot', prompt: who + ' reads the arrow. Tap the line where it goes wrong.', visual: nlSvg({ a: c.a, b: c.b, n: c.n, labels: 'ends', arrow: p }), lines: ['The line goes from ' + dec(c.a) + ' to ' + dec(c.b) + ' and has ' + c.n + ' jumps.', 'So each jump is ' + dec(c.b - c.a) + ' ÷ ' + c.n + ' = ' + dec(j) + '.', 'The arrow is ' + p + ' jumps along, so it points to ' + p + '.'], answer: 2,
-      hint: 'Each jump is worth ' + dec(j) + '. Is the arrow at the number of jumps, or at what the jumps add up to?', cue: 'What are the jumps worth?', answerText: 'line 3', tag: 'counted jumps, not value',
+    return { kind: 'spot', prompt: who + ' reads the arrow. Tap the step where it goes wrong.', visual: nlSvg({ a: c.a, b: c.b, n: c.n, labels: 'ends', arrow: p }), lines: ['The line goes from ' + dec(c.a) + ' to ' + dec(c.b) + ' and has ' + c.n + ' jumps.', 'So each jump is ' + dec(c.b - c.a) + ' ÷ ' + c.n + ' = ' + dec(j) + '.', 'The arrow is ' + p + ' jumps along, so it points to ' + p + '.'], answer: 2,
+      hint: 'Each jump is worth ' + dec(j) + '. Is the arrow at the number of jumps, or at what the jumps add up to?', cue: 'What are the jumps worth?', answerText: 'step 3', tag: 'counted jumps, not value',
       worked: p + ' jumps × ' + dec(j) + (c.a ? ' + ' + dec(c.a) : '') + ' = <b>' + dec(c.a + p * j) + '</b>' };
   }
   function placeTenth(rng) {
@@ -630,13 +630,13 @@
     var who = pick(rng, NAMES);
     if (rng() < 0.7) {
       var p = trapPair(rng), t = p[0] / 10, ab = p[1];
-      return { kind: 'spot', prompt: who + ' compares <b>0.' + t + '</b> and <b>0.' + ab + '</b>. Tap the line where it goes wrong.', lines: [who + ' writes 0.' + t + ' and 0.' + ab + '.', who + ' sees that ' + ab + ' is bigger than ' + t + '.', 'So ' + who + ' says 0.' + ab + ' is bigger than 0.' + t + '.'], answer: 1,
-        hint: 'Are the digits after the point whole numbers? Line up the points and fill with zeros before you compare.', cue: 'Fill the gap with a 0 so both have two places.', answerText: 'line 2', tag: 'longer-is-bigger',
+      return { kind: 'spot', prompt: who + ' compares <b>0.' + t + '</b> and <b>0.' + ab + '</b>. Tap the step where it goes wrong.', lines: [who + ' writes 0.' + t + ' and 0.' + ab + '.', who + ' sees that ' + ab + ' is bigger than ' + t + '.', 'So ' + who + ' says 0.' + ab + ' is bigger than 0.' + t + '.'], answer: 1,
+        hint: 'Are the digits after the point whole numbers? Line up the points and fill with zeros before you compare.', cue: 'Fill the gap with a 0 so both have two places.', answerText: 'step 2', tag: 'longer-is-bigger',
         worked: '0.' + t + ' = 0.' + t + '0, which is ' + t * 10 + ' hundredths. 0.' + ab + ' is ' + ab + ' hundredths. ' + t * 10 + ' &gt; ' + ab + ', so <b>0.' + t + '</b> is bigger.' };
     }
     var t2 = rint(rng, 1, 9);
-    return { kind: 'spot', prompt: who + ' compares <b>0.' + t2 + '</b> and <b>0.' + t2 + '0</b>. Tap the line where it goes wrong.', lines: [who + ' looks at 0.' + t2 + ' and 0.' + t2 + '0.', who + ' sees that ' + t2 + '0 is bigger than ' + t2 + '.', 'So ' + who + ' says 0.' + t2 + '0 is bigger than 0.' + t2 + '.'], answer: 1,
-      hint: 'What happens to a number when you add a 0 on the end after the point?', cue: 'Fill 0.' + t2 + ' with a zero to match.', answerText: 'line 2', tag: '0.10 vs 0.1',
+    return { kind: 'spot', prompt: who + ' compares <b>0.' + t2 + '</b> and <b>0.' + t2 + '0</b>. Tap the step where it goes wrong.', lines: [who + ' looks at 0.' + t2 + ' and 0.' + t2 + '0.', who + ' sees that ' + t2 + '0 is bigger than ' + t2 + '.', 'So ' + who + ' says 0.' + t2 + '0 is bigger than 0.' + t2 + '.'], answer: 1,
+      hint: 'What happens to a number when you add a 0 on the end after the point?', cue: 'Fill 0.' + t2 + ' with a zero to match.', answerText: 'step 2', tag: '0.10 vs 0.1',
       worked: '0.' + t2 + ' = ' + t2 + ' tenths = ' + t2 * 10 + ' hundredths = 0.' + t2 + '0. They are the <b>same</b> number: a zero on the end after the point changes nothing.' };
   }
 
@@ -687,8 +687,8 @@
   }
   function spotZero(rng) {
     var who = pick(rng, NAMES), h = rint(rng, 12, 99) * 10;
-    return { kind: 'spot', prompt: who + ' works out <b>' + dec(h) + ' × 10</b>. Tap the line where it goes wrong.', lines: [who + ' knows × 10 makes each digit 10 times bigger.', 'So the digits slide one place to the left.', 'So ' + dec(h) + ' × 10 = ' + dec(h) + '0.'], answer: 2,
-      hint: 'Does adding a 0 on the end after the point change the size of a decimal?', cue: 'Compare 0.5 and 0.50. Are they different?', answerText: 'line 3', tag: 'put a zero on the end',
+    return { kind: 'spot', prompt: who + ' works out <b>' + dec(h) + ' × 10</b>. Tap the step where it goes wrong.', lines: [who + ' knows × 10 makes each digit 10 times bigger.', 'So the digits slide one place to the left.', 'So ' + dec(h) + ' × 10 = ' + dec(h) + '0.'], answer: 2,
+      hint: 'Does adding a 0 on the end after the point change the size of a decimal?', cue: 'Compare 0.5 and 0.50. Are they different?', answerText: 'step 3', tag: 'put a zero on the end',
       worked: dec(h) + '0 is just ' + dec(h) + ' again! The digits slide left past the point: ' + dec(h) + ' × 10 = <b>' + dec(h * 10) + '</b>' };
   }
 
@@ -722,8 +722,8 @@
   function spotUnlined(rng) {
     var who = pick(rng, NAMES), a1 = rint(rng, 12, 99), b2 = rint(rng, 105, 999); if (b2 % 10 === 0) b2++;
     var A = { h: a1 * 10, dp: 1 }, B = { h: b2, dp: 2 }, wrong = (a1 + b2) / 100, S = A.h + B.h;
-    return { kind: 'spot', prompt: who + ' works out <b>' + dec(A.h) + ' + ' + dec(B.h) + '</b>. Tap the line where it goes wrong.', lines: [who + ' writes ' + dec(A.h) + ' under ' + dec(B.h) + ' with the <b>last digits</b> in a straight line.', 'Then ' + who + ' adds the digits: ' + a1 + ' + ' + b2 + ' = ' + (a1 + b2) + '.', 'The answer is ' + wrong + '.'], answer: 0,
-      hint: 'What should be in a straight line when we add decimals?', cue: 'Which lines up: the last digits, or the decimal points?', answerText: 'line 1', tag: 'point not lined up',
+    return { kind: 'spot', prompt: who + ' works out <b>' + dec(A.h) + ' + ' + dec(B.h) + '</b>. Tap the step where it goes wrong.', lines: [who + ' writes ' + dec(A.h) + ' under ' + dec(B.h) + ' with the <b>last digits</b> in a straight line.', 'Then ' + who + ' adds the digits: ' + a1 + ' + ' + b2 + ' = ' + (a1 + b2) + '.', 'The answer is ' + wrong + '.'], answer: 0,
+      hint: 'What should be in a straight line when we add decimals?', cue: 'Which lines up: the last digits, or the decimal points?', answerText: 'step 1', tag: 'point not lined up',
       worked: 'The <b>decimal points</b> must be lined up, not the last digits. ' + dec2(A.h) + ' + ' + dec2(B.h) + ' = <b>' + dec(S) + '</b>' + addTable(A, B, 99) };
   }
 

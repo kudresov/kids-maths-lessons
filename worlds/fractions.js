@@ -343,51 +343,51 @@
     if (allSame) wts[0] += 3;
     wts[0] = Math.max(wts[0], 1);
     var part = PART[d] || d + 'th';
-    return { kind: 'spot', prompt: who + ' cut a pizza into ' + d + ' pieces and put pepperoni on one. Look at the picture. Tap the line where ' + who + ' <b>first</b> goes wrong.', visual: unfairSvg(wts, 0),
+    return { kind: 'spot', prompt: who + ' cut a pizza into ' + d + ' pieces and put pepperoni on one. Look at the picture. Tap the step where ' + who + ' <b>first</b> goes wrong.', visual: unfairSvg(wts, 0),
       lines: ['The pizza is cut into ' + d + ' pieces.', 'So every piece is one ' + part + ' (1/' + d + ') of the pizza.', 'One piece has pepperoni, so 1/' + d + ' of the pizza has pepperoni.'], answer: 1,
-      hint: 'Look at the picture. Are all the pieces really the same size?', cue: 'Are the pieces equal?', answerText: 'line 2', tag: 'unequal parts',
+      hint: 'Look at the picture. Are all the pieces really the same size?', cue: 'Are the pieces equal?', answerText: 'step 2', tag: 'unequal parts',
       worked: 'Line 2 is wrong. Look at the picture: the pieces are <b>not the same size</b>, so they are not ' + part + 's. Fractions only work when the pieces are <b>equal</b>. The pepperoni piece is bigger than 1/' + d + '.' };
   }
   function spotSwapped(rng) {
     var who = pick(rng, NAMES), d = rint(rng, 4, 10), n = rint(rng, 2, d - 1);
-    return { kind: 'spot', prompt: who + ' wrote the fraction for the shaded pizza. Tap the line where ' + who + ' goes wrong.', visual: piesSvg(d, n, 'pizza'),
+    return { kind: 'spot', prompt: who + ' wrote the fraction for the shaded pizza. Tap the step where ' + who + ' goes wrong.', visual: piesSvg(d, n, 'pizza'),
       lines: ['The pizza is cut into ' + d + ' equal slices.', who + ' put pepperoni on ' + n + ' slices.', 'So ' + who + ' writes ' + d + '/' + n + ', with ' + d + ' on top.'], answer: 2,
-      hint: 'Which number goes on top: the slices you have, or the slices in the whole?', cue: 'Top: how many you have.', answerText: 'line 3', tag: 'top and bottom swapped',
+      hint: 'Which number goes on top: the slices you have, or the slices in the whole?', cue: 'Top: how many you have.', answerText: 'step 3', tag: 'top and bottom swapped',
       worked: 'The top number is the slices you have (' + n + '). The bottom number is the slices in the whole (' + d + '). So it is ' + fr(n, d) + '.' };
   }
   function spotBigBottom(rng) {
     var who = pick(rng, NAMES), a = rint(rng, 2, 6), b = a + rint(rng, 2, 6);
-    return { kind: 'spot', prompt: who + ' is comparing 1/' + a + ' and 1/' + b + ' of a pizza. Tap the line where ' + who + ' goes wrong.',
+    return { kind: 'spot', prompt: who + ' is comparing 1/' + a + ' and 1/' + b + ' of a pizza. Tap the step where ' + who + ' goes wrong.',
       lines: [who + ' cuts one pizza into ' + a + ' slices and another into ' + b + ' slices.', 'The second pizza has more slices.', 'More slices means bigger slices, so 1/' + b + ' is bigger than 1/' + a + '.'], answer: 2,
-      hint: 'If you share a pizza between more people, does each person get more or less?', cue: 'More slices: are they bigger or smaller?', answerText: 'line 3', tag: 'bigger denominator = bigger fraction',
+      hint: 'If you share a pizza between more people, does each person get more or less?', cue: 'More slices: are they bigger or smaller?', answerText: 'step 3', tag: 'bigger denominator = bigger fraction',
       worked: 'More slices means <b>smaller</b> slices. ' + b + ' is bigger than ' + a + ', so 1/' + b + ' is the <b>smaller</b> fraction.' + vis(barsRow([{ n: 1, d: a }, { n: 1, d: b }])) };
   }
   function spotSameTop(rng) {
     var who = pick(rng, ['Leo', 'Amara', 'Sam', 'Isla']), n = rint(rng, 1, 3), a = rint(rng, n + 1, 5), b = a + rint(rng, 2, 5);
-    return { kind: 'spot', prompt: who + ' compares ' + n + '/' + a + ' and ' + n + '/' + b + '. Tap the line where ' + who + ' goes wrong.',
+    return { kind: 'spot', prompt: who + ' compares ' + n + '/' + a + ' and ' + n + '/' + b + '. Tap the step where ' + who + ' goes wrong.',
       lines: ['Both fractions have ' + n + ' on top.', 'So both have ' + n + ' ' + s(n, 'piece', 'pieces') + '.', 'So ' + n + '/' + a + ' and ' + n + '/' + b + ' are the same size.'], answer: 2,
-      hint: 'The number of pieces is the same. What about the size of each piece?', cue: 'Are the pieces the same size?', answerText: 'line 3', tag: 'ignored the bottom number',
+      hint: 'The number of pieces is the same. What about the size of each piece?', cue: 'Are the pieces the same size?', answerText: 'step 3', tag: 'ignored the bottom number',
       worked: 'Same number of pieces, but the pieces are different sizes. Cut into ' + a + ' gives bigger pieces than ' + b + ', so ' + n + '/' + a + ' is bigger.' + vis(barsRow([{ n: n, d: a }, { n: n, d: b }])) };
   }
   function spotAddBoth(rng) {
     var who = pick(rng, NAMES), base = pick(rng, [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4]]), k = rint(rng, 1, 2), n = base[0], d = base[1];
-    return { kind: 'spot', prompt: who + ' tries to find a fraction equal to ' + n + '/' + d + '. Tap the line where ' + who + ' goes wrong.',
+    return { kind: 'spot', prompt: who + ' tries to find a fraction equal to ' + n + '/' + d + '. Tap the step where ' + who + ' goes wrong.',
       lines: [n + '/' + d + ' means ' + n + ' out of ' + d + ' equal pieces.', who + ' adds ' + k + ' to the top and ' + k + ' to the bottom.', 'So ' + n + '/' + d + ' = ' + (n + k) + '/' + (d + k) + '.'], answer: 1,
-      hint: 'To keep the same amount you cut every piece into the same number of smaller pieces. Is that adding or multiplying?', cue: 'Cutting every piece in two: add or multiply?', answerText: 'line 2', tag: 'added instead of multiplied',
+      hint: 'To keep the same amount you cut every piece into the same number of smaller pieces. Is that adding or multiplying?', cue: 'Cutting every piece in two: add or multiply?', answerText: 'step 2', tag: 'added instead of multiplied',
       worked: 'Adding changes the amount. To keep it equal, <b>multiply</b> the top and the bottom by the same number. For example ' + n + '/' + d + ' = ' + (n * 2) + '/' + (d * 2) + '.' };
   }
   function spotNotEqual(rng) {
     var who = pick(rng, NAMES), base = pick(rng, [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4]]), k = rint(rng, 2, 3), n = base[0], d = base[1];
-    return { kind: 'spot', prompt: who + ' compares ' + n + '/' + d + ' with ' + (n * k) + '/' + (d * k) + '. Tap the line where ' + who + ' goes wrong.',
+    return { kind: 'spot', prompt: who + ' compares ' + n + '/' + d + ' with ' + (n * k) + '/' + (d * k) + '. Tap the step where ' + who + ' goes wrong.',
       lines: [(n * k) + '/' + (d * k) + ' is ' + n + '/' + d + ', with every piece cut into ' + k + ' smaller pieces.', who + ' says: "' + (d * k) + ' is bigger than ' + d + '."', 'So ' + who + ' says ' + (n * k) + '/' + (d * k) + ' is the bigger amount.'], answer: 2,
-      hint: 'Cut every piece into smaller pieces, then take more of them. Do you have more pizza?', cue: 'Smaller pieces, more of them: same amount?', answerText: 'line 3', tag: 'bigger denominator = bigger fraction',
+      hint: 'Cut every piece into smaller pieces, then take more of them. Do you have more pizza?', cue: 'Smaller pieces, more of them: same amount?', answerText: 'step 3', tag: 'bigger denominator = bigger fraction',
       worked: 'They are <b>equal</b>. The pieces are ' + k + ' times smaller but you take ' + k + ' times as many.' + vis(barsRow([{ n: n, d: d }, { n: n * k, d: d * k }])) };
   }
   function spotLeftover(rng) {
     var who = pick(rng, NAMES), d = rint(rng, 3, 6), r = rint(rng, 1, d - 1), n = d + r;
-    return { kind: 'spot', prompt: who + ' changes ' + n + '/' + d + ' into whole pizzas and slices. Tap the line where ' + who + ' goes wrong.',
+    return { kind: 'spot', prompt: who + ' changes ' + n + '/' + d + ' into whole pizzas and slices. Tap the step where ' + who + ' goes wrong.',
       lines: [d + ' slices make 1 whole pizza.', who + ' has ' + n + ' slices. ' + d + ' of them make 1 whole pizza.', 'The other ' + n + ' slices are left over, so ' + n + '/' + d + ' = 1 whole and ' + n + '/' + d + '.'], answer: 2,
-      hint: 'You used up ' + d + ' slices to make the whole pizza. How many are left?', cue: 'Take away the slices you used.', answerText: 'line 3', tag: 'forgot to take away the whole',
+      hint: 'You used up ' + d + ' slices to make the whole pizza. How many are left?', cue: 'Take away the slices you used.', answerText: 'step 3', tag: 'forgot to take away the whole',
       worked: n + ' − ' + d + ' = ' + r + ' slices are left over. So ' + fr(n, d) + ' = 1 whole and ' + fr(r, d) + '.' };
   }
 

@@ -310,3 +310,6 @@ code{background:var(--soft-violet);padding:1px 6px;border-radius:6px;font-size:.
 .qcard.done .fbrow .bud{width:36px;height:36px}
 .qcard.done .fb.show .worked,.qcard.done .fb.no{display:none}
 .qcard.right .pad,.qcard.wrong .pad{display:none}
+.spothead{font-size:16px;font-weight:700;color:var(--muted)}
+.qcard.done .spothead{display:none}
+.psteps{margin:6px 0 10px;padding-left:28px}.psteps li{margin:4px 0}

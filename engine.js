@@ -152,11 +152,11 @@
   function answerText(q) {
     if (q.answerText) return q.answerText;
     if (q.kind === 'fraction') return q.answer[0] + '/' + q.answer[1];
-    if (q.kind === 'spot') return 'line ' + (q.answer + 1);
+    if (q.kind === 'spot') return 'step ' + (q.answer + 1);
     if (Array.isArray(q.answer)) return q.answer.join(', ');
     return String(q.answer) + (q.unit ? ' ' + q.unit : '');
   }
-  function valueText(q, v) { if (q.kind === 'fraction') return v[0] + '/' + v[1]; if (q.kind === 'spot') return 'line ' + (v + 1); if (Array.isArray(v)) return v.join(', '); return String(v) + (q.unit && v !== '' ? ' ' + q.unit : ''); }
+  function valueText(q, v) { if (q.kind === 'fraction') return v[0] + '/' + v[1]; if (q.kind === 'spot') return 'step ' + (v + 1); if (Array.isArray(v)) return v.join(', '); return String(v) + (q.unit && v !== '' ? ' ' + q.unit : ''); }
 
   /* ---------------- input widgets ---------------- */
   // Each returns {node, get(), ready(), clear(), lock()}
@@ -238,10 +238,12 @@
   }
   function spotInput(q, onChange) {
     var sel = null, wrap = el('div', { class: 'spotin' });
-    function choose(i) { if (wrap.locked) return; sel = i; [].forEach.call(wrap.children, function (c, j) { c.classList.toggle('sel', j === i); }); onChange(); }
+    var head = el('div', { class: 'spothead' }, '📝 The working, step by step:');
+    function choose(i) { if (wrap.locked) return; sel = i; [].forEach.call(wrap.querySelectorAll('.line'), function (c, j) { c.classList.toggle('sel', j === i); }); onChange(); }
     q.lines.forEach(function (ln, i) { wrap.appendChild(el('button', { type: 'button', class: 'line', onclick: function () { choose(i); } }, '<span class="ln">' + (i + 1) + '</span> ' + ln)); });
+    wrap.insertBefore(head, wrap.firstChild);
     var kh = function (e) { var n = digit(e); if (n && n <= q.lines.length) { choose(n - 1); return true; } if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { choose(sel == null ? 0 : (sel + (e.key === 'ArrowDown' ? 1 : q.lines.length - 1)) % q.lines.length); return true; } return false; };
-    return { node: wrap, get: function () { return sel; }, ready: function () { return sel !== null; }, clear: function () { sel = null; [].forEach.call(wrap.children, function (c) { c.classList.remove('sel'); }); onChange(); }, lock: function () { wrap.locked = true; }, keyHandler: kh };
+    return { node: wrap, get: function () { return sel; }, ready: function () { return sel !== null; }, clear: function () { sel = null; [].forEach.call(wrap.querySelectorAll('.line'), function (c) { c.classList.remove('sel'); }); onChange(); }, lock: function () { wrap.locked = true; }, keyHandler: kh };
   }
   function customInput(q, onChange) {
     var val = null, isReady = false, wrap = el('div', { class: 'customin' });
@@ -300,7 +302,7 @@
         actions.appendChild(next); next.focus({ preventScroll: true });
       }
       var lastTag = null;
-      var TYPED = { number: 1, text: 1, roman: 1, fraction: 1 };
+      var TYPED = { number: 1, text: 1, roman: 1, fraction: 1, spot: 1 }; // a retry starts from a clean answer
       function reveal() { requestAnimationFrame(function () { (actions.firstChild || fb).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); }
       function submit() {
         if (!input.ready()) return;
@@ -684,7 +686,7 @@
     while (qs.length < count && guard++ < 60) {
       var l = pool[qs.length % pool.length], q = make(l, rint(rng, 0, 20), rng, 'check');
       if (q.kind === 'custom' && !q.paperPrompt) continue;
-      qs.push({ n: qs.length + 1, lesson: l.key, kind: q.kind || 'number', prompt: strip(q.paperPrompt || q.prompt), visual: typeof q.visual === 'function' ? q.visual() : (q.visual || ''), answer: answerText(q), unit: q.unit || '', worked: strip(q.worked || ''), hint: strip(q.hint || ''), mistakes: (q.mistakes || []).map(function (m) { return { tag: m.tag, say: strip(m.say || '') }; }) });
+      qs.push({ n: qs.length + 1, lesson: l.key, kind: q.kind || 'number', prompt: strip(q.paperPrompt || q.prompt).replace(/\bTap\b/g, 'Circle'), steps: q.kind === 'spot' ? q.lines.map(strip) : null, visual: typeof q.visual === 'function' ? q.visual() : (q.visual || ''), answer: answerText(q), unit: q.unit || '', worked: strip(q.worked || ''), hint: strip(q.hint || ''), mistakes: (q.mistakes || []).map(function (m) { return { tag: m.tag, say: strip(m.say || '') }; }) });
     }
     return { code: wid.slice(0, 3).toUpperCase() + '-' + seed.toString(36).toUpperCase() + '-' + mask.toString(36).toUpperCase(), world: wid, seed: seed, mask: mask, questions: qs };
   };
@@ -701,7 +703,7 @@
     var intro = el('div', { class: 'note noprint' }, buddy('Print this or copy it onto paper. Show <b>all</b> your working, then a grown-up takes a photo so Claude can look at your thinking.'));
     s.appendChild(intro);
     var sheet = el('div', { class: 'sheet' });
-    sheet.innerHTML = '<div class="sheethead"><h2>' + w.emoji + ' ' + esc(w.title) + ': paper practice</h2><div>Sheet <b class="code">' + sh.code + '</b> · Name: ________ · Date: ________</div></div>' + sh.questions.map(function (q) { return '<div class="pq"><div class="pn">' + q.n + '</div><div><p>' + esc(q.prompt) + '</p>' + (q.visual ? '<div class="visual">' + q.visual + '</div>' : '') + '<div class="workspace">Working:</div><div class="pans">Answer: ______ ' + esc(q.unit) + '</div></div></div>'; }).join('');
+    sheet.innerHTML = '<div class="sheethead"><h2>' + w.emoji + ' ' + esc(w.title) + ': paper practice</h2><div>Sheet <b class="code">' + sh.code + '</b> · Name: ________ · Date: ________</div></div>' + sh.questions.map(function (q) { return '<div class="pq"><div class="pn">' + q.n + '</div><div><p>' + esc(q.prompt) + '</p>' + (q.visual ? '<div class="visual">' + q.visual + '</div>' : '') + (q.steps ? '<ol class="psteps">' + q.steps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol><div class="pans">Wrong step: ______</div>' : '<div class="workspace">Working:</div><div class="pans">Answer: ______ ' + esc(q.unit) + '</div>') + '</div></div>'; }).join('');
     s.appendChild(sheet);
     var a = el('div', { class: 'actions noprint' });
     a.appendChild(el('button', { type: 'button', class: 'primary big', onclick: function () { window.print(); } }, '🖨️ Print'));

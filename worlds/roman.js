@@ -350,9 +350,9 @@
   }
   function spotLetter(rng) {
     var who = pick(rng, NAMES), ls = shuffle(LETTERS, rng).slice(0, 3), bad = rint(rng, 0, 2), wrongV = pick(rng, LETTERS.filter(function (o) { return o !== ls[bad]; }).map(function (o) { return VAL[o]; }));
-    return { kind: 'spot', prompt: who + ' wrote down what three letters are worth. Tap the line that is <b>wrong</b>.',
+    return { kind: 'spot', prompt: who + ' wrote down what three letters are worth. Tap the step that is <b>wrong</b>.',
       lines: ls.map(function (l, i) { return rr(l) + ' is worth ' + (i === bad ? wrongV : VAL[l]) + '.'; }), answer: bad,
-      hint: 'Check each line against the flip cards or the silly sentence.', cue: 'Which letter did ' + who + ' mix up?', worked: rr(ls[bad]) + ' is worth <b>' + VAL[ls[bad]] + '</b>, not ' + wrongV + '.', answerText: 'line ' + (bad + 1), tag: 'mixed up letter values' };
+      hint: 'Check each line against the flip cards or the silly sentence.', cue: 'Which letter did ' + who + ' mix up?', worked: rr(ls[bad]) + ' is worth <b>' + VAL[ls[bad]] + '</b>, not ' + wrongV + '.', answerText: 'step ' + (bad + 1), tag: 'mixed up letter values' };
   }
 
   /* ---------- lesson 2 (add when big comes first) ---------- */
@@ -370,9 +370,9 @@
   }
   function spotRepeat(rng) {
     var who = pick(rng, NAMES), sc = pick(rng, [[10, 'VV', 'X', 5, 'V'], [100, 'LL', 'C', 50, 'L'], [1000, 'DD', 'M', 500, 'D'], [15, 'VVV', 'XV', 5, 'V'], [150, 'LLL', 'CL', 50, 'L']]);
-    return { kind: 'spot', prompt: who + ' writes ' + sc[0] + ' in Roman numerals. Tap the line that breaks a rule.',
+    return { kind: 'spot', prompt: who + ' writes ' + sc[0] + ' in Roman numerals. Tap the step that breaks a rule.',
       lines: [rr(sc[4]) + ' is worth ' + sc[3] + '.', sc[0] + ' is made of ' + (sc[0] / sc[3]) + ' lots of ' + sc[3] + '.', 'So ' + sc[0] + ' is ' + rr(sc[1]) + '.'], answer: 2,
-      hint: 'Which letters are never repeated?', cue: 'V, L and D never go twice.', worked: 'V, L and D are <b>never repeated</b>. Write ' + sc[0] + ' as ' + rr(sc[2]) + ' instead.', answerText: 'line 3', tag: 'repeating V, L or D' };
+      hint: 'Which letters are never repeated?', cue: 'V, L and D never go twice.', worked: 'V, L and D are <b>never repeated</b>. Write ' + sc[0] + ' as ' + rr(sc[2]) + ' instead.', answerText: 'step 3', tag: 'repeating V, L or D' };
   }
   function orderNumerals(level) {
     return function (rng) {
@@ -400,20 +400,20 @@
   }
   function spotWriteFour(rng) {
     var who = pick(rng, NAMES), sc = pick(rng, [[4, 'IIII', 'IV', ['I is worth 1.', '4 is 1 + 1 + 1 + 1.']], [9, 'VIIII', 'IX', ['V is worth 5 and I is worth 1.', '9 is 5 + 1 + 1 + 1 + 1.']], [40, 'XXXX', 'XL', ['X is worth 10.', '40 is 10 + 10 + 10 + 10.']], [90, 'LXXXX', 'XC', ['L is worth 50 and X is worth 10.', '90 is 50 + 10 + 10 + 10 + 10.']]]);
-    return { kind: 'spot', prompt: who + ' writes ' + sc[0] + ' in Roman numerals. Tap the line that is <b>wrong</b>.', lines: [sc[3][0], sc[3][1], 'So ' + sc[0] + ' is ' + rr(sc[1]) + '.'], answer: 2,
-      hint: 'Count the same letter in a row. How many are allowed?', cue: 'Three in a row is the most.', worked: 'Four in a row is not allowed. Use a take-away pair: ' + sc[0] + ' = <b>' + sc[2] + '</b>.', answerText: 'line 3', tag: 'four in a row (IIII)' };
+    return { kind: 'spot', prompt: who + ' writes ' + sc[0] + ' in Roman numerals. Tap the step that is <b>wrong</b>.', lines: [sc[3][0], sc[3][1], 'So ' + sc[0] + ' is ' + rr(sc[1]) + '.'], answer: 2,
+      hint: 'Count the same letter in a row. How many are allowed?', cue: 'Three in a row is the most.', worked: 'Four in a row is not allowed. Use a take-away pair: ' + sc[0] + ' = <b>' + sc[2] + '</b>.', answerText: 'step 3', tag: 'four in a row (IIII)' };
   }
   function spotInvalidPair(rng) {
     var who = pick(rng, NAMES), sc = pick(rng, [[49, 'I', 'L', 'IL', 'XLIX', 50], [99, 'I', 'C', 'IC', 'XCIX', 100], [999, 'I', 'M', 'IM', 'CMXCIX', 1000], [95, 'V', 'C', 'VC', 'XCV', 100], [490, 'X', 'D', 'XD', 'CDXC', 500]]);
-    return { kind: 'spot', prompt: who + ' writes ' + sc[0] + ' in Roman numerals. Tap the line that breaks a rule.',
+    return { kind: 'spot', prompt: who + ' writes ' + sc[0] + ' in Roman numerals. Tap the step that breaks a rule.',
       lines: [sc[0] + ' is just ' + (sc[5] - sc[0]) + ' less than ' + sc[5] + '.', 'So put the ' + rr(sc[1]) + ' in front of the ' + rr(sc[2]) + '.', rr(sc[3]) + ' is ' + sc[5] + ' − ' + (sc[5] - sc[0]) + ' = ' + sc[0] + '.'], answer: 1,
       hint: 'Which letters are allowed to go in front to take away, and in front of which?', cue: 'I before V or X. X before L or C. C before D or M.',
-      worked: 'The take-away letter must go before one of the <b>next two letters up</b>. ' + sc[0] + ' is split up as ' + digitsOf(sc[0]).map(toRoman).join(' + ') + ' = <b>' + sc[4] + '</b>.', answerText: 'line 2', tag: 'invalid take-away pair (IL, IC, VX)' };
+      worked: 'The take-away letter must go before one of the <b>next two letters up</b>. ' + sc[0] + ' is split up as ' + digitsOf(sc[0]).map(toRoman).join(' + ') + ' = <b>' + sc[4] + '</b>.', answerText: 'step 2', tag: 'invalid take-away pair (IL, IC, VX)' };
   }
   function spotReadAdd(rng) {
     var who = pick(rng, NAMES), p = pick(rng, PAIRS), a = VAL[p[0][0]], b = VAL[p[0][1]];
-    return { kind: 'spot', prompt: who + ' reads ' + rr(p[0]) + '. Tap the line where it goes wrong.', lines: [rr(p[0][0]) + ' is ' + a + ' and ' + rr(p[0][1]) + ' is ' + b + '.', rr(p[0][0]) + ' comes first, so add: ' + a + ' + ' + b + '.', rr(p[0]) + ' is ' + (a + b) + '.'], answer: 1,
-      hint: 'Is the first letter smaller or bigger than the second one?', cue: 'Small before big means take away.', worked: rr(p[0][0]) + ' is smaller than ' + rr(p[0][1]) + ' and comes first, so take away: ' + b + ' − ' + a + ' = <b>' + p[1] + '</b>.', answerText: 'line 2', tag: 'adding instead of subtracting' };
+    return { kind: 'spot', prompt: who + ' reads ' + rr(p[0]) + '. Tap the step where it goes wrong.', lines: [rr(p[0][0]) + ' is ' + a + ' and ' + rr(p[0][1]) + ' is ' + b + '.', rr(p[0][0]) + ' comes first, so add: ' + a + ' + ' + b + '.', rr(p[0]) + ' is ' + (a + b) + '.'], answer: 1,
+      hint: 'Is the first letter smaller or bigger than the second one?', cue: 'Small before big means take away.', worked: rr(p[0][0]) + ' is smaller than ' + rr(p[0][1]) + ' and comes first, so take away: ' + b + ' − ' + a + ' = <b>' + p[1] + '</b>.', answerText: 'step 2', tag: 'adding instead of subtracting' };
   }
 
   /* ---------- lesson 4 (building big numbers) ---------- */
@@ -431,15 +431,15 @@
   function spotBigPart(rng) {
     var who = pick(rng, NAMES), sc = pick(rng, [[400, 'CCCC', 'CD'], [90, 'LXXXX', 'XC'], [40, 'XXXX', 'XL'], [900, 'DCCCC', 'CM']]), th = rint(rng, 1, 2) * 1000, o = rint(rng, 1, 3), n = th + sc[0] + o;
     var parts = [th, sc[0], o], texts = [toRoman(th), sc[1], toRoman(o)];
-    return { kind: 'spot', prompt: who + ' writes ' + n + ' by splitting it into parts. Tap the line that is wrong.', lines: parts.map(function (p, i) { return p + ' = ' + rr(texts[i]); }), answer: 1,
-      hint: 'Count the same letter in a row in each part.', cue: 'Three in a row is the most.', worked: sc[0] + ' needs a take-away pair: <b>' + sc[2] + '</b>. So ' + n + ' = ' + rr(toRoman(n)) + '.', answerText: 'line 2', tag: 'four in a row (IIII)' };
+    return { kind: 'spot', prompt: who + ' writes ' + n + ' by splitting it into parts. Tap the step that is wrong.', lines: parts.map(function (p, i) { return p + ' = ' + rr(texts[i]); }), answer: 1,
+      hint: 'Count the same letter in a row in each part.', cue: 'Three in a row is the most.', worked: sc[0] + ' needs a take-away pair: <b>' + sc[2] + '</b>. So ' + n + ' = ' + rr(toRoman(n)) + '.', answerText: 'step 2', tag: 'four in a row (IIII)' };
   }
   function spotSplit(rng) {
     var who = pick(rng, NAMES), n, parts;
     do { n = rint(rng, 1111, 3888); parts = digitsOf(n); } while (parts.length < 4 || String(n).indexOf('4') > -1 || String(n).indexOf('9') > -1);
     var k = rint(rng, 1, 2), bad = parts.slice(); bad[k] = bad[k] / 10;
-    return { kind: 'spot', prompt: who + ' writes ' + n + ' in Roman numerals. Tap the line where it goes wrong.', lines: [n + ' = ' + bad.join(' + '), 'In letters: ' + bad.map(function (p) { return rr(toRoman(p)); }).join(' + '), 'So ' + n + ' is ' + rr(bad.map(toRoman).join('')) + '.'], answer: 0,
-      hint: 'Check the split. What is each digit really worth in its column?', cue: 'Is every part worth what its place says?', worked: n + ' = ' + parts.join(' + ') + '. Each digit is worth more in its column. So ' + n + ' is <b>' + toRoman(n) + '</b>.', answerText: 'line 1', tag: 'ignored place value' };
+    return { kind: 'spot', prompt: who + ' writes ' + n + ' in Roman numerals. Tap the step where it goes wrong.', lines: [n + ' = ' + bad.join(' + '), 'In letters: ' + bad.map(function (p) { return rr(toRoman(p)); }).join(' + '), 'So ' + n + ' is ' + rr(bad.map(toRoman).join('')) + '.'], answer: 0,
+      hint: 'Check the split. What is each digit really worth in its column?', cue: 'Is every part worth what its place says?', worked: n + ' = ' + parts.join(' + ') + '. Each digit is worth more in its column. So ' + n + ' is <b>' + toRoman(n) + '</b>.', answerText: 'step 1', tag: 'ignored place value' };
   }
 
   /* ---------- lesson 5 (sums and detective puzzles) ---------- */
@@ -468,14 +468,14 @@
     var who = pick(rng, NAMES), cand = [], n;
     for (n = 10; n <= 99; n++) { var r = toRoman(n); if (r.length === 4 && !allDifferent(r)) cand.push(n); }
     n = pick(rng, cand); var s = toRoman(n);
-    return { kind: 'spot', prompt: who + ' says ' + rr(s) + ' has four letters that are all different. Tap the line that is wrong.', lines: [n + ' is ' + rr(s) + '.', 'The letters are ' + letterList(s) + '. That is four letters.', 'Every letter is different.'], answer: 2,
-      hint: 'Look at the list of letters. Does any letter appear twice?', cue: 'Find a letter that is used twice.', worked: rr(s) + ' uses a letter twice, so the letters are <b>not</b> all different.', answerText: 'line 3', tag: 'did not check every clue' };
+    return { kind: 'spot', prompt: who + ' says ' + rr(s) + ' has four letters that are all different. Tap the step that is wrong.', lines: [n + ' is ' + rr(s) + '.', 'The letters are ' + letterList(s) + '. That is four letters.', 'Every letter is different.'], answer: 2,
+      hint: 'Look at the list of letters. Does any letter appear twice?', cue: 'Find a letter that is used twice.', worked: rr(s) + ' uses a letter twice, so the letters are <b>not</b> all different.', answerText: 'step 3', tag: 'did not check every clue' };
   }
   function spotSumBack(rng) {
     var who = pick(rng, NAMES), a, b, r;
     do { a = rint(rng, 5, 60); b = rint(rng, 3, 40); r = a + b; } while (!(r % 10 === 4 || r % 10 === 9 || Math.floor(r / 10) % 10 === 4 || Math.floor(r / 10) % 10 === 9) || r >= 100);
-    return { kind: 'spot', prompt: who + ' works out ' + rr(toRoman(a)) + ' + ' + rr(toRoman(b)) + '. Tap the line that goes wrong.', lines: [rr(toRoman(a)) + ' = ' + a + ' and ' + rr(toRoman(b)) + ' = ' + b + '.', a + ' + ' + b + ' = ' + r + '.', 'So the answer is ' + rr(additiveForm(r)) + '.'], answer: 2,
-      hint: 'Check how the answer is written. Are there four of the same letter in a row?', cue: 'Did the answer break a Roman rule?', worked: 'The sum is right, but ' + r + ' is written <b>' + toRoman(r) + '</b>. No four in a row: use a take-away pair.', answerText: 'line 3', tag: 'four in a row (IIII)' };
+    return { kind: 'spot', prompt: who + ' works out ' + rr(toRoman(a)) + ' + ' + rr(toRoman(b)) + '. Tap the step that goes wrong.', lines: [rr(toRoman(a)) + ' = ' + a + ' and ' + rr(toRoman(b)) + ' = ' + b + '.', a + ' + ' + b + ' = ' + r + '.', 'So the answer is ' + rr(additiveForm(r)) + '.'], answer: 2,
+      hint: 'Check how the answer is written. Are there four of the same letter in a row?', cue: 'Did the answer break a Roman rule?', worked: 'The sum is right, but ' + r + ' is written <b>' + toRoman(r) + '</b>. No four in a row: use a take-away pair.', answerText: 'step 3', tag: 'four in a row (IIII)' };
   }
 
   /* ---------- lesson 6 (number lines) ---------- */
@@ -498,13 +498,13 @@
   function placeLine(rng) { var L = lineFor(rng, false), k = rint(rng, 1, L.jumps - 1); return placeQuestion(L, k); }
   function spotMarks(rng) {
     var who = pick(rng, NAMES), L = lineFor(rng, false), p = rint(rng, 2, L.jumps - 1), v = L.start + p * L.jump;
-    return { kind: 'spot', prompt: lineDesc(L) + ' ' + who + ' reads the arrow. Tap the line that goes wrong.', visual: nlSvg({ start: L.start, end: L.end, jumps: L.jumps, arrows: [p] }), lines: ['One jump is ' + L.jump + '.', 'I count the marks: ' + rr(toRoman(L.start)) + ' is 1, then 2, 3 … the arrow is at mark ' + (p + 1) + '.', (p + 1) + ' × ' + L.jump + ' = ' + (p + 1) * L.jump + ', so ' + rr(toRoman(L.start + (p + 1) * L.jump)) + '.'], answer: 1,
-      hint: 'Is the start mark jump 1 or jump 0?', cue: 'Count the jumps, not the marks.', worked: 'The start mark is jump 0. The arrow is ' + p + ' jumps along: ' + L.start + ' + ' + p * L.jump + ' = ' + v + ' = <b>' + toRoman(v) + '</b>.', answerText: 'line 2', tag: 'counted marks not jumps' };
+    return { kind: 'spot', prompt: lineDesc(L) + ' ' + who + ' reads the arrow. Tap the step that goes wrong.', visual: nlSvg({ start: L.start, end: L.end, jumps: L.jumps, arrows: [p] }), lines: ['One jump is ' + L.jump + '.', 'I count the marks: ' + rr(toRoman(L.start)) + ' is 1, then 2, 3 … the arrow is at mark ' + (p + 1) + '.', (p + 1) + ' × ' + L.jump + ' = ' + (p + 1) * L.jump + ', so ' + rr(toRoman(L.start + (p + 1) * L.jump)) + '.'], answer: 1,
+      hint: 'Is the start mark jump 1 or jump 0?', cue: 'Count the jumps, not the marks.', worked: 'The start mark is jump 0. The arrow is ' + p + ' jumps along: ' + L.start + ' + ' + p * L.jump + ' = ' + v + ' = <b>' + toRoman(v) + '</b>.', answerText: 'step 2', tag: 'counted marks not jumps' };
   }
   function spotJump(rng) {
     var who = pick(rng, NAMES), L = lineFor(rng, false);
-    return { kind: 'spot', prompt: who + ' finds one jump on this number line. Tap the line that goes wrong.', visual: nlSvg({ start: L.start, end: L.end, jumps: L.jumps }), lines: [rr(toRoman(L.start)) + ' is ' + L.start + ' and ' + rr(toRoman(L.end)) + ' is ' + L.end + '.', 'One jump is ' + L.end + ' ÷ ' + L.jumps + ' = ' + (L.end / L.jumps) + '.', 'There are ' + L.jumps + ' jumps.'], answer: 1,
-      hint: 'The line does not start at 0. How far is it from the start mark to the end mark?', cue: 'Take the start away first.', worked: 'First find the gap: ' + L.end + ' − ' + L.start + ' = ' + (L.end - L.start) + '. Then ' + (L.end - L.start) + ' ÷ ' + L.jumps + ' = <b>' + L.jump + '</b>.', answerText: 'line 2', tag: 'forgot to subtract the start' };
+    return { kind: 'spot', prompt: who + ' finds one jump on this number line. Tap the step that goes wrong.', visual: nlSvg({ start: L.start, end: L.end, jumps: L.jumps }), lines: [rr(toRoman(L.start)) + ' is ' + L.start + ' and ' + rr(toRoman(L.end)) + ' is ' + L.end + '.', 'One jump is ' + L.end + ' ÷ ' + L.jumps + ' = ' + (L.end / L.jumps) + '.', 'There are ' + L.jumps + ' jumps.'], answer: 1,
+      hint: 'The line does not start at 0. How far is it from the start mark to the end mark?', cue: 'Take the start away first.', worked: 'First find the gap: ' + L.end + ' − ' + L.start + ' = ' + (L.end - L.start) + '. Then ' + (L.end - L.start) + ' ÷ ' + L.jumps + ' = <b>' + L.jump + '</b>.', answerText: 'step 2', tag: 'forgot to subtract the start' };
   }
 
   /* ---------- bonus: invent a space number system ---------- */
