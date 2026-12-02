@@ -412,7 +412,7 @@
 
   /* ---------------- screens ---------------- */
   var app;
-  function screen(cls) { app.innerHTML = ''; window.scrollTo(0, 0); activeKey = null; var s = el('div', { class: 'screen ' + (cls || '') }); app.appendChild(s); return s; }
+  function screen(cls) { app.innerHTML = ''; window.scrollTo(0, 0); activeKey = null; LP = null; var s = el('div', { class: 'screen ' + (cls || '') }); app.appendChild(s); return s; }
   function topbar(s, back, title) {
     var b = el('div', { class: 'topbar' });
     b.appendChild(el('a', { href: back || '#/', class: 'back', 'aria-label': 'Back' }, '←'));
@@ -516,32 +516,70 @@
     function stage(i) { [].forEach.call(prog.children, function (c, j) { c.className = j < i ? 'past' : j === i ? 'now' : ''; }); body.innerHTML = ''; window.scrollTo(0, 0); }
     var mastered = !!(S.lessons[l.key] || {}).mastered;
 
+    var li = l.world.lessons.indexOf(l);
+    var lp = el('div', { class: 'lprog' }, '<div class="lpbar"><i></i></div><div class="lptxt"></div>'); s.insertBefore(lp, body);
+    LP = { done: 0, rest: {}, fill: lp.querySelector('i'), txt: lp.querySelector('.lptxt'), where: 'Lesson ' + (li + 1) + ' of ' + l.world.lessons.length };
+
     (async function run() {
-      // 1. warm-up: due skills from elsewhere
-      var due = dueSkills().filter(function (k) { return k !== l.skill; }).slice(0, 3);
-      if (due.length) {
-        stage(0); body.appendChild(el('h2', {}, NA.icon('flame', 'h') + 'Warm-up')); body.appendChild(el('p', {}, 'Some things you learned before. Answer from memory!'));
-        for (var i = 0; i < due.length; i++) { var dl = findLesson(due[i]); var q = make(dl, Math.floor(Math.random() * 99), null, 'check'); var r = await ask(body, q, { hints: true, pay: 'memory', label: wIcon(dl.world, 'inl') + ' ' + esc(dl.title) }); review(dl.skill, r.firstTry); }
+      // 1. warm-up: yesterday's mistakes first (fresh numbers), then skills due a check-up
+      var warm = warmups(l);
+      var learnSteps = (l.learn || []).length + (l.realWorld ? 1 : 0), need = l.need || NEED;
+      LP.rest = { warm: warm.length, intro: 1, learn: learnSteps, ex: l.worked ? 1 : 0, prac: need, show: SHOW }; lpDraw();
+      if (warm.length) {
+        stage(0); body.appendChild(el('h2', {}, NA.icon('flame', 'h') + 'Warm-up'));
+        body.appendChild(el('p', {}, warm[0].mistake ? 'First, one that was tricky last time. Fresh numbers, same idea. You\'ve got this!' : 'Some things you learned before. Answer from memory!'));
+        for (var i = 0; i < warm.length; i++) {
+          var w = warm[i], r = await ask(body, w.q, { hints: true, pay: 'memory', label: w.label });
+          if (w.mistake && r.firstTry) { w.mistake.fixed = true; var got = earn(REWARD.fixed); quest('fixed'); save(); if (got) toast(mochi('wow') + '<div><b>Mistake beaten!</b> +' + got + ' ' + COIN + '</div>'); }
+          review(w.lesson.skill, r.firstTry); lpStep('warm');
+        }
       }
       // 2. intro: what today is about, with an optional short video
-      stage(at('Intro')); await intro(body, l, mastered);
+      stage(at('Intro')); await intro(body, l, mastered); lpStep('intro');
       // 3. learn by playing (each step may carry a quick try that must be solved)
       stage(at('Learn'));
       await learn(body, l, mastered);
       // 4. worked example
-      if (l.worked) { stage(at('Example')); await worked(body, l.worked); }
-      // 4. practise until enough right, with drop-back
+      if (l.worked) { stage(at('Example')); await worked(body, l.worked); lpStep('ex'); }
+      // 5. practise until enough right, then show it from memory
       var passed = false;
       while (!passed) {
         stage(at('Practise')); await practise(body, l);
         stage(at('Show me')); passed = await showMe(body, l);
-        if (!passed) { body.innerHTML = ''; body.appendChild(el('div', { class: 'note' }, buddy('Nearly! A little more practice and you will have it. Let\'s go again with new numbers.'))); await nextBtn(body, 'Practise again'); }
+        if (!passed) { lpSet('prac', need); lpSet('show', SHOW); body.innerHTML = ''; body.appendChild(el('div', { class: 'note' }, buddy('Nearly! A little more practice and you will have it. Let\'s go again with new numbers.'))); await nextBtn(body, 'Practise again'); }
       }
-      // 5. close
-      close(body, l);
+      // 6. close
+      lp.remove(); close(body, l);
     })();
   }
+  // Up to 3 warm-up questions: at most 2 mistakes from earlier days (newest first, one per question type), then due check-ups.
+  var NEED = 3, SHOW = 3;
+  function warmups(l) {
+    var t = today(), out = [], seen = {};
+    S.mistakes.forEach(function (m) {
+      if (out.length >= 2 || m.fixed || m.paper || !m.lesson || m.at >= t) return;
+      var ml = findLesson(m.lesson), k = m.lesson + ':' + m.set + ':' + m.gen; if (!ml || seen[k]) return; seen[k] = 1;
+      var ago = t - m.at;
+      out.push({ mistake: m, lesson: ml, q: make(ml, m.gen || 0, null, m.set || 'practice'), label: NA.icon('notebook', 'inl') + ' ' + (ago === 1 ? 'Tricky one from yesterday' : 'Tricky one from ' + ago + ' days ago') + ': ' + esc(ml.title) });
+    });
+    var used = {}; out.forEach(function (w) { used[w.lesson.skill] = 1; });
+    dueSkills().filter(function (k) { return k !== l.skill && !used[k]; }).slice(0, 3 - out.length).forEach(function (k) {
+      var dl = findLesson(k); out.push({ lesson: dl, q: make(dl, Math.floor(Math.random() * 99), null, 'check'), label: wIcon(dl.world, 'inl') + ' ' + esc(dl.title) });
+    });
+    return out;
+  }
   NA._lessonScreen = lessonScreen;
+
+  // Lesson progress: how many steps are left and roughly how long. Each stage reports what it still has to do.
+  var LP = null, MIN_PER_STEP = 0.75;
+  function lpSet(stage, n) { if (!LP) return; LP.rest[stage] = Math.max(0, n); lpDraw(); }
+  function lpStep(stage, after) { if (!LP) return; LP.done++; if (after != null) LP.rest[stage] = Math.max(0, after); else if (LP.rest[stage] > 0) LP.rest[stage]--; lpDraw(); }
+  function lpDraw() {
+    var rest = 0; for (var k in LP.rest) rest += LP.rest[k];
+    var pct = Math.round(100 * LP.done / Math.max(1, LP.done + rest));
+    LP.fill.style.width = pct + '%';
+    LP.txt.innerHTML = LP.where + ' · ' + (rest ? rest + ' step' + (rest === 1 ? '' : 's') + ' left, about ' + Math.max(1, Math.round(rest * MIN_PER_STEP)) + ' min' : 'last step!');
+  }
 
   function nextBtn(host, label) { return new Promise(function (res) { var b = el('button', { type: 'button', class: 'primary big', onclick: function () { activeKey = null; b.remove(); res(); } }, label || 'Next ➜'); var a = el('div', { class: 'actions' }); a.appendChild(b); host.appendChild(a); b.focus({ preventScroll: true }); activeKey = function (e) { if (e.key === 'Enter') { b.click(); return true; } return false; }; }); }
 
@@ -561,9 +599,9 @@
         card.appendChild(el('h3', { class: 'trytitle' }, NA.icon('hand', 'h') + 'Your turn'));
         var ok = false;
         while (!ok) { var q = st.try(Math.random); q.lessonKey = l.key; q.twin = function () { return st.try(Math.random); }; var r = await ask(card, q, { hints: true }); ok = r.ok || r.firstTry; if (!ok) { card.appendChild(el('p', { class: 'muted' }, 'One more like that, so it really sticks:')); var q2 = st.try(Math.random); q2.lessonKey = l.key; var r2 = await ask(card, q2, { hints: true }); ok = r2.ok; } }
-        continue;
+        lpStep('learn'); continue;
       }
-      await nextBtn(body, i === steps.length - 1 ? 'Got it ➜' : 'Next ➜');
+      await nextBtn(body, i === steps.length - 1 ? 'Got it ➜' : 'Next ➜'); lpStep('learn');
     }
   }
 
@@ -646,13 +684,17 @@
   async function practise(body, l) {
     body.innerHTML = ''; body.appendChild(el('h2', {}, NA.icon('pencil', 'h') + 'Practise'));
     body.appendChild(el('div', { class: 'note' }, buddy('Work it out yourself. Use paper if it helps! Every right answer earns coins. ' + COIN)));
-    var need = l.need || 4, right = 0, wrong = 0, n = 0, retest = [], dropped = false, gi = 0;
-    while (right < need && n < 12) {
+    var need = l.need || NEED, right = 0, wrong = 0, n = 0, retest = [], dropped = false, gi = 0;
+    var dots = el('div', { class: 'pdots', 'aria-live': 'polite' }); body.appendChild(dots);
+    function drawDots() { var h = ''; for (var d = 0; d < need; d++) h += '<i class="' + (d < right ? 'on' : '') + '"></i>'; dots.innerHTML = h + '<span>' + (right >= need ? 'Done!' : right + ' of ' + need + ' right first time') + '</span>'; }
+    drawDots();
+    while (right < need && n < 8) {
       var q;
       if (retest.length && (n - retest[0].at) >= 2) q = regen(retest.shift().q) || make(l, gi++);
       else q = make(l, gi++);
       var r = await ask(body, q, { hints: true });
       n++; if (r.firstTry) right++; else { wrong++; retest.push({ q: q, at: n }); }
+      drawDots(); lpStep('prac', n >= 8 ? 0 : need - right);
       if (!dropped && n >= 3 && wrong / n > 0.4) {
         dropped = true; body.innerHTML = '';
         body.appendChild(el('div', { class: 'note' }, buddy('Let\'s look at the idea again together. Going back a step is what good mathematicians do.')));
@@ -660,7 +702,7 @@
         if (lastLearn) { var c = el('div', { class: 'learn' }); c.appendChild(el('h2', {}, lastLearn.title)); c.appendChild(el('div', { class: 'lhtml' }, lastLearn.html || '')); var mnt = el('div'); c.appendChild(mnt); body.appendChild(c); if (lastLearn.mount) try { lastLearn.mount(mnt); } catch (e) {} }
         await nextBtn(body, 'Back to practice');
         if (l.worked) await worked(body, l.worked);
-        body.innerHTML = ''; body.appendChild(el('h2', {}, NA.icon('pencil', 'h') + 'Practise')); right = 0; wrong = 0; n = 0;
+        body.innerHTML = ''; body.appendChild(el('h2', {}, NA.icon('pencil', 'h') + 'Practise')); body.appendChild(dots); right = 0; wrong = 0; n = 0; drawDots(); lpSet('prac', need);
       }
     }
   }
@@ -669,9 +711,7 @@
     body.innerHTML = ''; body.appendChild(el('h2', {}, NA.icon('target', 'h') + 'Show me you can do it'));
     body.appendChild(el('div', { class: 'note' }, buddy('Three questions from memory. Take your time, there is no clock. I believe in you!')));
     var own = 0, items = [0, 1, 2].map(function (i) { return make(l, i + Math.floor(Math.random() * 5), null, 'check'); });
-    var earlier = l.world.lessons.filter(function (x) { return x !== l && (S.lessons[x.key] || {}).mastered; });
-    for (var i = 0; i < items.length; i++) { var r = await ask(body, items[i], { hints: 'cue', redo: true, label: 'Question ' + (i + 1) + ' of ' + (items.length + (earlier.length ? 1 : 0)) }); if (r.firstTry) own++; }
-    if (earlier.length) { var el2 = pick(Math.random, earlier); var r2 = await ask(body, make(el2, Math.floor(Math.random() * 9), null, 'check'), { hints: 'cue', pay: 'memory', label: 'A bonus one from earlier: ' + esc(el2.title) }); review(el2.skill, r2.firstTry); }
+    for (var i = 0; i < items.length; i++) { var r = await ask(body, items[i], { hints: 'cue', redo: true, label: 'Question ' + (i + 1) + ' of ' + items.length }); if (r.firstTry) own++; lpStep('show'); }
     return own >= 2;
   }
 

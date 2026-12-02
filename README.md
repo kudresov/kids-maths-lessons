@@ -13,6 +13,8 @@ Every lesson, feature and change should serve these four goals. When they pull a
 3. **Make it fun, so they want to come back.** It should feel like a game: Mochi, coins, quests, the wardrobe, surprises, quick wins, and never punishing a mistake. Wanting to come back tomorrow is what makes the spaced review work.
 4. **Learn by doing.** Every new idea starts with something to move, cut, slide or build on screen, so the child sees how changing it changes the answer. Text and video support this; they don't replace it. The picture gives a second way to understand the problem, beyond words and numbers.
 
+**Lesson length.** A lesson should take about **10–15 minutes**, roughly 12–15 steps, and the child should always see what is left. Little and often beats long sessions: short daily practice is the pattern in UK primary maths (e.g. the NCETM Mastering Number sessions), and spaced retrieval is what makes knowledge last. So a lesson is: up to 3 warm-ups (yesterday's mistakes first, then due check-ups), a short intro, 3–5 hands-on learn steps, one worked example, practice until 3 right first time, and 3 "Show me" questions from memory. Anything longer belongs in tomorrow's warm-up, not today's lesson.
+
 | World | Lessons | Extras |
 |---|---|---|
 | 🍕 Fractions | 5 | bonus puzzle |

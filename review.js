@@ -160,7 +160,7 @@
     });
     if (uses.length) {
       var pr = section('practise', 'Practise and check', 'pencil');
-      pr.appendChild(el('p', { class: 'muted' }, 'Each kind of question once, with fresh numbers on every "New numbers". Practise needs ' + (l.need || 4) + ' right; the check-up comes back days later to see if it stuck.'));
+      pr.appendChild(el('p', { class: 'muted' }, 'Each kind of question once, with fresh numbers on every "New numbers". Practise needs ' + (l.need || 3) + ' right; the check-up comes back days later to see if it stuck.'));
       uses.forEach(function (u, i) {
         var label = Object.keys(u.where).map(function (k) { return k + (u.where[k] > 1 ? ' ×' + u.where[k] : ''); }).join(' · ');
         pr.appendChild(qBlock(l, u.g, 'q:' + (u.g.name || i), 'Question ' + (i + 1) + ' (' + (u.g.name || 'unnamed') + ')', 'Question ' + (i + 1) + ' · ' + label));

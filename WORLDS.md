@@ -8,6 +8,7 @@ Before writing, re-read the **Project goals** in `README.md`. Every lesson must:
 - **Curriculum:** match a statement in the KS2 national curriculum for the child's year, with UK words and school methods, and practise questions in the style of the school and the KS2 tests.
 - **Stick:** have practice, a "Show me" explanation and check-up questions that test from memory, not just recognition.
 - **Fun:** feel like a game. Something to play with, Mochi's reactions, quick wins, no dead ends.
+- **Short:** 10–15 minutes. Keep `learn` to 3–5 steps; practice ends after 3 right first time (`need`, default 3); don't add more.
 - **Learn by doing:** start Learn with a hands-on `mount` (move, cut, slide, build) where the child changes something and sees the result, before any question.
 
 ```js

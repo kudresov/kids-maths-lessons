@@ -492,3 +492,12 @@ a.node:active .nd{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 .rv-vinfo{font-size:16px}
 @media (max-width:560px){.rv-vid{grid-template-columns:1fr}}
 .vlead{margin:12px 0 6px;font-weight:700}
+/* lesson progress + practice counter */
+.lprog{margin:-4px 0 14px}
+.lpbar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.lpbar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--green));transition:width .4s ease}
+.lptxt{margin-top:4px;font-size:15px;font-weight:700;color:var(--muted);text-align:right}
+.pdots{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-weight:700;color:var(--muted)}
+.pdots i{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);background:var(--surface)}
+.pdots i.on{background:var(--gold);border-color:var(--gold)}
+.pdots span{margin-left:4px;font-size:16px}

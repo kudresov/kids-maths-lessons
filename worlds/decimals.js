@@ -742,7 +742,7 @@
         ],
         realWorld: '<p>💷 <b>10p</b> is one tenth of £1. So <b>30p</b> is 3 tenths of a pound: <b>£0.30</b>.</p><p>📏 A millimetre is one tenth of a centimetre. So 3 mm is <b>0.3 cm</b>.</p>',
         worked: { problem: '<p>Seven of the ten squares in a chocolate bar are brown. Write this as a decimal.</p>', visual: barsSvg(0, 7), steps: ['The bar has 10 equal squares, so each square is one tenth.', '7 squares are brown: 7 tenths = 7/10.', 'There are no whole bars, so the left of the fence has a 0. The 7 tenths go in the first place after the point: <b>0.7</b>.'], why: { prompt: 'Why is there a 0 on the left of the point?', options: ['Because 7 is a small number', 'There are no whole bars, only pieces of one bar', 'Zero always goes first'], answer: 1, explain: 'Yes! Left of the fence are whole bars. We have none, so 0.' } },
-        practice: [barShaded, fenceQ, barsWhole, spotTenth, fracToDec, barShaded, fracToDec], check: [barShaded, barsWhole, fracToDec], need: 4 },
+        practice: [barShaded, fenceQ, barsWhole, spotTenth, fracToDec, barShaded, fracToDec], check: [barShaded, barsWhole, fracToDec] },
 
       { id: 'hundredths', title: 'Hundredths', intro: 'Now cut each tenth into 10 tiny pieces: those are <b>hundredths</b>. You already use them with money, because 1p is one hundredth of £1!', icon: '🔲', goal: 'Read and write hundredths, and money', can: 'read and write hundredths, like £3.45', badge: { icon: '🔲', name: 'Hundredths Hero' },
         explain: 'why 0.47 is 4 tenths and 7 hundredths, and why 6 hundredths is written 0.06.',
@@ -755,7 +755,7 @@
         ],
         realWorld: '<p>💷 Prices are hundredths of a pound: £0.99, £4.50. 📏 A centimetre is one hundredth of a metre, so 45 cm is <b>0.45 m</b>.</p>',
         worked: { problem: '<p>47 of the 100 squares are coloured. Write this as a decimal.</p>', visual: gridSvg(47), steps: ['The square has 100 pieces, so each piece is one hundredth.', '4 full columns = 4 tenths, and 7 pieces left over = 7 hundredths.', '4 tenths and 7 hundredths = 47 hundredths = <b>0.47</b>.'], why: { prompt: 'Why do the 4 full columns go in the tenths place?', options: ['Each full column is 10 hundredths, which is 1 tenth', 'Because 4 is bigger than 7', 'Because there are 4 colours'], answer: 0, explain: 'Yes! 10 hundredths make 1 tenth, so each full column counts as a tenth.' } },
-        practice: [gridShaded, buildT, hundredthsAlone, spotHund, tenthsToHund, moneyQ, gridShaded], check: [gridShaded, buildT, moneyQ], need: 4 },
+        practice: [gridShaded, buildT, hundredthsAlone, spotHund, tenthsToHund, moneyQ, gridShaded], check: [gridShaded, buildT, moneyQ] },
 
       { id: 'numberline', title: 'Decimals on a number line', intro: 'Decimals live <b>between</b> the whole numbers on a number line. Today you will zoom in and find exactly where numbers like 2.4 sit.', icon: '🐸', goal: 'Find and say decimals on a number line', can: 'find decimals on a number line and say them in words', badge: { icon: '🐸', name: 'Line Leaper' },
         explain: 'how you find the number an arrow points to when only the two ends of the line are labelled.',
@@ -767,7 +767,7 @@
         ],
         realWorld: '<p>🌡️ A thermometer reads 36.6 degrees. 📏 A ruler is a number line with tenths (millimetres). 🏃 Race times like 12.4 seconds are read the same way.</p>',
         worked: { problem: '<p>The number line goes from 0 to 2 in 20 jumps. What number is the arrow pointing to?</p>', visual: nlSvg({ a: 0, b: 200, n: 20, labels: 'ends', arrow: 13 }), steps: ['One jump = (2 − 0) ÷ 20 = 0.1, which is one tenth.', 'The middle mark is 1 (that is 10 jumps). The arrow is 3 jumps after the middle.', '1 whole and 3 tenths = <b>1.3</b>.'], why: { prompt: 'Why is each jump 0.1 and not 1?', options: ['Because 2 whole numbers are shared into 20 jumps', 'Because the arrow is red', 'Because 13 is a big number'], answer: 0, explain: 'Yes! 2 ÷ 20 = 0.1. Always find what one jump is worth first.' } },
-        practice: [readArrowEasy, placeTenth, wordsGen, fifthDec, spotLine, placeFifth, readArrow, fromWords], check: [readArrow, wordsGen, fifthDec], need: 4 },
+        practice: [readArrowEasy, placeTenth, wordsGen, fifthDec, spotLine, placeFifth, readArrow, fromWords], check: [readArrow, wordsGen, fifthDec] },
 
       { id: 'bigger', title: 'Which is bigger?', intro: 'Which is bigger, 0.5 or 0.45? It is easy to get tricked! Today you will learn a sure way to compare decimals: line up the points and check place by place.', icon: '⚖️', goal: 'Compare and order decimals', can: 'compare and order decimals, even when they have different lengths', badge: { icon: '⚖️', name: 'Size Sleuth' },
         explain: 'why 0.5 is bigger than 0.25 even though 25 is bigger than 5.',
@@ -780,7 +780,7 @@
         ],
         realWorld: '<p>🏃 Who ran fastest? 12.4 seconds or 12.04 seconds? The 12.04 runner won! 💷 £0.50 is more than £0.25, even though 25 is bigger than 5.</p>',
         worked: { problem: '<p>Which is bigger: <b>0.4</b> or <b>0.38</b>?</p>', steps: ['Line up the points: 0.4 and 0.38.', 'Fill the gap with a 0: 0.40 and 0.38.', 'Compare: 40 hundredths and 38 hundredths. 40 is more, so <b>0.4 is bigger</b>.'], why: { prompt: 'Why did we write 0.4 as 0.40?', options: ['Because zeros are lucky', 'To make the numbers the same length so we can compare the places', 'To make the number bigger'], answer: 1, explain: 'Yes! 0.4 and 0.40 are the same size, and now the places match.' } },
-        practice: [orderTrap, orderThree, spotBigger, cardsBiggest, orderWholes, cardsSmallest, orderSame, cardsFrac], check: [orderThree, cardsBiggest, orderWholes, orderSame], need: 4 },
+        practice: [orderTrap, orderThree, spotBigger, cardsBiggest, orderWholes, cardsSmallest, orderSame, cardsFrac], check: [orderThree, cardsBiggest, orderWholes, orderSame] },
 
       { id: 'moving', title: 'Moving the point', intro: 'Multiplying by 10 or 100 makes the digits jump to bigger places. Today you will see the digits move and learn the quick way to multiply and divide by 10 and 100.', icon: '↔️', goal: 'Multiply and divide by 10 and 100', can: 'move the decimal point to multiply and divide by 10 and 100', badge: { icon: '↔️', name: 'Point Mover' },
         explain: 'why moving the point one place to the left makes a number 10 times smaller.',
@@ -792,7 +792,7 @@
         ],
         realWorld: '<p>📏 124 mm is <b>12.4 cm</b> (÷ 10). 💷 £0.45 is <b>45p</b> (× 100). 🛣️ 2.5 km is 2500 m (× 1000).</p>',
         worked: { problem: '<p>What is <b>12.4 × 10</b>?</p>', steps: ['× 10 makes every digit 10 times bigger.', 'So each digit slides one place to the left (or the point moves one place right).', '12.4 → <b>124</b>.'], why: { prompt: 'Why can we not just put a 0 on the end?', options: ['Because a 0 on the end of 12.4 makes 12.40, which is the same number', 'Because zero is not a number', 'Because 124 is too big'], answer: 0, explain: 'Yes! 12.40 is just 12.4 again. The digits must move columns.' } },
-        practice: [moveGen([10]), movePlace, spotZero, moveGen([100]), pointSum, moveGen([10, 100])], check: [moveGen([10, 100]), movePlace, moveGen([10, 100])], need: 4 },
+        practice: [moveGen([10]), movePlace, spotZero, moveGen([100]), pointSum, moveGen([10, 100])], check: [moveGen([10, 100]), movePlace, moveGen([10, 100])] },
 
       { id: 'adding', title: 'Adding decimals', intro: 'Adding decimals is like adding money. Today you will line up the decimal points and add in columns, just like you do with whole numbers.', icon: '➕', goal: 'Add decimals in columns', can: 'add decimals by lining up the points', badge: { icon: '➕', name: 'Column Captain' },
         explain: 'why we line up the decimal points when we add, and what to do when one number is shorter.',
@@ -804,7 +804,7 @@
         ],
         realWorld: '<p>🛒 Shopping totals, 🎀 two lengths of ribbon, 🏃 adding race times: all of these are adding decimals. Always line up the points!</p>',
         worked: { problem: '<p>Work out <b>5.8 + 2.65</b>.</p>', visual: addTable({ h: 580, dp: 1 }, { h: 265, dp: 2 }, 99), steps: ['Write them one under the other with the decimal points in a straight line.', 'Fill the empty place with 0: 5.8 becomes 5.80.', 'Hundredths: 0 + 5 = 5. Tenths: 8 + 6 = 14, so write 4 and carry 1.', 'The point goes straight down. Ones: 5 + 2 + 1 (carried) = 8.', 'So 5.8 + 2.65 = <b>8.45</b>.'], why: { prompt: 'Why do we fill the gap with a 0?', options: ['Because zero is lucky', 'To make the number bigger', 'So every column has a digit and the points stay lined up'], answer: 2, explain: 'Yes! 5.8 and 5.80 are the same size, and now the columns match.' } },
-        practice: [mkAdd({ carry: false, grid: true }), spotUnlined, mkAdd({ carry: true, grid: true }), addMoney, mkAdd({}), mkAdd({ carry: true })], check: [mkAdd({}), addMoney, mkAdd({ carry: true })], need: 4 }
+        practice: [mkAdd({ carry: false, grid: true }), spotUnlined, mkAdd({ carry: true, grid: true }), addMoney, mkAdd({}), mkAdd({ carry: true })], check: [mkAdd({}), addMoney, mkAdd({ carry: true })] }
     ],
     worksheet: {
       title: 'Worksheet page 14', intro: 'These are the real questions from your page 14. You have practised every idea you need!',

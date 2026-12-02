@@ -556,7 +556,7 @@
         ],
         realWorld: '<p>🎬 The year at the end of films and television programmes, 🕰️ clocks, 📖 book chapters, and 👑 kings and queens: <b>King Henry VIII</b> (Henry the Eighth), <b>Queen Elizabeth II</b> (Elizabeth the Second) and <b>King Charles III</b> (Charles the Third).</p>',
         worked: { problem: '<p>Which is worth more, <span class="rn-r">L</span> or <span class="rn-r">C</span>? How much more?</p>', steps: ['<span class="rn-r">L</span> is 50.', '<span class="rn-r">C</span> is 100.', '100 − 50 = <b>50 more</b>. C is worth more.'], why: { prompt: 'How can we remember that C is 100?', options: ['C is for "centum", like a century (100 years)', 'C is the third letter, so it is 3', 'C looks like a zero'], answer: 0, explain: 'Yes! "Centum" is Latin for 100.' } },
-        practice: [letterValue, letterFor, orderLetters, spotLetter, letterFor], check: [letterValue, orderLetters, letterFor], need: 4 },
+        practice: [letterValue, letterFor, orderLetters, spotLetter, letterFor], check: [letterValue, orderLetters, letterFor] },
 
       { id: 'add', title: 'Add when big comes first', intro: 'When a big letter comes first, you just <b>add</b> the letters up: VI is 5 + 1 = 6. Today you will read and write numbers this way.', icon: '➕', goal: 'Read and write numbers that only add', can: 'read and write Roman numbers that use adding', badge: { icon: '➕', name: 'Adding Centurion' },
         explain: 'how to read XVI, and why the Romans never wrote VV.',
@@ -567,7 +567,7 @@
         ],
         realWorld: '<p>🎬 A film made in <span class="rn-r">MMXV</span>? Add: 1000 + 1000 + 10 + 5 = 2015. 📖 Chapter <span class="rn-r">XXVII</span> in a book is chapter 27.</p>',
         worked: { problem: '<p>Write <b>27</b> in Roman numerals.</p>', steps: ['Split: 27 = 20 + 7.', '20 is <span class="rn-r">XX</span> and 7 is <span class="rn-r">VII</span>.', 'Join, biggest first: <span class="rn-r">XXVII</span>.', 'Check: 10 + 10 + 5 + 1 + 1 = 27 ✔'], why: { prompt: 'Why is 7 written VII and not VVII?', options: ['7 is 5 + 1 + 1, so V then two I\'s', 'V can be repeated twice', 'Because 7 is odd'], answer: 0 } },
-        practice: [readAdd, writeAdd, spotRepeat, orderNumerals(1), writeAdd], check: [readAdd, writeAdd, orderNumerals(1)], need: 4 },
+        practice: [readAdd, writeAdd, spotRepeat, orderNumerals(1), writeAdd], check: [readAdd, writeAdd, orderNumerals(1)] },
 
       { id: 'takeaway', title: 'Take away pairs', intro: 'Here is the clever Roman trick: when a small letter comes <b>before</b> a bigger one, you take it away. IV is 5 − 1 = 4. Today you will learn the six take-away pairs.', icon: '➖', goal: 'Use IV, IX, XL, XC, CD and CM', can: 'read and write the six take-away pairs', badge: { icon: '➖', name: 'Pair Spotter' },
         explain: 'why 4 is IV and not IIII, and why 49 is XLIX and not IL.',
@@ -579,7 +579,7 @@
         ],
         realWorld: '<p>🎬 A film from <span class="rn-r">MCMXCIX</span>? Split it: M + CM + XC + IX = 1999. 👑 King George <span class="rn-r">IV</span> and Louis <span class="rn-r">XIV</span> of France.</p>',
         worked: { problem: '<p>Write <b>49</b> in Roman numerals.</p>', steps: ['Split: 49 = 40 + 9.', '40 is <span class="rn-r">XL</span> (50 − 10). 9 is <span class="rn-r">IX</span> (10 − 1).', 'Join: <span class="rn-r">XLIX</span>.', 'Not <span class="rn-r">IL</span>: I can only go before V or X.'], why: { prompt: 'Why can we not write 49 as IL?', options: ['I may only go before V or X', 'L cannot be used with I', 'Because 49 is odd'], answer: 0 } },
-        practice: [pairValue, readSub, writeSub, spotWriteFour, spotInvalidPair, spotReadAdd, writeSub], check: [pairValue, readSub, writeSub, orderNumerals(2)], need: 4 },
+        practice: [pairValue, readSub, writeSub, spotWriteFour, spotInvalidPair, spotReadAdd, writeSub], check: [pairValue, readSub, writeSub, orderNumerals(2)] },
 
       { id: 'big', title: 'Building big numbers', intro: 'With C, D and M you can write big numbers, all the way to 3999! Today you will build big Roman numbers one place at a time.', icon: '🏛️', goal: 'Write and read numbers up to 3999', can: 'write and read big Roman numbers, even years', badge: { icon: '🏛️', name: 'Year Builder' },
         explain: 'how you split 1994 into thousands, hundreds, tens and ones to write it in Roman numerals.',
@@ -591,7 +591,7 @@
         ],
         realWorld: '<p>🎬 The end of a film or television programme shows the year in Roman numerals. 👑 King Charles III was crowned in <span class="rn-r">MMXXIII</span>. Queen Elizabeth II was crowned in <span class="rn-r">MCMLIII</span>.</p>',
         worked: { problem: '<p>Write <b>1994</b> in Roman numerals.</p>', steps: ['Split: 1000 + 900 + 90 + 4.', '1000 = <span class="rn-r">M</span>, 900 = <span class="rn-r">CM</span>, 90 = <span class="rn-r">XC</span>, 4 = <span class="rn-r">IV</span>.', 'Join: <span class="rn-r">MCMXCIV</span>.'], why: { prompt: 'Why do we split into thousands, hundreds, tens and ones?', options: ['Each part has its own Roman numeral', 'It makes the number smaller', 'Because Romans liked fours'], answer: 0 } },
-        practice: [writeTens, writeHundreds, writeYear, readBig, spotBigPart, spotSplit, readBig], check: [writeHundreds, readBig, writeYear, orderNumerals(3)], need: 4 },
+        practice: [writeTens, writeHundreds, writeYear, readBig, spotBigPart, spotSplit, readBig], check: [writeHundreds, readBig, writeYear, orderNumerals(3)] },
 
       { id: 'sums', title: 'Roman sums and detective puzzles', intro: 'Time to be a Roman detective! 🔎 Today you will do sums with Roman numerals and solve puzzles with them.', icon: '🔍', goal: 'Do sums with Roman numerals and solve clue puzzles', can: 'do sums with Roman numerals and solve numeral detective puzzles', badge: { icon: '🔍', name: 'Numeral Detective' },
         explain: 'the three steps for a Roman sum, and how you find a number from clues.',
@@ -602,7 +602,7 @@
         ],
         realWorld: '<p>🕵️ Detectives and codebreakers use the same idea: list every possibility, then cross off the ones that break a clue.</p>',
         worked: { problem: '<p><span class="rn-r">XIV</span> + <span class="rn-r">XXVI</span> = ?</p>', steps: ['Change: <span class="rn-r">XIV</span> = 14 and <span class="rn-r">XXVI</span> = 26.', 'Sum: 14 + 26 = 40.', 'Change back: 40 = <span class="rn-r">XL</span>.'], why: { prompt: 'Why do we change to our numbers first?', options: ['Adding Roman letters directly is very hard', 'Roman numerals cannot be added at all', 'Because the answer is always smaller'], answer: 0 } },
-        practice: [sumGen(['+', '−']), detectiveGen, spotSumBack, sumGen(['+', '−', '×', '÷']), spotDetective, detectiveGen], check: [sumGen(['+', '−', '×', '÷']), detectiveGen, sumGen(['+', '−'])], need: 4 },
+        practice: [sumGen(['+', '−']), detectiveGen, spotSumBack, sumGen(['+', '−', '×', '÷']), spotDetective, detectiveGen], check: [sumGen(['+', '−', '×', '÷']), detectiveGen, sumGen(['+', '−'])] },
 
       { id: 'lines', title: 'Roman number lines', intro: 'Roman numerals can go on a number line too. Today you will find where they sit and count along the line.', icon: '📏', goal: 'Read Roman numerals on a number line', can: 'read and place Roman numerals on a number line, even halfway marks', badge: { icon: '📏', name: 'Line Walker' },
         explain: 'how you work out what one jump is worth, and what to do with an arrow halfway between two marks.',
@@ -614,7 +614,7 @@
         ],
         realWorld: '<p>📏 Rulers, thermometers and timelines only label some marks. You work out the rest the same way.</p>',
         worked: { problem: '<p>A line goes from <span class="rn-r">L</span> to <span class="rn-r">C</span> in 25 jumps. An arrow is 7 jumps along. What numeral is it?</p>', visual: nlSvg({ start: 50, end: 100, jumps: 25, arrows: [7] }), steps: ['L = 50 and C = 100.', 'One jump = (100 − 50) ÷ 25 = 2.', '7 jumps × 2 = 14.', '50 + 14 = 64 = <span class="rn-r">LXIV</span>.'], why: { prompt: 'Why do we divide by the number of jumps?', options: ['To share the gap equally between the jumps', 'To change it into Roman numerals', 'Because 25 is a big number'], answer: 0 } },
-        practice: [jumpValue, readLine(false), readLine(true), placeLine, spotMarks, spotJump, readLine(true)], check: [jumpValue, readLine(false), readLine(true), placeLine], need: 4 }
+        practice: [jumpValue, readLine(false), readLine(true), placeLine, spotMarks, spotJump, readLine(true)], check: [jumpValue, readLine(false), readLine(true), placeLine] }
     ],
     worksheet: {
       title: 'Worksheet page 15', intro: 'These are the real questions from page 15. You have practised every one of them!',
