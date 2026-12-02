@@ -160,7 +160,7 @@
 
   /* ---------- the world ---------- */
   NA.world({
-    id: 'perimeter', order: 4, title: 'Perimeter Park', emoji: '🌳', colour: 'green', summary: 'Walk round the edge of shapes', garden: ['🌳', '🌷', '🐞', '🦋', '🌻'],
+    id: 'perimeter', order: 4, title: 'Perimeter Park', icon: 'tree', emoji: '🌳', colour: 'green', summary: 'Walk round the edge of shapes', garden: ['🌳', '🌷', '🐞', '🦋', '🌻'],
     intro: 'Perimeter is the distance <b>all the way round the outside</b> of a shape. Let\'s go for a walk! 🐜',
     lessons: [
       { id: 'edge', title: 'Walk the edge', icon: '🐜', goal: 'Find the perimeter of a rectangle', can: 'find the perimeter of any rectangle', badge: { icon: '🐜', name: 'Edge Explorer' },

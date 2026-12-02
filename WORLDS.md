@@ -5,7 +5,7 @@ A world is one topic (Fractions, Perimeter…). It lives in `worlds/<id>.js`, is
 
 ```js
 NA.world({
-  id, order, title, emoji, colour,        // colour: teal | sun | violet | pink | green | blue | red (CSS tokens)
+  id, order, title, icon, emoji, colour,  // icon: a name from icons.js (falls back to emoji); colour: teal | sun | violet | pink | green | blue | red
   summary, intro,                         // card subtitle; Mochi's map intro (HTML)
   garden: ['🌳', ...],                    // one item grows in the garden per badge
   lessons: [lesson, ...],                 // the map stops, unlocked in order
@@ -27,6 +27,11 @@ NA.world({
   check: [gen, ...],                     // used for "Show me", check-ups and paper sheets (defaults to practice)
   need: 4 }                              // right-first-time answers needed in practice
 ```
+
+**Pictures:** `icons.js` holds hand-drawn SVG icons in Mochi's style. Anywhere a world or lesson takes an icon
+(`icon`, `badge.icon`), you can give an icon name or an emoji; emoji is the fallback. To add art for a new world, draw a
+64×64 icon in `icons.js` (thick `#3B2F4A` outline, flat colours, optional `face()`), then set the world's `icon`.
+Lesson badges are framed as medals automatically.
 
 Tips from the study buddy: `NA.buddy(html, mood?)` (mood: `happy`, `cheer`, `think`, `wow`). `NA.ollie` still works.
 

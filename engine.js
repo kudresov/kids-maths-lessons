@@ -69,6 +69,7 @@
   function make(lesson, gi, rng, which) { var list = gens(lesson, which || 'practice'); var q = list[gi % list.length](rng || Math.random); q.lessonKey = lesson.key; q.genIndex = gi % list.length; q.genSet = which || 'practice'; return q; }
   function regen(q) { if (q.twin) { var t = q.twin(); t.twin = q.twin; t.lessonKey = q.lessonKey; return t; } var l = findLesson(q.lessonKey); return l && q.genIndex != null ? make(l, q.genIndex, Math.random, q.genSet) : null; }
   function unlocked(lesson) { var ls = lesson.world.lessons, i = ls.indexOf(lesson); return i === 0 || !!(S.lessons[ls[i - 1].key] || {}).mastered; }
+  function wIcon(w, cls) { return NA.icon(w.icon || w.emoji, cls); }
   function worldDone(w) { return w.lessons.every(function (l) { return (S.lessons[l.key] || {}).mastered; }); }
 
   /* ---------------- spaced review (Leitner) ---------------- */
@@ -137,13 +138,13 @@
   /* ---------------- daily quests ---------------- */
   // Three a day, each pointing at a learning habit. Check-ups and fixing mistakes come first when there are any.
   var QUESTS = {
-    checkup: { icon: '🩺', text: 'Do your check-up', goal: 1, when: function () { return dueSkills().length > 0; } },
-    fixed: { icon: '📒', text: 'Beat a mistake in your notebook', goal: 1, when: function () { return S.mistakes.some(function (m) { return !m.fixed && !m.paper && m.lesson && findLesson(m.lesson); }); } },
-    lesson: { icon: '🏅', text: 'Finish a lesson stop', goal: 1 },
-    streak: { icon: '🔥', text: 'Get 5 right in a row', goal: 5 },
-    first: { icon: '🎯', text: 'Get 10 right first time', goal: 10 },
-    video: { icon: '📺', text: 'Watch a lesson video to the end', goal: 1 },
-    explain: { icon: '👪', text: 'Explain a lesson to a grown-up', goal: 1 }
+    checkup: { icon: 'checkup', text: 'Do your check-up', goal: 1, when: function () { return dueSkills().length > 0; } },
+    fixed: { icon: 'notebook', text: 'Beat a mistake in your notebook', goal: 1, when: function () { return S.mistakes.some(function (m) { return !m.fixed && !m.paper && m.lesson && findLesson(m.lesson); }); } },
+    lesson: { icon: 'star', text: 'Finish a lesson stop', goal: 1 },
+    streak: { icon: 'flame', text: 'Get 5 right in a row', goal: 5 },
+    first: { icon: 'target', text: 'Get 10 right first time', goal: 10 },
+    video: { icon: 'tv', text: 'Watch a lesson video to the end', goal: 1 },
+    explain: { icon: 'grownups', text: 'Explain a lesson to a grown-up', goal: 1 }
   };
   function quests() {
     var t = today();
@@ -162,13 +163,13 @@
     var all = qs.list.every(function (x) { return x.done; });
     if (all && !qs.bonus) { qs.bonus = true; earn(REWARD.quests); }
     save();
-    setTimeout(function () { toast(mochi('cheer') + '<div><b>' + (all ? 'All quests done! 🎉' : 'Quest done!') + '</b><br>' + def.icon + ' ' + def.text + ' +' + (REWARD.quest + (all ? REWARD.quests : 0)) + ' ' + COIN + '</div>'); NA.sound.win(); }, 900);
+    setTimeout(function () { toast(mochi('cheer') + '<div><b>' + (all ? 'All quests done! 🎉' : 'Quest done!') + '</b><br>' + NA.icon(def.icon, 'inl') + ' ' + def.text + ' +' + (REWARD.quest + (all ? REWARD.quests : 0)) + ' ' + COIN + '</div>'); NA.sound.win(); }, 900);
   }
   NA.quest = quest;
   function questCard() {
     var qs = quests();
-    var rows = qs.list.map(function (x) { var d = QUESTS[x.id]; return '<li class="' + (x.done ? 'done' : '') + '"><span class="qi">' + (x.done ? '✅' : d.icon) + '</span><span class="qt">' + d.text + (d.goal > 1 && !x.done ? ' <small>' + x.n + '/' + d.goal + '</small>' : '') + '</span><span class="qr">+' + REWARD.quest + ' ' + COIN + '</span></li>'; }).join('');
-    return '<section class="quests"><h2>🗺️ Today\'s quests</h2><ul>' + rows + '</ul><small>' + (qs.bonus ? 'All done today! New quests tomorrow. 🌙' : 'Finish all three for a bonus +' + REWARD.quests + ' ' + COIN) + '</small></section>';
+    var rows = qs.list.map(function (x) { var d = QUESTS[x.id]; return '<li class="' + (x.done ? 'done' : '') + '"><span class="qi">' + NA.icon(x.done ? 'check' : d.icon) + '</span><span class="qt">' + d.text + (d.goal > 1 && !x.done ? ' <small>' + x.n + '/' + d.goal + '</small>' : '') + '</span><span class="qr">+' + REWARD.quest + ' ' + COIN + '</span></li>'; }).join('');
+    return '<section class="quests"><h2>' + NA.icon('quest', 'h') + 'Today\'s quests</h2><ul>' + rows + '</ul><small>' + (qs.bonus ? 'All done today! New quests tomorrow. 🌙' : 'Finish all three for a bonus +' + REWARD.quests + ' ' + COIN) + '</small></section>';
   }
   var COIN = '<i class="coin" aria-hidden="true"></i>'; // drawn, because the coin emoji is missing or grey on some devices
 
@@ -411,7 +412,7 @@
     var b = el('div', { class: 'topbar' });
     b.appendChild(el('a', { href: back || '#/', class: 'back', 'aria-label': 'Back' }, '←'));
     b.appendChild(el('div', { class: 'tt' }, title || ''));
-    var mute = el('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Sound on or off', onclick: function () { S.muted = !S.muted; save(); mute.textContent = S.muted ? '🔇' : '🔈'; } }, S.muted ? '🔇' : '🔈');
+    var mute = el('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Sound on or off', onclick: function () { S.muted = !S.muted; save(); mute.innerHTML = NA.icon(S.muted ? 'soundOff' : 'soundOn'); } }, NA.icon(S.muted ? 'soundOff' : 'soundOn'));
     b.appendChild(el('span', {}, coinPill()).firstChild);
     b.appendChild(mute); s.appendChild(b); return b;
   }
@@ -420,66 +421,81 @@
     return '<div class="lvl"><b>Level ' + level() + '</b><span class="meter" style="--wc:var(--sun)"><i style="width:' + Math.round(100 * into / LEVEL) + '%"></i></span><small>' + (LEVEL - into) + ' ' + COIN + ' to level ' + (level() + 1) + '</small></div>';
   }
 
+  function hud() {
+    var into = S.earned % LEVEL;
+    return '<div class="hud"><a class="hudme" href="#/shop" aria-label="Dress up Mochi">' + mochi('happy', 'mini') + '</a>' +
+      '<div class="hudlvl"><span class="lvlbadge">' + level() + '</span><div><b>Level ' + level() + '</b><span class="xp"><i style="width:' + Math.round(100 * into / LEVEL) + '%"></i></span><small>' + (LEVEL - into) + ' ' + COIN + ' to level ' + (level() + 1) + '</small></div></div>' + coinPill() + '</div>';
+  }
   function home() {
     var s = screen('home');
+    s.appendChild(el('div', {}, hud()).firstChild);
     var head = el('header', { class: 'hero' });
-    head.innerHTML = '<h1>🎒 Number Adventures</h1>';
+    head.innerHTML = '<h1>Number Adventures</h1>';
     var hb = el('div', { class: 'homebuddy' });
     var bub = el('div', { class: 'bubble' }, (S.name ? 'Hello ' + esc(S.name) + '! ' : 'Hello! ') + 'I\'m Mochi. Pick an adventure. Every badge means you can <b>really</b> do it.');
     var pet = el('button', { type: 'button', class: 'budbtn', 'aria-label': 'Mochi, your study buddy' }, mochi('happy'));
     pet.onclick = function () { pet.innerHTML = mochi('cheer', 'hop'); bub.innerHTML = rand(TAPS); setTimeout(function () { pet.innerHTML = mochi('happy'); }, 900); };
     hb.appendChild(pet);
     var side = el('div', { class: 'hbside' }); side.appendChild(bub);
-    side.appendChild(el('div', {}, levelBar()).firstChild);
-    side.appendChild(el('div', { class: 'hbrow' }, coinPill() + '<a href="#/shop" class="pillbtn">👗 Dress up Mochi</a>'));
+    side.appendChild(el('a', { href: '#/shop', class: 'pillbtn' }, NA.icon('wardrobe', 'inl') + ' Dress up Mochi'));
     hb.appendChild(side); head.appendChild(hb);
     s.appendChild(head);
     s.appendChild(el('div', {}, questCard()).firstChild);
     var due = dueSkills();
-    if (due.length) s.appendChild(el('a', { href: '#/checkup', class: 'checkup-card' }, '<span class="big-emoji">🩺</span><div><b>Check-up time!</b><br>' + Math.min(5, due.length) + (Math.min(5, due.length) === 1 ? ' quick question' : ' quick questions') + ' to keep your skills strong.</div><span class="go">Go ➜</span>'));
+    if (due.length) s.appendChild(el('a', { href: '#/checkup', class: 'checkup-card' }, NA.icon('checkup', 'big') + '<div><b>Check-up time!</b><br>' + Math.min(5, due.length) + (Math.min(5, due.length) === 1 ? ' quick question' : ' quick questions') + ' to keep your skills strong.</div><span class="go">Go ➜</span>'));
     var redoable = S.mistakes.filter(function (m) { return !m.fixed && m.lesson && findLesson(m.lesson); });
+    s.appendChild(el('h2', { class: 'sect' }, 'Choose a world'));
     var grid = el('div', { class: 'worlds' });
     worlds.forEach(function (w) {
       var done = w.lessons.filter(function (l) { return (S.lessons[l.key] || {}).mastered; }).length;
-      var c = el('a', { href: '#/w/' + w.id, class: 'world-card', style: '--wc:var(--' + (w.colour || 'violet') + ');--ws:var(--soft-' + (w.colour || 'violet') + ')' });
-      c.innerHTML = '<span class="wemoji">' + w.emoji + '</span><b>' + esc(w.title) + '</b><span class="wsub">' + esc(w.summary || '') + '</span><span class="meter"><i style="width:' + (w.lessons.length ? Math.round(100 * done / w.lessons.length) : 0) + '%"></i></span><span class="wcount">' + done + ' of ' + w.lessons.length + ' badges</span>';
+      var gold = w.lessons.filter(function (l) { return (S.badges[l.skill] || {}).gold; }).length;
+      var c = el('a', { href: '#/w/' + w.id, class: 'world-card' + (done && done === w.lessons.length ? ' complete' : ''), style: '--wc:var(--' + (w.colour || 'violet') + ');--ws:var(--soft-' + (w.colour || 'violet') + ')' });
+      c.innerHTML = '<span class="wart">' + wIcon(w) + '</span><b>' + esc(w.title) + '</b><span class="wsub">' + esc(w.summary || '') + '</span><span class="meter"><i style="width:' + (w.lessons.length ? Math.round(100 * done / w.lessons.length) : 0) + '%"></i></span><span class="wcount">' + NA.icon('star', 'inl') + ' ' + done + '/' + w.lessons.length + (gold ? ' &nbsp;' + NA.icon('crown', 'inl') + ' ' + gold : '') + '</span>';
       grid.appendChild(c);
     });
     s.appendChild(grid);
-    var row = el('div', { class: 'homerow' });
-    row.appendChild(el('a', { href: '#/garden', class: 'pillbtn' }, '🌻 My garden &amp; badges'));
-    row.appendChild(el('a', { href: '#/notebook', class: 'pillbtn' }, '📒 Mistake notebook' + (redoable.length ? ' <span class="count">' + redoable.length + '</span>' : '')));
-    row.appendChild(el('a', { href: '#/grownups', class: 'pillbtn quiet' }, '👪 Grown-ups'));
+    var row = el('nav', { class: 'navtiles' });
+    row.appendChild(el('a', { href: '#/garden', class: 'navtile' }, NA.icon('garden') + '<b>Garden</b>'));
+    row.appendChild(el('a', { href: '#/notebook', class: 'navtile' }, NA.icon('notebook') + '<b>Mistakes</b>' + (redoable.length ? '<span class="count">' + redoable.length + '</span>' : '')));
+    row.appendChild(el('a', { href: '#/shop', class: 'navtile' }, NA.icon('wardrobe') + '<b>Wardrobe</b>'));
+    row.appendChild(el('a', { href: '#/grownups', class: 'navtile quiet' }, NA.icon('grownups') + '<b>Grown-ups</b>'));
     s.appendChild(row);
     s.appendChild(gardenStrip());
   }
 
   function worldScreen(id) {
     var w = findWorld(id); if (!w) return home();
-    var s = screen('world'); topbar(s, '#/', w.emoji + ' ' + esc(w.title));
+    var s = screen('world'); topbar(s, '#/', wIcon(w, 't') + esc(w.title));
     if (w.intro) s.appendChild(el('div', { class: 'intro' }, buddy(w.intro)));
-    var map = el('ol', { class: 'map' });
+    var nodes = [], here = -1;
     w.lessons.forEach(function (l, i) {
       var st = S.lessons[l.key] || {}, open = unlocked(l), gold = (S.badges[l.skill] || {}).gold;
-      var cls = st.mastered ? (gold ? 'gold' : 'done') : open ? 'open' : 'locked';
-      var li = el('li', { class: 'stop ' + cls + (i % 2 ? ' right' : '') });
-      var icon = st.mastered ? (gold ? '🏅' : (l.badge && l.badge.icon) || '✅') : open ? (l.icon || '▶') : '🔒';
-      var inner = '<span class="dot">' + icon + '</span><span class="label"><b>' + esc(l.title) + '</b><small>' + (st.mastered ? (gold ? 'Gold! It stuck.' : 'Badge earned · check-up ' + dayLabel((S.skills[l.skill] || {}).due)) : open ? esc(l.goal || '') : 'Finish the stop before') + '</small></span>';
-      li.appendChild(open ? el('a', { href: '#/l/' + l.key }, inner) : el('div', {}, inner));
-      map.appendChild(li);
+      var state = st.mastered ? (gold ? 'gold' : 'done') : open ? 'open' : 'locked';
+      if (state === 'open' && here < 0) here = nodes.length;
+      nodes.push({ href: open ? '#/l/' + l.key : null, state: state, num: i + 1, art: state === 'locked' ? NA.icon('lock') : NA.icon(l.icon || '⭐'),
+        corner: state === 'gold' ? 'crown' : state === 'done' ? 'check' : null, title: l.title,
+        sub: st.mastered ? (gold ? 'Gold! It stuck.' : (S.skills[l.skill] || {}).due != null ? 'Check-up ' + dayLabel(S.skills[l.skill].due) : 'Badge earned') : open ? (l.goal || '') : 'Finish the stop before' });
     });
     var all = worldDone(w);
-    if (w.worksheet) map.appendChild(extraStop('📝', w.worksheet.title || 'Your worksheet', '#/ws/' + w.id, all, S.bonus[w.id + ':ws'], 'The real questions from school'));
-    if (w.paper !== false && w.lessons.length) map.appendChild(extraStop('✏️', 'Paper practice', '#/paper/' + w.id, all || w.lessons.some(function (l) { return (S.lessons[l.key] || {}).mastered; }), false, 'Print it, solve with a pencil, show your working'));
-    w.bonus.forEach(function (b) { map.appendChild(extraStop('⭐', b.title, '#/b/' + w.id + '/' + b.id, all || (b.after && (S.lessons[w.id + '/' + b.after] || {}).mastered), S.bonus[w.id + ':' + b.id], 'Bonus puzzle')); });
-    s.appendChild(map);
+    function extra(icon, title, href, open, done, sub) { nodes.push({ href: open ? href : null, state: (done ? 'done' : open ? 'open' : 'locked') + ' extra', art: NA.icon(open || done ? icon : 'lock'), corner: done ? 'star' : null, title: title, sub: open ? sub : 'Unlocks when you finish the stops above' }); }
+    if (w.worksheet) extra('worksheet', w.worksheet.title || 'Your worksheet', '#/ws/' + w.id, all, S.bonus[w.id + ':ws'], 'The real questions from school');
+    if (w.paper !== false && w.lessons.length) extra('pencil', 'Paper practice', '#/paper/' + w.id, all || w.lessons.some(function (l) { return (S.lessons[l.key] || {}).mastered; }), false, 'Print it, solve with a pencil, show your working');
+    w.bonus.forEach(function (b) { extra('star', b.title, '#/b/' + w.id + '/' + b.id, all || (b.after && (S.lessons[w.id + '/' + b.after] || {}).mastered), S.bonus[w.id + ':' + b.id], 'Bonus puzzle'); });
+    // nodes sway left and right along one path, like a level-select screen
+    var ROW = 124, H = nodes.length * ROW, xs = nodes.map(function (_, i) { return 50 + 26 * Math.sin(i * 1.15 + 0.4); });
+    var d = xs.map(function (x, i) { var y = i * ROW + ROW / 2; if (!i) return 'M' + x.toFixed(1) + ' ' + y; var px = xs[i - 1], py = y - ROW; return 'C' + px.toFixed(1) + ' ' + (py + ROW / 2) + ' ' + x.toFixed(1) + ' ' + (y - ROW / 2) + ' ' + x.toFixed(1) + ' ' + y; }).join(' ');
+    var trail = el('div', { class: 'trail', style: 'height:' + H + 'px;--wc:var(--' + (w.colour || 'violet') + ')' });
+    trail.innerHTML = '<svg class="road" viewBox="0 0 100 ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + '" class="r1"/><path d="' + d + '" class="r2"/></svg>';
+    nodes.forEach(function (n, i) {
+      var side = xs[i] < 50 ? 'r' : 'l';
+      var inner = (i === here ? '<span class="youhere">' + mochi('happy', 'mini') + '</span>' : '') + '<span class="nd">' + n.art + (n.num ? '<span class="nnum">' + n.num + '</span>' : '') + (n.corner ? '<span class="ncorner">' + NA.icon(n.corner) + '</span>' : '') + '</span><span class="nl ' + side + '"><b>' + esc(n.title) + '</b><small>' + esc(n.sub) + '</small></span>';
+      var attrs = { class: 'node ' + n.state, style: '--x:' + xs[i].toFixed(1) + ';left:' + xs[i].toFixed(1) + '%;top:' + (i * ROW + ROW / 2) + 'px', 'aria-label': n.title + (n.state.indexOf('locked') > -1 ? ', locked' : '') };
+      if (n.href) attrs.href = n.href;
+      trail.appendChild(el(n.href ? 'a' : 'div', attrs, inner));
+    });
+    s.appendChild(trail);
     var vids = []; w.lessons.forEach(function (l) { (l.videos || []).forEach(function (v) { vids.push(v); }); }); (w.videos || []).forEach(function (v) { vids.push(v); });
-    if (vids.length) { var box = el('details', { class: 'videos' }); box.innerHTML = '<summary>📺 Watch someone explain it</summary>' + videoList(vids); s.appendChild(box); }
-  }
-  function extraStop(icon, title, href, open, done, sub) {
-    var li = el('li', { class: 'stop extra ' + (done ? 'done' : open ? 'open' : 'locked') });
-    var inner = '<span class="dot">' + (done ? '🌟' : open ? icon : '🔒') + '</span><span class="label"><b>' + esc(title) + '</b><small>' + (open ? sub : 'Unlocks when you finish the stops above') + '</small></span>';
-    li.appendChild(open ? el('a', { href: href }, inner) : el('div', {}, inner)); return li;
+    if (vids.length) { var box = el('details', { class: 'videos' }); box.innerHTML = '<summary>' + NA.icon('tv', 'inl') + ' Watch someone explain it</summary>' + videoList(vids); s.appendChild(box); }
   }
   function videoList(vids) { return '<ul class="vlist">' + vids.map(function (v) { return '<li><a href="' + esc(v.url) + '" target="_blank" rel="noopener">▶ ' + esc(v.title) + '</a> <small>' + esc(v.channel || '') + (v.minutes ? ' · ' + v.minutes + ' min' : '') + '</small>' + (v.why ? '<br><small class="muted">' + esc(v.why) + '</small>' : '') + '</li>'; }).join('') + '</ul>'; }
 
@@ -500,8 +516,8 @@
       // 1. warm-up: due skills from elsewhere
       var due = dueSkills().filter(function (k) { return k !== l.skill; }).slice(0, 3);
       if (due.length) {
-        stage(0); body.appendChild(el('h2', {}, '🔥 Warm-up')); body.appendChild(el('p', {}, 'Some things you learned before. Answer from memory!'));
-        for (var i = 0; i < due.length; i++) { var dl = findLesson(due[i]); var q = make(dl, Math.floor(Math.random() * 99), null, 'check'); var r = await ask(body, q, { hints: true, pay: 'memory', label: dl.world.emoji + ' ' + esc(dl.title) }); review(dl.skill, r.firstTry); }
+        stage(0); body.appendChild(el('h2', {}, NA.icon('flame', 'h') + 'Warm-up')); body.appendChild(el('p', {}, 'Some things you learned before. Answer from memory!'));
+        for (var i = 0; i < due.length; i++) { var dl = findLesson(due[i]); var q = make(dl, Math.floor(Math.random() * 99), null, 'check'); var r = await ask(body, q, { hints: true, pay: 'memory', label: wIcon(dl.world, 'inl') + ' ' + esc(dl.title) }); review(dl.skill, r.firstTry); }
       }
       // 2. learn steps (each may carry a quick try that must be solved)
       stage(at('Learn'));
@@ -531,12 +547,12 @@
     for (var i = 0; i < steps.length; i++) {
       var st = steps[i]; body.innerHTML = ''; window.scrollTo(0, 0);
       var card = el('div', { class: 'learn' });
-      var h = el('h2', {}, '<span class="stepn">' + (i + 1) + '/' + steps.length + '</span> ' + st.title); card.appendChild(h);
+      var h = el('h2', {}, NA.icon('bulb', 'h') + '<span class="stepn">' + (i + 1) + '/' + steps.length + '</span> ' + st.title); card.appendChild(h);
       if (st.html) card.appendChild(el('div', { class: 'lhtml' }, st.html));
       var mount = el('div', { class: 'lmount' }); card.appendChild(mount); body.appendChild(card);
       if (st.mount) { try { st.mount(mount); } catch (e) { console.error(e); } }
       if (st.try) {
-        card.appendChild(el('h3', { class: 'trytitle' }, '✋ Your turn'));
+        card.appendChild(el('h3', { class: 'trytitle' }, NA.icon('hand', 'h') + 'Your turn'));
         var ok = false;
         while (!ok) { var q = st.try(Math.random); q.lessonKey = l.key; q.twin = function () { return st.try(Math.random); }; var r = await ask(card, q, { hints: true }); ok = r.ok || r.firstTry; if (!ok) { card.appendChild(el('p', { class: 'muted' }, 'One more like that, so it really sticks:')); var q2 = st.try(Math.random); q2.lessonKey = l.key; var r2 = await ask(card, q2, { hints: true }); ok = r2.ok; } }
         continue;
@@ -562,7 +578,7 @@
     var vids = l.videos, v = vids[0], seen = !!S.watched[v.id];
     body.innerHTML = ''; window.scrollTo(0, 0);
     var card = el('div', { class: 'learn watch' });
-    card.appendChild(el('h2', {}, '📺 Watch and learn'));
+    card.appendChild(el('h2', {}, NA.icon('tv', 'h') + 'Watch and learn'));
     var say = el('div', {}, buddy(seen || mastered ? 'You have seen this one. Watch it again if you like, it helps it stick!' : 'Watch this short video (about ' + v.minutes + ' minutes). It explains the same idea in a new way. When it finishes, we\'ll do one together!'));
     card.appendChild(say);
     var frame = el('div', { class: 'vframe' }), slot = el('div'); frame.appendChild(slot); card.appendChild(frame);
@@ -599,7 +615,7 @@
   async function worked(body, w) {
     body.innerHTML = '';
     var card = el('div', { class: 'learn worked-ex' });
-    card.appendChild(el('h2', {}, '👀 Watch me do one'));
+    card.appendChild(el('h2', {}, NA.icon('magnifier', 'h') + 'Watch me do one'));
     if (w.problem) card.appendChild(el('div', { class: 'lhtml' }, w.problem));
     var vis = typeof w.visual === 'function' ? w.visual() : w.visual; if (vis) card.appendChild(el('div', { class: 'visual' }, vis));
     var list = el('ol', { class: 'wsteps' }); card.appendChild(list); body.appendChild(card);
@@ -617,7 +633,7 @@
   }
 
   async function practise(body, l) {
-    body.innerHTML = ''; body.appendChild(el('h2', {}, '✏️ Practise'));
+    body.innerHTML = ''; body.appendChild(el('h2', {}, NA.icon('pencil', 'h') + 'Practise'));
     body.appendChild(el('div', { class: 'note' }, buddy('Work it out yourself. Use paper if it helps! Every right answer earns coins. ' + COIN)));
     var need = l.need || 4, right = 0, wrong = 0, n = 0, retest = [], dropped = false, gi = 0;
     while (right < need && n < 12) {
@@ -633,13 +649,13 @@
         if (lastLearn) { var c = el('div', { class: 'learn' }); c.appendChild(el('h2', {}, lastLearn.title)); c.appendChild(el('div', { class: 'lhtml' }, lastLearn.html || '')); var mnt = el('div'); c.appendChild(mnt); body.appendChild(c); if (lastLearn.mount) try { lastLearn.mount(mnt); } catch (e) {} }
         await nextBtn(body, 'Back to practice');
         if (l.worked) await worked(body, l.worked);
-        body.innerHTML = ''; body.appendChild(el('h2', {}, '✏️ Practise')); right = 0; wrong = 0; n = 0;
+        body.innerHTML = ''; body.appendChild(el('h2', {}, NA.icon('pencil', 'h') + 'Practise')); right = 0; wrong = 0; n = 0;
       }
     }
   }
 
   async function showMe(body, l) {
-    body.innerHTML = ''; body.appendChild(el('h2', {}, '🎯 Show me you can do it'));
+    body.innerHTML = ''; body.appendChild(el('h2', {}, NA.icon('target', 'h') + 'Show me you can do it'));
     body.appendChild(el('div', { class: 'note' }, buddy('Three questions from memory. Take your time, there is no clock. I believe in you!')));
     var own = 0, items = [0, 1, 2].map(function (i) { return make(l, i + Math.floor(Math.random() * 5), null, 'check'); });
     var earlier = l.world.lessons.filter(function (x) { return x !== l && (S.lessons[x.key] || {}).mastered; });
@@ -662,7 +678,7 @@
     save(); NA.sound.win(); confetti();
     var c = el('div', { class: 'closecard' });
     var b = l.badge || { icon: '🏅', name: l.title };
-    c.innerHTML = '<div class="badge-big">' + b.icon + '</div><h2>' + (first ? 'New badge: ' : 'Badge polished: ') + esc(b.name) + '</h2><p class="can">You can now ' + esc(l.can || l.goal || l.title) + '!</p>' + (wholeWorld ? '<p class="can">🌍 You finished the whole of ' + esc(l.world.title) + '!</p>' : '') + '<p class="earned">' + coinPop(got) + (wholeWorld ? ' for your badge and your world' : ' for your badge') + '</p>' + buddy('I\'ll check it with you again ' + dayLabel(rec.due) + '. Pass the check-ups and your badge turns gold. 🏅', 'wow');
+    c.innerHTML = '<div class="badge-big">' + NA.medal(b.icon, 'silver') + '</div><h2>' + (first ? 'New badge: ' : 'Badge polished: ') + esc(b.name) + '</h2><p class="can">You can now ' + esc(l.can || l.goal || l.title) + '!</p>' + (wholeWorld ? '<p class="can">🌍 You finished the whole of ' + esc(l.world.title) + '!</p>' : '') + '<p class="earned">' + coinPop(got) + (wholeWorld ? ' for your badge and your world' : ' for your badge') + '</p>' + buddy('I\'ll check it with you again ' + dayLabel(rec.due) + '. Pass the check-ups and your badge turns gold. 🏅', 'wow');
     if (l.explain) c.appendChild(el('div', { class: 'explain' }, buddy('<b>Tell a grown-up:</b> ' + l.explain)));
     if (l.explain) { var ex = el('button', { type: 'button', class: 'pillbtn', onclick: function () { var paid = !S.explained[l.key]; S.explained[l.key] = today(); if (paid) { earn(REWARD.explained); quest('explain'); } save(); ex.textContent = '👏 Explained!' + (paid ? ' +' + REWARD.explained + ' coins' : ''); ex.disabled = true; } }, '👪 Grown-up: tap when they have explained it'); c.appendChild(ex); }
     body.appendChild(c);
@@ -676,14 +692,14 @@
   function chest(host) {
     var left = STICKERS.filter(function (x) { return S.stickers.indexOf(x) < 0; }); if (!left.length) return;
     var st = pick(Math.random, left);
-    var box = el('button', { type: 'button', class: 'chest', 'aria-label': 'A surprise! Tap to open' }, '🎁<small>A surprise appeared! Tap it.</small>');
+    var box = el('button', { type: 'button', class: 'chest', 'aria-label': 'A surprise! Tap to open' }, NA.icon('gift') + '<small>A surprise appeared! Tap it.</small>');
     box.onclick = function () { S.stickers.push(st); save(); box.innerHTML = '<span class="sticker">' + st + '</span><small>New sticker for your garden!</small>'; box.disabled = true; confetti([st]); NA.sound.win(); };
     host.appendChild(box);
   }
 
   /* ---------------- check-up (spaced review) ---------------- */
   async function checkup() {
-    var s = screen('checkup'); topbar(s, '#/', '🩺 Check-up');
+    var s = screen('checkup'); topbar(s, '#/', NA.icon('checkup', 't') + 'Check-up');
     var body = el('div', { class: 'lbody' }); s.appendChild(body);
     var due = dueSkills().slice(0, 5);
     if (!due.length) { body.innerHTML = buddy('Nothing to check today. Your skills are fresh! 🌱'); return; }
@@ -692,11 +708,11 @@
     NA._newGold = [];
     var qs = shuffle(due).map(function (k) { return findLesson(k); });
     var good = 0;
-    for (var i = 0; i < qs.length; i++) { var r = await ask(body, make(qs[i], Math.floor(Math.random() * 9), null, 'check'), { hints: true, pay: 'memory', label: qs[i].world.emoji + ' ' + esc(qs[i].title) }); review(qs[i].skill, r.firstTry); if (r.firstTry) good++; }
+    for (var i = 0; i < qs.length; i++) { var r = await ask(body, make(qs[i], Math.floor(Math.random() * 9), null, 'check'), { hints: true, pay: 'memory', label: wIcon(qs[i].world, 'inl') + ' ' + esc(qs[i].title) }); review(qs[i].skill, r.firstTry); if (r.firstTry) good++; }
     quest('checkup');
     body.innerHTML = '';
     var c = el('div', { class: 'closecard' });
-    c.innerHTML = '<div class="badge-big">' + (NA._newGold.length ? '🏅' : '💪') + '</div><h2>' + good + ' of ' + qs.length + ' from memory</h2>' + (NA._newGold.length ? '<p class="can">Gold badge' + (NA._newGold.length > 1 ? 's' : '') + ': ' + NA._newGold.map(function (k) { return esc(findLesson(k).title); }).join(', ') + '. That learning has stuck!</p>' : '<p>Every check-up makes the memory stronger, even the tricky ones.</p>');
+    c.innerHTML = '<div class="badge-big">' + NA.icon(NA._newGold.length ? 'crown' : 'checkup') + '</div><h2>' + good + ' of ' + qs.length + ' from memory</h2>' + (NA._newGold.length ? '<p class="can">Gold badge' + (NA._newGold.length > 1 ? 's' : '') + ': ' + NA._newGold.map(function (k) { return esc(findLesson(k).title); }).join(', ') + '. That learning has stuck!</p>' : '<p>Every check-up makes the memory stronger, even the tricky ones.</p>');
     if (NA._newGold.length) { confetti(['🏅', '✨', '⭐']); NA.sound.win(); }
     body.appendChild(c); body.appendChild(el('div', { class: 'actions' }, '<a class="primary big btnlink" href="#/">Home</a>'));
   }
@@ -715,7 +731,7 @@
     }
     var wsGot = S.bonus[wid + ':ws'] ? 0 : earn(REWARD.worksheet);
     S.bonus[wid + ':ws'] = today(); save(); confetti();
-    body.appendChild(el('div', { class: 'closecard' }, '<div class="badge-big">🌟</div><h2>Worksheet champion!</h2><p>' + own + ' of ' + items.length + ' right first time. Now try it on the real paper.' + coinPop(wsGot) + '</p>'));
+    body.appendChild(el('div', { class: 'closecard' }, '<div class="badge-big">' + NA.icon('worksheet') + '</div><h2>Worksheet champion!</h2><p>' + own + ' of ' + items.length + ' right first time. Now try it on the real paper.' + coinPop(wsGot) + '</p>'));
   }
   function bonusScreen(wid, bid) {
     var w = findWorld(wid); var b = w && w.bonus.filter(function (x) { return x.id === bid; })[0]; if (!b) return home();
@@ -755,7 +771,7 @@
     var intro = el('div', { class: 'note noprint' }, buddy('Print this or copy it onto paper. Show <b>all</b> your working, then a grown-up takes a photo so Claude can look at your thinking.'));
     s.appendChild(intro);
     var sheet = el('div', { class: 'sheet' });
-    sheet.innerHTML = '<div class="sheethead"><h2>' + w.emoji + ' ' + esc(w.title) + ': paper practice</h2><div>Sheet <b class="code">' + sh.code + '</b> · Name: ________ · Date: ________</div></div>' + sh.questions.map(function (q) { return '<div class="pq"><div class="pn">' + q.n + '</div><div><p>' + esc(q.prompt) + '</p>' + (q.visual ? '<div class="visual">' + q.visual + '</div>' : '') + (q.steps ? '<ol class="psteps">' + q.steps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol><div class="pans">Wrong step: ______</div>' : '<div class="workspace">Working:</div><div class="pans">Answer: ______ ' + esc(q.unit) + '</div>') + '</div></div>'; }).join('');
+    sheet.innerHTML = '<div class="sheethead"><h2>' + wIcon(w, 'h') + ' ' + esc(w.title) + ': paper practice</h2><div>Sheet <b class="code">' + sh.code + '</b> · Name: ________ · Date: ________</div></div>' + sh.questions.map(function (q) { return '<div class="pq"><div class="pn">' + q.n + '</div><div><p>' + esc(q.prompt) + '</p>' + (q.visual ? '<div class="visual">' + q.visual + '</div>' : '') + (q.steps ? '<ol class="psteps">' + q.steps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol><div class="pans">Wrong step: ______</div>' : '<div class="workspace">Working:</div><div class="pans">Answer: ______ ' + esc(q.unit) + '</div>') + '</div></div>'; }).join('');
     s.appendChild(sheet);
     var a = el('div', { class: 'actions noprint' });
     a.appendChild(el('button', { type: 'button', class: 'primary big', onclick: function () { window.print(); } }, '🖨️ Print'));
@@ -786,7 +802,7 @@
 
   /* ---------------- mistake notebook ---------------- */
   function notebook() {
-    var s = screen('notebook'); topbar(s, '#/', '📒 My mistake notebook');
+    var s = screen('notebook'); topbar(s, '#/', NA.icon('notebook', 't') + 'My mistake notebook');
     s.appendChild(el('div', { class: 'note' }, buddy('Mistakes are how brains grow. Each one here can be fixed: try a fresh one just like it.')));
     var fbs = Object.keys(S.feedback);
     fbs.slice(-3).reverse().forEach(function (code) { var f = S.feedback[code]; s.appendChild(el('div', { class: 'paperfb' }, '<b>✏️ Feedback on sheet ' + esc(code) + '</b>' + (f.praise ? '<p>🌟 ' + esc(f.praise) + '</p>' : '') + (f.summary ? '<p>' + esc(f.summary) + '</p>' : ''))); });
@@ -796,7 +812,7 @@
     open.concat(fixed.slice(0, 10)).forEach(function (m) {
       var l = m.lesson && findLesson(m.lesson);
       var row = el('div', { class: 'mrow' + (m.fixed ? ' fixed' : '') });
-      row.innerHTML = '<div class="mhead">' + (m.fixed ? '✅' : (l ? l.world.emoji : '✏️')) + ' <b>' + esc(l ? l.title : 'Paper practice') + '</b> <small>' + dayAgo(m.at) + '</small></div><div class="mq">' + esc(m.prompt) + '</div><div class="mcmp">You wrote <b>' + esc(m.given) + '</b> · answer <b>' + esc(m.correct) + '</b></div>' + (m.why ? '<div class="mwhy">Why it happened: ' + esc(m.why) + '</div>' : '');
+      row.innerHTML = '<div class="mhead">' + NA.icon(m.fixed ? 'check' : l ? (l.world.icon || l.world.emoji) : 'pencil', 'inl') + ' <b>' + esc(l ? l.title : 'Paper practice') + '</b> <small>' + dayAgo(m.at) + '</small></div><div class="mq">' + esc(m.prompt) + '</div><div class="mcmp">You wrote <b>' + esc(m.given) + '</b> · answer <b>' + esc(m.correct) + '</b></div>' + (m.why ? '<div class="mwhy">Why it happened: ' + esc(m.why) + '</div>' : '');
       if (!m.fixed && l && !m.paper) { var b = el('button', { type: 'button', class: 'pillbtn', onclick: async function () { b.remove(); var q = make(l, m.gen || 0, null, m.set || 'practice'); var r = await ask(row, q, { hints: true }); if (r.ok) { m.fixed = true; earn(REWARD.fixed); quest('fixed'); save(); row.classList.add('fixed'); row.appendChild(el('div', { class: 'fb yes' }, fbLine('wow', 'You beat it! Mistake fixed.' + coinPop(REWARD.fixed), true))); } } }, '💪 Beat it: try one like it'); row.appendChild(b); }
       else if (!m.fixed && m.paper) { var b2 = el('button', { type: 'button', class: 'pillbtn', onclick: function () { m.fixed = true; save(); notebook(); } }, '✅ I fixed it on paper'); row.appendChild(b2); }
       list.appendChild(row);
@@ -818,14 +834,14 @@
     return g;
   }
   function gardenScreen() {
-    var s = screen('gardenscr'); topbar(s, '#/', '🌻 My garden & badges');
+    var s = screen('gardenscr'); topbar(s, '#/', NA.icon('garden', 't') + 'My garden &amp; badges');
     s.appendChild(gardenStrip());
     worlds.forEach(function (w) {
-      var sec = el('section', { class: 'badges' }); sec.appendChild(el('h2', {}, w.emoji + ' ' + esc(w.title)));
+      var sec = el('section', { class: 'badges' }); sec.appendChild(el('h2', {}, wIcon(w, 'h') + esc(w.title)));
       var grid = el('div', { class: 'bgrid' });
-      w.lessons.forEach(function (l) { var b = S.badges[l.skill], bd = l.badge || { icon: '🏅', name: l.title }; grid.appendChild(el('div', { class: 'bcell' + (b ? (b.gold ? ' gold' : ' got') : '') }, '<span class="bi">' + (b ? bd.icon : '❔') + '</span><b>' + esc(b ? bd.name : '???') + '</b><small>' + (b ? (b.gold ? 'Gold: it stuck!' : 'Pass check-ups for gold') : esc(l.title)) + '</small>')); });
-      if (w.worksheet) grid.appendChild(el('div', { class: 'bcell' + (S.bonus[w.id + ':ws'] ? ' got' : '') }, '<span class="bi">' + (S.bonus[w.id + ':ws'] ? '📝' : '❔') + '</span><b>Worksheet champion</b>'));
-      w.bonus.forEach(function (b) { grid.appendChild(el('div', { class: 'bcell' + (S.bonus[w.id + ':' + b.id] ? ' got' : '') }, '<span class="bi">' + (S.bonus[w.id + ':' + b.id] ? '⭐' : '❔') + '</span><b>' + esc(b.title) + '</b><small>Bonus</small>')); });
+      w.lessons.forEach(function (l) { var b = S.badges[l.skill], bd = l.badge || { icon: '🏅', name: l.title }; grid.appendChild(el('div', { class: 'bcell' + (b ? (b.gold ? ' gold' : ' got') : '') }, '<span class="bi">' + NA.medal(bd.icon, b ? (b.gold ? 'gold' : 'silver') : 'none') + '</span><b>' + esc(b ? bd.name : '???') + '</b><small>' + (b ? (b.gold ? 'Gold: it stuck!' : 'Pass check-ups for gold') : esc(l.title)) + '</small>')); });
+      if (w.worksheet) grid.appendChild(el('div', { class: 'bcell' + (S.bonus[w.id + ':ws'] ? ' got' : '') }, '<span class="bi">' + NA.icon(S.bonus[w.id + ':ws'] ? 'worksheet' : 'lock') + '</span><b>Worksheet champion</b>'));
+      w.bonus.forEach(function (b) { grid.appendChild(el('div', { class: 'bcell' + (S.bonus[w.id + ':' + b.id] ? ' got' : '') }, '<span class="bi">' + NA.icon(S.bonus[w.id + ':' + b.id] ? 'star' : 'lock') + '</span><b>' + esc(b.title) + '</b><small>Bonus</small>')); });
       sec.appendChild(grid); s.appendChild(sec);
     });
     if (S.stickers.length) s.appendChild(el('section', { class: 'badges' }, '<h2>🎁 Surprise stickers</h2><div class="stickers">' + S.stickers.join(' ') + '</div>'));
@@ -833,7 +849,7 @@
 
   /* ---------------- Mochi's wardrobe (shop) ---------------- */
   function shop() {
-    var s = screen('shop'); topbar(s, '#/', '👗 Mochi\'s wardrobe');
+    var s = screen('shop'); topbar(s, '#/', NA.icon('wardrobe', 't') + 'Mochi\'s wardrobe');
     var M = NA.mochi, t = today(), sel = null;
     function owned(it) { return it.price === 0 || S.owned.indexOf(it.id) > -1; }
     var have = { badges: Object.keys(S.badges).length, gold: Object.keys(S.badges).filter(function (k) { return S.badges[k].gold; }).length, world: worlds.filter(worldDone).length };
@@ -912,10 +928,10 @@
 
   /* ---------------- grown-ups ---------------- */
   function grownups() {
-    var s = screen('grownups'); topbar(s, '#/', '👪 Grown-ups');
+    var s = screen('grownups'); topbar(s, '#/', NA.icon('grownups', 't') + 'Grown-ups');
     var nm = el('div', { class: 'gsec' }, '<h2>Child\'s name</h2>'); var inp = el('input', { type: 'text', value: S.name || '', 'aria-label': 'Name', class: 'txt' }); inp.oninput = function () { S.name = inp.value.slice(0, 20); save(); }; nm.appendChild(inp); s.appendChild(nm);
     var t = '<h2>Skills</h2><table class="gt"><tr><th>Skill</th><th>Status</th><th>Memory box</th><th>Next check-up</th><th>Explained aloud</th></tr>';
-    worlds.forEach(function (w) { w.lessons.forEach(function (l) { var r = S.skills[l.skill] || {}, b = S.badges[l.skill]; t += '<tr><td>' + w.emoji + ' ' + esc(l.title) + '</td><td>' + (b ? (b.gold ? '🏅 gold' : '✅ mastered') : (S.lessons[l.key] ? 'started' : '–')) + '</td><td>' + (r.box ? r.box + ' / 5' : '–') + '</td><td>' + (r.due != null ? dayLabel(r.due) : '–') + '</td><td>' + (S.explained[l.key] ? '👏' : '–') + '</td></tr>'; }); });
+    worlds.forEach(function (w) { w.lessons.forEach(function (l) { var r = S.skills[l.skill] || {}, b = S.badges[l.skill]; t += '<tr><td>' + wIcon(w, 'inl') + ' ' + esc(l.title) + '</td><td>' + (b ? (b.gold ? '🏅 gold' : '✅ mastered') : (S.lessons[l.key] ? 'started' : '–')) + '</td><td>' + (r.box ? r.box + ' / 5' : '–') + '</td><td>' + (r.due != null ? dayLabel(r.due) : '–') + '</td><td>' + (S.explained[l.key] ? '👏' : '–') + '</td></tr>'; }); });
     s.appendChild(el('div', { class: 'gsec' }, t + '</table><p class="muted">Memory box: each check-up passed from memory moves a skill up a box, and the gap before the next check-up grows (1, 3, 7, 14, 30 days). A miss moves it down one box. Box 3 turns the badge gold.</p>'));
     var spent = S.earned - S.coins;
     s.appendChild(el('div', { class: 'gsec' }, '<h2>Coins and levels</h2><p>Level <b>' + level() + '</b> · earned <b>' + S.earned + '</b> ' + COIN + ' in total · spent <b>' + spent + '</b> on ' + Math.max(0, S.owned.length - 1) + ' wardrobe items · <b>' + S.coins + '</b> left.</p><p class="muted">Coins follow learning, not clicking. A check-up answer from memory pays ' + PAY.memory[0] + ', a first-try answer in a new lesson ' + PAY.learn[0] + ', and replaying a mastered lesson only ' + PAY.replay[0] + '. Big rewards are for things that show learning stuck: gold badges (' + REWARD.gold + '), finishing a world (' + REWARD.world + '), beating a logged mistake (' + REWARD.fixed + '). Three daily quests (' + REWARD.quest + ' each, +' + REWARD.quests + ' for all) point at habits: check-ups, fixing mistakes, finishing lessons. Wardrobe prices run from Common (under 120) to Legendary (1200+), and the top items also need badges, gold badges or a finished world. Levels go up every ' + LEVEL + ' coins earned and never go down when coins are spent.</p>'));

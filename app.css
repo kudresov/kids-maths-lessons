@@ -335,3 +335,103 @@ code{background:var(--soft-violet);padding:1px 6px;border-radius:6px;font-size:.
 .sitem.need{opacity:.8}
 .sitem.need small{color:var(--muted)}
 .sitem.on.t-rare,.sitem.on.t-epic,.sitem.on.t-legendary{border-color:var(--teal)}
+
+/* ================= game look ================= */
+body{background:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--line) 70%,transparent) 1.2px,transparent 0) 0 0/24px 24px,var(--bg)}
+.ico{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.25em;flex:none;overflow:visible}
+.ico.emo{width:auto;height:auto;line-height:1;vertical-align:baseline}
+.ico.h{width:36px;height:36px;margin-right:8px;vertical-align:middle}
+.ico.t{width:30px;height:30px;margin-right:6px;vertical-align:middle}
+.ico.inl{width:1.15em;height:1.15em}
+.ico.big{width:56px;height:56px}
+h2:has(>.ico.h),h3:has(>.ico.h){display:flex;align-items:center;flex-wrap:wrap}
+.iconbtn .ico{width:30px;height:30px}
+
+/* HUD */
+.hud{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;margin:0 -16px;padding:10px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:2px solid var(--line)}
+.hudme{width:46px;height:46px;flex:none;border-radius:50%;background:var(--surface);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 3px 0 var(--ink)}
+.hudme .bud{width:52px;height:52px;margin-top:6px}
+.hudlvl{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.hudlvl>div{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.hudlvl b{font-family:"Fredoka",sans-serif;font-size:17px}
+.hudlvl small{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvlbadge{flex:none;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-family:"Fredoka",sans-serif;font-size:19px;font-weight:600;color:#3B2F4A;background:radial-gradient(circle at 35% 30%,#FFF3B0,#FFD45E 55%,#E0A100);border:3px solid var(--ink);border-radius:12px;transform:rotate(-6deg);box-shadow:0 3px 0 var(--ink)}
+.xp{display:block;height:12px;margin:3px 0 2px;border-radius:99px;background:var(--surface);border:2px solid var(--ink);overflow:hidden}
+.xp i{display:block;height:100%;background:linear-gradient(90deg,#FFD45E,#FF9B3D);border-radius:99px}
+.hero{padding:14px 0 0}
+.hero h1{font-size:clamp(30px,8vw,44px);text-align:center;letter-spacing:.01em;color:var(--ink);text-shadow:0 3px 0 color-mix(in srgb,var(--accent) 45%,transparent)}
+h2.sect{font-size:24px;margin:22px 0 4px}
+
+/* world tiles */
+.worlds{grid-template-columns:repeat(2,1fr);gap:14px}
+.world-card{position:relative;padding:14px 14px 12px;align-items:flex-start;overflow:hidden}
+.world-card::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--surface);opacity:.45}
+.world-card .wart{position:relative;z-index:1;width:76px;height:76px;margin:-4px 0 2px -4px}
+.world-card .wart .ico{width:76px;height:76px}
+.world-card .wart .ico.emo{font-size:58px}
+.world-card b{font-size:21px;line-height:1.15}
+.world-card .wsub{font-size:15px;min-height:0}
+.world-card .meter{width:100%;height:14px;border-width:2.5px;margin-top:6px}
+.world-card .wcount{display:flex;align-items:center;gap:4px;font-size:16px}
+.world-card.complete{box-shadow:0 5px 0 var(--wc),0 0 0 3px var(--gold)}
+@media (hover:hover){.world-card:hover .wart .ico{animation:hop .55s ease-out}}
+
+/* nav tiles */
+.navtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 10px}
+.navtile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;border-radius:18px;background:var(--surface);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);text-decoration:none;color:var(--ink);transition:transform .08s,box-shadow .08s}
+.navtile .ico{width:44px;height:44px}
+.navtile b{font-family:"Fredoka",sans-serif;font-size:14px;font-weight:600}
+.navtile.quiet{border-color:var(--line);box-shadow:0 4px 0 var(--line)}
+.navtile .count{position:absolute;top:-8px;right:-6px;background:var(--accent);color:var(--accent-ink);border-radius:99px;min-width:24px;padding:0 6px;font-weight:700;font-size:14px;text-align:center;border:2px solid var(--ink)}
+.navtile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+@media (hover:hover){.navtile:hover{background:var(--soft-sun)}}
+.checkup-card .ico.big{width:52px;height:52px}
+.quests h2{display:flex;align-items:center}
+.quests .qi .ico{width:30px;height:30px}
+
+/* world map: level trail */
+.trail{position:relative;margin:8px 0 18px}
+.road{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.road .r1{fill:none;stroke:color-mix(in srgb,var(--wc) 35%,var(--line));stroke-width:22;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.road .r2{fill:none;stroke:var(--surface);stroke-width:4;stroke-dasharray:2 14;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.node{position:absolute;transform:translate(-50%,-50%);width:84px;height:84px;display:block;text-decoration:none;color:var(--ink);z-index:1}
+.nd{position:relative;display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;background:var(--surface);border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.nd .ico{width:46px;height:46px}.nd .ico.emo{font-size:40px}
+.nnum{position:absolute;left:-8px;top:-8px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--surface);font:600 15px/28px "Fredoka",sans-serif;text-align:center}
+.ncorner{position:absolute;right:-10px;bottom:-6px;width:34px;height:34px}.ncorner .ico{width:34px;height:34px}
+.node.open .nd{background:var(--soft-sun);border-color:var(--accent);box-shadow:0 6px 0 var(--accent),0 0 0 8px color-mix(in srgb,var(--accent) 22%,transparent);animation:nodepulse 1.8s ease-in-out infinite}
+.node.done .nd{background:var(--soft-teal);border-color:var(--teal);box-shadow:0 6px 0 var(--teal)}
+.node.gold .nd{background:var(--soft-sun);border-color:var(--gold);box-shadow:0 6px 0 var(--gold),0 0 16px color-mix(in srgb,var(--gold) 55%,transparent)}
+.node.locked .nd{background:var(--bg);border-color:var(--line);box-shadow:0 6px 0 var(--line)}
+.node.locked .nnum{background:var(--line);color:var(--muted)}
+.node.extra .nd{border-style:dashed}
+.node.extra.done .nd{border-style:solid}
+a.node:active .nd{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+@keyframes nodepulse{50%{box-shadow:0 6px 0 var(--accent),0 0 0 14px color-mix(in srgb,var(--accent) 10%,transparent)}}
+.nl{position:absolute;top:50%;transform:translateY(-50%);width:min(44vw,250px);display:flex;flex-direction:column;line-height:1.2;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--surface) 88%,transparent)}
+.nl.r{left:96px}.nl.l{right:96px;text-align:right}
+.nl b{font-family:"Fredoka",sans-serif;font-size:17px;font-weight:600}
+.nl small{color:var(--muted);font-size:14px}
+.node.locked .nl{opacity:.65}
+.youhere{position:absolute;left:50%;top:-46px;transform:translateX(-50%);width:52px;height:52px;z-index:2;pointer-events:none}
+.youhere .bud{width:52px;height:52px;animation:bob 1.6s ease-in-out infinite}
+@media (hover:hover){a.node:hover .nd{transform:translateY(-3px)}}
+
+/* medals */
+.medal{position:relative;display:inline-block;width:1em;height:1em}
+.medal svg{width:100%;height:100%;display:block}
+.medal .mi{position:absolute;left:50%;top:62.5%;transform:translate(-50%,-50%);font-size:.36em;line-height:1}
+.medal .mi .ico{width:1.2em;height:1.2em;vertical-align:middle}
+.medal.none .mi{opacity:.8}
+.badge-big .medal{font-size:120px}
+.badge-big>.ico{width:100px;height:100px}
+.bcell .bi .medal{font-size:64px}
+.bcell .bi>.ico{width:52px;height:52px}
+.chest .ico{width:72px;height:72px}
+
+/* labels fit the space beside their node, whatever the screen width */
+.trail{container-type:inline-size}
+.nl.r{width:calc((100 - var(--x)) * 1cqw - 60px)}
+.nl.l{width:calc(var(--x) * 1cqw - 60px)}
+.topbar .tt .ico.t{vertical-align:-7px}
+.trail{margin-top:46px}

@@ -543,7 +543,7 @@
 
   /* ---------- the world ---------- */
   NA.world({
-    id: 'roman', order: 3, title: 'Roman Road', emoji: '🏛️', colour: 'sun', summary: 'Numbers made of letters', garden: ['🏺', '🛡️', '🏛️', '🦅', '⚔️', '🏟️'],
+    id: 'roman', order: 3, title: 'Roman Road', icon: 'temple', emoji: '🏛️', colour: 'sun', summary: 'Numbers made of letters', garden: ['🏺', '🛡️', '🏛️', '🦅', '⚔️', '🏟️'],
     intro: 'About 2,000 years ago the people of <b>Ancient Rome</b> wrote numbers with <b>letters</b>. Learn the 7 letters and three rules, and you can read and write any Roman number! 🏛️',
     lessons: [
       { id: 'letters', title: 'The seven letters', icon: '🏺', goal: 'Know what the seven Roman letters are worth', can: 'say what all seven Roman letters are worth', badge: { icon: '🏺', name: 'Letter Keeper' },

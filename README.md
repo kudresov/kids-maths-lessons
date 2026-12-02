@@ -11,6 +11,7 @@ An interactive maths app for an 8-year-old (UK KS2). Each topic is a "world" of 
 | 🏛️ Roman numerals | 6 | worksheet page 15, bonus |
 | 🌳 Perimeter Park | 4 | worksheet pages 44–45, 2 bonus puzzles |
 
+- **Game look:** hand-drawn SVG art (`icons.js`), a level/coins HUD, world tiles, and level-select trails on each world map.
 - **Mochi**, a kawaii study buddy, gives tips and reacts to every answer: cheers, gentle nudges after a miss, streaks.
 - **Watch step:** most lessons play a short curated video (`videos.js`) after Learn and before practice.
 - **Coins, quests and levels:** coins follow learning: check-up answers from memory pay most, new lessons pay steadily, replaying a mastered lesson pays almost nothing. Gold badges and finished worlds pay big. Three daily quests point at habits (check-up, fix a mistake, finish a lesson). Levels follow lifetime coins.

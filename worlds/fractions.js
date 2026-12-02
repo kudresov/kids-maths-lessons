@@ -497,7 +497,7 @@
 
   /* ---------- the world ---------- */
   NA.world({
-    id: 'fractions', order: 1, title: 'Pizza Fractions', emoji: '🍕', colour: 'pink', summary: 'Share pizzas into equal pieces', garden: ['🍕', '🍓', '🍉', '🍊', '🍰'],
+    id: 'fractions', order: 1, title: 'Pizza Fractions', icon: 'pizza', emoji: '🍕', colour: 'pink', summary: 'Share pizzas into equal pieces', garden: ['🍕', '🍓', '🍉', '🍊', '🍰'],
     intro: 'A fraction is <b>part of a whole thing</b>, like a slice of pizza. 🍕 Let\'s cut, shade and compare!',
     lessons: [
       { id: 'what', title: 'What is a fraction?', icon: '🍕', goal: 'Know what a fraction is', can: 'say what a fraction is and name one from a picture', badge: { icon: '🍕', name: 'Pizza Cutter' },

@@ -729,7 +729,7 @@
 
   /* ---------- the world ---------- */
   NA.world({
-    id: 'decimals', order: 2, title: 'Decimal Reef', emoji: '🔢', colour: 'blue', summary: 'Tenths, hundredths and the decimal point', garden: ['🐠', '🐙', '🐢', '🦀', '🐬', '🐳'],
+    id: 'decimals', order: 2, title: 'Decimal Reef', icon: 'reef', emoji: '🔢', colour: 'blue', summary: 'Tenths, hundredths and the decimal point', garden: ['🐠', '🐙', '🐢', '🦀', '🐬', '🐳'],
     intro: 'A decimal is a number with a little dot in it: the <b>decimal point</b>. Dive in and see how tenths, hundredths and the point all fit together! 🐠',
     lessons: [
       { id: 'tenths', title: 'Tenths', icon: '🍫', goal: 'Read and write tenths as decimals', can: 'read and write tenths as decimals', badge: { icon: '🍫', name: 'Tenths Tamer' },
