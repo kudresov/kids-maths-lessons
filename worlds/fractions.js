@@ -5,7 +5,7 @@
   var NAMES = ['Dinah', 'Sam', 'Priya', 'Leo', 'Amara', 'Finn', 'Isla', 'Kai'];
   var PIZZA = '#F6D58E', PEPPER = '#D9533B', PEPDOT = '#8E2A1A';
   // Fixed colours (not theme tokens) so shaded stays the strong colour in dark mode too.
-  var BAR_ON = '#E0457B', BAR_OFF = '#FFE9F1', OUT = '#2B2340', CHOC = '#7B4A2E', CHOC_HI = '#9A6240';
+  var ICING = '#FF8FB8', OUT = '#2B2340', SPRINKLE = ['#FFFFFF', '#FFD166', '#7FD4FF', '#9ADE8A'], CHOC = '#7B4A2E', CHOC_HI = '#9A6240';
 
   /* ---------- styles (scoped with fr-) ---------- */
   if (!document.getElementById('fr-style')) {
@@ -52,9 +52,12 @@
       '.fr-friend{display:flex;flex-direction:column;align-items:center;gap:2px;animation:frpop .35s cubic-bezier(.3,1.6,.5,1) both}',
       '.fr-friend .fr-f{font-size:16px}',
       '@keyframes frpop{from{transform:scale(.3);opacity:0}}',
-      '.pick .pillbtn.on,.jb .pillbtn.on{border-color:var(--accent);background:var(--soft-red)}',
+      '.pick .pillbtn.on{border-color:var(--blue);background:var(--soft-blue)}',
+      '.jb .pillbtn.on{border-color:var(--good);background:var(--soft-green);opacity:1}',
       '.center{text-align:center}',
-      '@media (prefers-reduced-motion:reduce){.fr-cut{animation:none;stroke-dashoffset:0}.fr-wd,.fr-friend{transition:none;animation:none}}'
+      '.fr-eat{animation:freat .6s ease-in forwards}',
+      '@keyframes freat{to{opacity:0;transform:translate(var(--ex),var(--ey)) scale(.6)}}',
+      '@media (prefers-reduced-motion:reduce){.fr-cut{animation:none;stroke-dashoffset:0}.fr-wd,.fr-friend{transition:none;animation:none}.fr-eat{display:none}}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -91,7 +94,7 @@
   // o.eaten: the n "on" pieces are drawn as eaten (dashed and empty, with crumbs) and the rest as the food itself.
   function piesSvg(d, n, shape, o) {
     o = o || {}; shape = shape || 'pizza';
-    var w = o.pies || Math.max(1, Math.ceil(n / d)), svg = '', i, t, j, shaded;
+    var w = o.pies || Math.max(1, Math.ceil(n / d)), svg = '', i, t, j, shaded, eatN = 0;
     function isOn(idx) { return o.set ? !!o.set[idx] : idx < n; }
     function cls(idx) { return o.click ? ' class="fr-sl" data-i="' + idx + '" tabindex="0" role="button" aria-label="Piece ' + (idx + 1) + '"' : ''; }
     var W, H;
@@ -104,7 +107,7 @@
           i = j * d + t; shaded = isOn(i);
           if (d === 1) { svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (shaded ? PEPPER : PIZZA) + '" stroke="' + OUT + '" stroke-width="3"' + cls(i) + '/>' + (shaded ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + f1(r * 0.13) + '" fill="' + PEPDOT + '" pointer-events="none"/>' : ''); continue; }
           var a0 = -Math.PI / 2 + t * 2 * Math.PI / d, a1 = a0 + 2 * Math.PI / d;
-          if (o.eaten && shaded) { var mid = (a0 + a1) / 2; svg += '<path d="' + wedgeD(cx, cy, r, a0, a1) + '" ' + GONE + '/>' + crumbs(cx + r * 0.6 * Math.cos(mid), cy + r * 0.6 * Math.sin(mid), r / 60); continue; }
+          if (o.eaten && shaded) { var mid = (a0 + a1) / 2; svg += '<path d="' + wedgeD(cx, cy, r, a0, a1) + '" ' + GONE + '/>' + crumbs(cx + r * 0.6 * Math.cos(mid), cy + r * 0.6 * Math.sin(mid), r / 60) + '<g class="fr-eat" style="--ex:' + f1(Math.cos(mid) * 40) + 'px;--ey:' + f1(Math.sin(mid) * 40) + 'px;animation-delay:' + (0.5 + 0.3 * (eatN++)).toFixed(2) + 's">' + wedge(cx, cy, r, a0, a1, PIZZA) + '</g>'; continue; }
           svg += '<g' + cls(i) + '>' + wedge(cx, cy, r, a0, a1, shaded && !o.eaten ? PEPPER : PIZZA) + (shaded && !o.eaten ? dot(cx, cy, r, a0, a1) : '') + '</g>';
         }
       }
@@ -113,12 +116,18 @@
       for (j = 0; j < w; j++) for (t = 0; t < d; t++) {
         i = j * d + t; shaded = isOn(i);
         var bx = 4 + t * BW / d, by = 4 + j * (BH + bg), bw = BW / d;
-        if (o.eaten) { svg += shaded ? '<rect x="' + f1(bx + 2) + '" y="' + (by + 2) + '" width="' + f1(bw - 4) + '" height="' + (BH - 4) + '" rx="3" ' + GONE + '/>' + crumbs(bx + bw / 2, by + BH / 2, 0.9) : '<rect x="' + f1(bx) + '" y="' + by + '" width="' + f1(bw) + '" height="' + BH + '" fill="' + CHOC + '" stroke="' + OUT + '" stroke-width="3"/><rect x="' + f1(bx + 6) + '" y="' + (by + 6) + '" width="' + f1(Math.max(4, bw - 12)) + '" height="' + (BH - 12) + '" rx="3" fill="' + CHOC_HI + '"/>'; continue; }
-        svg += '<rect x="' + f1(bx) + '" y="' + by + '" width="' + f1(bw) + '" height="' + BH + '" fill="' + (shaded ? BAR_ON : BAR_OFF) + '" stroke="' + OUT + '" stroke-width="3"' + cls(i) + '/>';
+        if (o.eaten) { svg += shaded ? '<rect x="' + f1(bx + 2) + '" y="' + (by + 2) + '" width="' + f1(bw - 4) + '" height="' + (BH - 4) + '" rx="3" ' + GONE + '/>' + crumbs(bx + bw / 2, by + BH / 2, 0.9) + '<g class="fr-eat" style="--ex:0px;--ey:-36px;animation-delay:' + (0.5 + 0.3 * (eatN++)).toFixed(2) + 's"><rect x="' + f1(bx) + '" y="' + by + '" width="' + f1(bw) + '" height="' + BH + '" fill="' + CHOC + '" stroke="' + OUT + '" stroke-width="3"/></g>' : '<rect x="' + f1(bx) + '" y="' + by + '" width="' + f1(bw) + '" height="' + BH + '" fill="' + CHOC + '" stroke="' + OUT + '" stroke-width="3"/><rect x="' + f1(bx + 6) + '" y="' + (by + 6) + '" width="' + f1(Math.max(4, bw - 12)) + '" height="' + (BH - 12) + '" rx="3" fill="' + CHOC_HI + '"/>'; continue; }
+        if (shape === 'shape') { svg += '<rect x="' + f1(bx) + '" y="' + by + '" width="' + f1(bw) + '" height="' + BH + '" fill="' + (shaded ? 'var(--blue)' : 'var(--surface)') + '" stroke="var(--ink)" stroke-width="3"' + cls(i) + '/>'; continue; }
+        svg += '<g' + cls(i) + '><rect x="' + f1(bx) + '" y="' + by + '" width="' + f1(bw) + '" height="' + BH + '" fill="' + CHOC + '" stroke="' + OUT + '" stroke-width="3"/>';
+        if (shaded) {
+          svg += '<rect x="' + f1(bx + 3) + '" y="' + (by + 3) + '" width="' + f1(bw - 6) + '" height="' + (BH - 6) + '" rx="5" fill="' + ICING + '" pointer-events="none"/>';
+          for (var sp = 0; sp < 3; sp++) { var sx = bx + bw * (0.25 + 0.25 * sp), sy = by + BH * (sp % 2 ? 0.65 : 0.35); svg += '<rect x="' + f1(sx - 4) + '" y="' + f1(sy - 1.5) + '" width="8" height="3" rx="1.5" fill="' + SPRINKLE[(i + sp) % 4] + '" transform="rotate(' + ((i * 37 + sp * 61) % 180) + ' ' + f1(sx) + ' ' + f1(sy) + ')" pointer-events="none"/>'; }
+        } else svg += '<rect x="' + f1(bx + 6) + '" y="' + (by + 6) + '" width="' + f1(Math.max(4, bw - 12)) + '" height="' + (BH - 12) + '" rx="3" fill="' + CHOC_HI + '" pointer-events="none"/>';
+        svg += '</g>';
       }
     }
     var cnt = 0; for (i = 0; i < w * d; i++) if (isOn(i)) cnt++;
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" role="img" aria-label="' + cnt + ' of ' + d + ' equal pieces ' + (o.eaten ? 'eaten' : 'shaded') + (w > 1 ? ', across ' + w + ' wholes' : '') + '">' + svg + '</svg>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" role="img" aria-label="' + cnt + ' of ' + d + ' equal pieces ' + (o.eaten ? 'eaten' : shape === 'bar' ? 'with pink icing' : shape === 'pizza' ? 'with pepperoni' : 'shaded') + (w > 1 ? ', across ' + w + ' wholes' : '') + '">' + svg + '</svg>';
   }
   // A pizza with unequal slices (weights), slice `sh` shaded
   function unfairSvg(weights, sh) {
@@ -323,7 +332,7 @@
     function draw() {
       var k = Object.keys(on).filter(function (i) { return on[i]; }).length;
       box.innerHTML = piesSvg(cfg.d, 0, cfg.shape, { click: true, set: on, pies: cfg.pies });
-      msg.textContent = k + ' ' + s(k, 'piece', 'pieces') + ' shaded';
+      msg.textContent = k + ' ' + s(k, 'piece', 'pieces') + ' ' + (cfg.mark || 'shaded');
       if (k) api.set(k, true); else api.unset();
       [].forEach.call(box.querySelectorAll('[data-i]'), function (g) {
         function tog() { if (locked) return; var i = g.getAttribute('data-i'); on[i] = !on[i]; if (!on[i]) delete on[i]; good(); draw(); }
@@ -335,22 +344,33 @@
   }
 
   /* ---------- question generators ---------- */
-  var SHAPES = { pizza: 'pizza', bar: 'chocolate bar' };
+  var SHAPES = { pizza: 'pizza', bar: 'chocolate bar', shape: 'shape' };
+  // How each picture talks about its counted pieces. The plain shape keeps the test wording ("shaded").
+  var LOOK = {
+    pizza: { ask: 'has pepperoni', put: 'Put pepperoni on', mark: 'with pepperoni', tap: 'Tap the slices to add pepperoni.' },
+    bar: { ask: 'has pink icing', put: 'Put pink icing on', mark: 'with icing', tap: 'Tap the pieces to ice them.' },
+    shape: { ask: 'is shaded', put: 'Shade', mark: 'shaded', tap: 'Tap the pieces you want to shade.' }
+  };
+  var FUNNY = {
+    pizza: ['{who}\'s dog Biscuit jumped on the table and gobbled some slices! 🐶', 'A sneaky seagull swooped down and stole some slices! 🐦', '{who} said "just one slice"… then had a few more.', 'Mochi was on pizza guard but fell asleep. Some slices vanished! 😴'],
+    bar: ['{who} only meant to have one square of chocolate. Oops!', 'A hungry mouse nibbled some of the chocolate bar! 🐭', '{who}\'s little brother found the chocolate bar first…', 'The chocolate bar was left in the sun, so {who} had to eat some quickly!']
+  };
 
   function fracShaded(rng) {
-    var shape = pick(rng, ['pizza', 'bar']), d = rint(rng, 3, 10), n = rint(rng, 1, d - 1);
-    return fin({ kind: 'fraction', prompt: 'What fraction of the ' + SHAPES[shape] + ' is shaded?', visual: piesSvg(d, n, shape), answer: [n, d],
-      hint: 'Count all the equal pieces for the bottom number. Count the shaded pieces for the top number.', cue: 'How many equal pieces altogether? How many are shaded?',
-      worked: n + ' shaded out of ' + d + ' equal pieces: ' + fr(n, d) + ', "' + words(n, d) + '".',
+    var shape = pick(rng, ['pizza', 'bar', 'shape']), d = rint(rng, 3, 10), n = rint(rng, 1, d - 1), L = LOOK[shape];
+    return fin({ kind: 'fraction', prompt: 'What fraction of the ' + SHAPES[shape] + ' ' + L.ask + '?', visual: piesSvg(d, n, shape), answer: [n, d],
+      hint: 'Count all the equal pieces for the bottom number. Count the pieces ' + L.mark + ' for the top number.', cue: 'How many equal pieces altogether? How many ' + L.mark + '?',
+      worked: n + ' pieces ' + L.mark + ' out of ' + d + ' equal pieces: ' + fr(n, d) + ', "' + words(n, d) + '".',
       mistakes: [
         { test: function (v) { return +v[0] === d && +v[1] === n; }, tag: 'top and bottom swapped', say: 'The top and bottom are the wrong way round. The bottom is how many equal pieces the whole is cut into.' },
-        { test: function (v) { return +v[0] === n && +v[1] === d - n; }, tag: 'bottom counts unshaded only', say: 'The bottom number counts <b>all</b> the pieces, shaded and not shaded.' },
-        { test: function (v) { return +v[0] === d - n && +v[1] === d; }, tag: 'wrote the unshaded part', say: 'That is the pieces that are <b>not</b> shaded. Count the shaded ones for the top.' }
+        { test: function (v) { return +v[0] === n && +v[1] === d - n; }, tag: 'bottom counts unshaded only', say: 'The bottom number counts <b>all</b> the pieces, not just the ones ' + L.mark + '.' },
+        { test: function (v) { return +v[0] === d - n && +v[1] === d; }, tag: 'wrote the unshaded part', say: 'That is the pieces <b>without</b> it. Count the pieces ' + L.mark + ' for the top.' }
       ] });
   }
   function fracEaten(rng) {
     var shape = pick(rng, ['pizza', 'bar']), d = rint(rng, 4, 10), n = rint(rng, 1, d - 1), who = pick(rng, NAMES), thing = shape === 'pizza' ? 'pizza' : 'chocolate bar', left = d - n;
-    return fin({ kind: 'fraction', prompt: who + ' ate some of the ' + thing + '. The dashed ' + (shape === 'pizza' ? 'slices' : 'pieces') + ' with crumbs are gone. What fraction of the ' + thing + ' is <b>left</b>?', paperPrompt: who + ' ate ' + n + ' out of ' + d + ' equal pieces of the ' + thing + '. What fraction is left?', visual: piesSvg(d, n, shape, { eaten: true }), answer: [left, d],
+    var story = pick(rng, FUNNY[shape]).replace(/\{who\}/g, who);
+    return fin({ kind: 'fraction', prompt: story + ' The dashed ' + (shape === 'pizza' ? 'slices' : 'pieces') + ' are gone. What fraction of the ' + thing + ' is <b>left</b>?', paperPrompt: who + ' ate ' + n + ' out of ' + d + ' equal pieces of the ' + thing + '. What fraction is left?', visual: piesSvg(d, n, shape, { eaten: true }), answer: [left, d],
       hint: 'Count the pieces that are still there. The bottom number is still all the pieces, the eaten ones too.', cue: 'How many pieces are still there?',
       worked: 'There are ' + d + ' equal pieces. ' + n + ' were eaten, so ' + d + ' − ' + n + ' = ' + left + ' are left: ' + fr(left, d) + '.',
       mistakes: [
@@ -377,9 +397,9 @@
   function readParts(rng) { return readOne(rng); }
 
   function shadeFrac(rng) {
-    var shape = pick(rng, ['pizza', 'bar']), d = rint(rng, 3, 10), n = rint(rng, 1, d - 1), thing = SHAPES[shape];
-    return fin({ kind: 'custom', prompt: 'Shade ' + fr(n, d) + ' of the ' + thing + '. Tap the pieces you want to shade.', paperPrompt: 'Shade ' + n + '/' + d + ' of a ' + thing + ' cut into ' + d + ' equal pieces.', answerText: n + ' of the ' + d + ' pieces shaded',
-      mount: function (host, api) { return shadeMount(host, api, { d: d, shape: shape }); },
+    var shape = pick(rng, ['pizza', 'bar', 'shape']), d = rint(rng, 3, 10), n = rint(rng, 1, d - 1), thing = SHAPES[shape], L = LOOK[shape];
+    return fin({ kind: 'custom', prompt: L.put + ' ' + fr(n, d) + ' of the ' + thing + '. ' + L.tap, paperPrompt: 'Shade ' + n + '/' + d + ' of a ' + thing + ' cut into ' + d + ' equal pieces.', answerText: n + ' of the ' + d + ' pieces ' + L.mark,
+      mount: function (host, api) { return shadeMount(host, api, { d: d, shape: shape, mark: L.mark }); },
       check: function (v) { return v === n; }, selfTestValue: n,
       hint: 'The bottom number says how many equal pieces. The top number says how many to shade.', cue: 'Top number = how many to shade.',
       worked: 'The ' + thing + ' has ' + d + ' equal pieces. The top number is ' + n + ', so shade <b>' + n + '</b> of them.' + vis(piesSvg(d, n, shape)),
@@ -392,7 +412,7 @@
     var base = pick(rng, [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5]]), k = rint(rng, 2, 3), n1 = base[0], d1 = base[1], d2 = d1 * k, n2 = n1 * k;
     if (d2 > 12) { k = 2; d2 = d1 * 2; n2 = n1 * 2; }
     return fin({ kind: 'custom', prompt: 'The top bar shows ' + fr(n1, d1) + '. Shade the <b>same amount</b> on the bottom bar, which is cut into ' + d2 + ' pieces.', paperPrompt: 'A bar shows ' + n1 + '/' + d1 + '. Shade the same amount on a bar cut into ' + d2 + ' pieces.', answerText: n2 + ' of the ' + d2 + ' pieces',
-      mount: function (host, api) { return shadeMount(host, api, { d: d2, shape: 'bar', top: '<div class="visual">' + piesSvg(d1, n1, 'bar') + '</div><p class="fr-msg">This much is shaded. ⬇️ Now shade the same amount below.</p>' }); },
+      mount: function (host, api) { return shadeMount(host, api, { d: d2, shape: 'shape', top: '<div class="visual">' + piesSvg(d1, n1, 'shape') + '</div><p class="fr-msg">This much is shaded. ⬇️ Now shade the same amount below.</p>' }); },
       check: function (v) { return v === n2; }, selfTestValue: n2,
       hint: 'The pieces on the bottom bar are smaller. Shade until you reach the same place as the top bar.', cue: 'How many small pieces fit in one big piece?',
       worked: 'Each big piece is cut into ' + k + ' small pieces. ' + n1 + ' × ' + k + ' = <b>' + n2 + '</b> small pieces. ' + fr(n1, d1) + ' = ' + fr(n2, d2) + '.' + vis(barsRow([{ n: n1, d: d1 }, { n: n2, d: d2 }])),
@@ -571,7 +591,7 @@
     id: 'fractions', order: 1, title: 'Pizza Fractions', icon: 'pizza', emoji: '🍕', colour: 'pink', summary: 'Share pizzas into equal pieces', garden: ['🍕', '🍓', '🍉', '🍊', '🍰'],
     intro: 'A fraction is <b>part of a whole thing</b>, like a slice of pizza. 🍕 Let\'s cut, shade and compare!',
     lessons: [
-      { id: 'what', title: 'What is a fraction?', intro: 'Ever had to share a pizza and worried someone got the bigger slice? 🍕 Today you will find out what a <b>fraction</b> is: a part of something that has been shared out <b>fairly</b>.', icon: '🍕', goal: 'Know what a fraction is', can: 'say what a fraction is and name one from a picture', badge: { icon: '🍕', name: 'Pizza Cutter' },
+      { id: 'what', title: 'What is a fraction?', intro: 'Ever had to share a pizza and worried someone got the bigger slice? 🍕 Today you will find out what a <b>fraction</b> is, and how to cut things so everyone gets the <b>same amount</b>.', icon: '🍕', goal: 'Know what a fraction is', can: 'say what a fraction is and name one from a picture', badge: { icon: '🍕', name: 'Pizza Cutter' },
         explain: 'why every slice has to be the same size for the pizza to be shared in fractions.',
         learn: [
           { title: 'Share a pizza', html: '<p>Here is one whole pizza and a few hungry friends. 🍕</p><p>How can you share it so nobody grumbles? Pick how many friends are eating, and watch the pizza get cut.</p>', mount: shareWidget, wait: true },
@@ -592,7 +612,7 @@
           { title: 'Shade it yourself', html: '<p>Now do it the other way round. You are given the fraction and you <b>shade</b> it.</p><p>The bottom number tells you how many pieces there are. The top number tells you how many to shade.</p>', try: shadeFrac }
         ],
         realWorld: '<p>⏰ "Quarter past three" is a quarter of an hour. 🥛 "Half a glass" is one of two equal parts. 📏 Rulers, recipes and clocks all use fractions with a top and a bottom.</p>',
-        worked: { problem: '<p>Shade <b>5/8</b> of the chocolate bar.</p>', visual: piesSvg(8, 5, 'bar'), steps: ['The bottom number is 8, so the bar has <b>8</b> equal pieces.', 'The top number is 5, so shade <b>5</b> of them.', 'Check: 5 shaded + 3 not shaded = 8 pieces ✔'], why: { prompt: 'Why do we shade 5 pieces and not 8?', options: ['The top number says how many to shade; 8 is how many pieces there are', 'Because 8 is bigger than 5', 'Because the bar is chocolate'], answer: 0, explain: 'Yes! The top number is the pieces you have. The bottom is how many pieces in the whole.' } },
+        worked: { problem: '<p>Shade <b>5/8</b> of the shape.</p>', visual: piesSvg(8, 5, 'shape'), steps: ['The bottom number is 8, so the bar has <b>8</b> equal pieces.', 'The top number is 5, so shade <b>5</b> of them.', 'Check: 5 shaded + 3 not shaded = 8 pieces ✔'], why: { prompt: 'Why do we shade 5 pieces and not 8?', options: ['The top number says how many to shade; 8 is how many pieces there are', 'Because 8 is bigger than 5', 'Because the bar is chocolate'], answer: 0, explain: 'Yes! The top number is the pieces you have. The bottom is how many pieces in the whole.' } },
         practice: [shadeFrac, fracShaded, readParts, spotSwapped, shadeFrac, writeFrac], check: [fracShaded, readParts, writeFrac] },
 
       { id: 'bigger', title: 'Bigger bottom, smaller piece', intro: 'Would you rather have 1/2 of a cake or 1/8? The answer surprises lots of people! Today you will learn how to tell which fraction is bigger.', icon: '🍰', goal: 'Compare fractions', can: 'tell which of two fractions is bigger and make the smallest fraction', badge: { icon: '⚖️', name: 'Fair Judge' },

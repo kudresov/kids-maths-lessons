@@ -1,0 +1,68 @@
+{
+  "fractions/what": {
+    "_at": 1796252957258,
+    "status": "",
+    "items": {
+      "intro": {
+        "text": "I like everything apart from the last sentence. A part of something that has been shared fairly. Maybe you can use something else, but the first part is pretty good. ",
+        "where": "Intro text",
+        "sample": "",
+        "at": "2026-12-02T22:55:30.072Z",
+        "done": {
+          "at": "2026-12-02",
+          "what": "Last sentence now: \"Today you will find out what a fraction is, and how to cut things so everyone gets the same amount.\""
+        }
+      },
+      "learn:0": {
+        "text": "This is good. ",
+        "where": "Learn 1: Share a pizza",
+        "sample": "",
+        "at": "2026-12-02T22:59:06.928Z",
+        "done": {
+          "at": "2026-12-02",
+          "what": "Kept as it is."
+        }
+      },
+      "learn:1": {
+        "text": "I don't like when the correct answer is highlighted. It's in red. It should be in green. ",
+        "where": "Learn 2: Be the pizza judge",
+        "sample": "",
+        "at": "2026-12-02T22:59:39.038Z",
+        "done": {
+          "at": "2026-12-02",
+          "what": "The right answer in the pizza judge now turns green. Selected answers everywhere (answer boxes, choices, number gaps, Roman boxes) are blue, not red."
+        }
+      },
+      "try:2": {
+        "text": "With the chocolate bar, it doesn't look like it's pink, so I don't know. Maybe we use something else other than the chocolate bar, something more fun. As with the input colour, it is red, which also looks like it's a wrong answer, so I would change that. ",
+        "where": "Learn 3 \"Your turn\"",
+        "sample": "What fraction of the chocolate bar is shaded?",
+        "at": "2026-12-02T23:01:35.848Z",
+        "done": {
+          "at": "2026-12-02",
+          "what": "The chocolate bar now looks like chocolate, and the counted pieces get pink icing with sprinkles (\"What fraction of the chocolate bar has pink icing?\"). Pizza questions ask about pepperoni. A plain shape keeps the test wording \"shaded\". The answer box is blue when you type, not red."
+        }
+      },
+      "realworld": {
+        "text": "good",
+        "where": "Where you will see it",
+        "sample": "",
+        "at": "2026-12-02T23:02:33.824Z",
+        "done": {
+          "at": "2026-12-02",
+          "what": "Kept as it is."
+        }
+      },
+      "try:3": {
+        "text": "maybe some visualisation of slices moving, also it feels a bit dry maybe add some humour to examples",
+        "where": "Learn 4 \"Your turn\"",
+        "sample": "Dinah ate some of the pizza. The dashed slices with crumbs are gone. What fraction of the pizza is left?",
+        "at": "2026-12-02T23:03:03.598Z",
+        "done": {
+          "at": "2026-12-02",
+          "what": "Eaten pieces now visibly disappear (they fly off one by one, leaving crumbs), and the question starts with a funny story: Biscuit the dog, a sneaky seagull, Mochi asleep on pizza guard, a hungry mouse."
+        }
+      }
+    }
+  }
+}

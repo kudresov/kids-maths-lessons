@@ -10,7 +10,12 @@
     server = true;
     Object.keys(srv || {}).forEach(function (k) { var a = notes[k], b = srv[k]; if (!a || (b._at || 0) >= (a._at || 0)) notes[k] = b; });
     keepLocal();
-  }).catch(function () { server = false; });
+  }).catch(function () {
+    server = false; // no local server (e.g. the live site): still show the committed notes, newer browser notes win
+    return fetch('review-notes.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (f) {
+      Object.keys(f || {}).forEach(function (k) { if (!notes[k] || (f[k]._at || 0) > (notes[k]._at || 0)) notes[k] = f[k]; });
+    }).catch(function () {});
+  });
 
   function keepLocal() { try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch (e) {} }
   function persist() {
@@ -22,21 +27,24 @@
   var flashEl = null;
   function flash(t) { if (flashEl) { flashEl.textContent = t; flashEl.classList.add('show'); setTimeout(function () { flashEl.classList.remove('show'); }, 1200); } }
   function rec(lk) { return notes[lk] || (notes[lk] = { _at: 0, status: '', items: {} }); }
-  function noteCount(lk) { var r = notes[lk]; return r ? Object.keys(r.items).filter(function (k) { return r.items[k].text.trim(); }).length : 0; }
+  function noteCount(lk) { var r = notes[lk]; return r ? Object.keys(r.items).filter(function (k) { return r.items[k].text.trim() && !r.items[k].done; }).length : 0; }
 
   // A note box tied to one part of a lesson. `where` and `sample` are saved with it so the note makes sense on its own.
   function noteBox(lk, id, where, sample) {
     var r = rec(lk), it = r.items[id] || { text: '' };
-    var box = el('div', { class: 'rv-note' + (it.text ? ' has' : '') });
+    var box = el('div', { class: 'rv-note' + (it.text ? (it.done ? ' done' : ' has') : '') });
     var ta = el('textarea', { rows: '2', placeholder: 'Note on ' + where + ' (what feels off, what to change)…', 'aria-label': 'Note on ' + where });
     ta.value = it.text;
+    // Claude marks a note done (with what changed) once it is applied; editing the note makes it open again.
+    var doneEl = it.done ? el('p', { class: 'rv-done' }, '✔ Done' + (it.done.at ? ' (' + esc(it.done.at.slice(0, 10)) + ')' : '') + ': ' + esc(it.done.what || '')) : null;
     ta.addEventListener('input', function () {
       var rr = rec(lk); rr._at = Date.now();
       if (ta.value.trim()) rr.items[id] = { text: ta.value, where: where, sample: typeof sample === 'function' ? sample() : (sample || ''), at: new Date().toISOString() };
       else delete rr.items[id];
-      box.classList.toggle('has', !!ta.value.trim()); persist();
+      if (doneEl) { doneEl.remove(); doneEl = null; }
+      box.classList.remove('done'); box.classList.toggle('has', !!ta.value.trim()); persist();
     });
-    box.appendChild(ta); return box;
+    box.appendChild(ta); if (doneEl) box.appendChild(doneEl); return box;
   }
 
   function allLessons() { var out = []; NA.worlds.forEach(function (w) { w.lessons.forEach(function (l) { out.push(l); }); }); return out; }
@@ -68,7 +76,7 @@
         w.lessons.forEach(function (l, i) {
           var r = notes[l.key] || {}, n = noteCount(l.key);
           var st = r.status === 'good' ? '<span class="rv-tag good">Looks good</span>' : r.status === 'fix' ? '<span class="rv-tag fix">Needs changes</span>' : '<span class="rv-tag">Not reviewed</span>';
-          ul.appendChild(el('a', { class: 'rv-row', href: '#/review/' + l.key }, '<span class="rv-n">' + (i + 1) + '</span><span class="rv-t">' + esc(l.title) + '<small>' + esc(l.goal || '') + '</small></span>' + st + (n ? '<span class="rv-cnt">' + n + ' ' + (n === 1 ? 'note' : 'notes') + '</span>' : '')));
+          ul.appendChild(el('a', { class: 'rv-row', href: '#/review/' + l.key }, '<span class="rv-n">' + (i + 1) + '</span><span class="rv-t">' + esc(l.title) + '<small>' + esc(l.goal || '') + '</small></span>' + st + (n ? '<span class="rv-cnt">' + n + ' ' + (n === 1 ? 'open note' : 'open notes') + '</span>' : '')));
         });
         sec.appendChild(ul);
         if (w.bonus && w.bonus.length) sec.appendChild(el('p', { class: 'muted' }, 'Bonus games: ' + w.bonus.map(function (b) { return '<a href="#/b/' + w.id + '/' + b.id + '">' + esc(b.title) + '</a>'; }).join(' · ')));
@@ -82,7 +90,7 @@
     var md = [];
     allLessons().forEach(function (l) {
       var r = notes[l.key]; if (!r) return;
-      var keys = Object.keys(r.items).filter(function (k) { return r.items[k].text.trim(); });
+      var keys = Object.keys(r.items).filter(function (k) { return r.items[k].text.trim() && !r.items[k].done; });
       if (!keys.length && !r.status) return;
       md.push('## ' + l.world.title + ' › ' + l.title + ' (' + l.key + ')' + (r.status === 'good' ? ' ✅ looks good' : r.status === 'fix' ? ' ✏️ needs changes' : ''));
       keys.forEach(function (k) { var it = r.items[k]; md.push('- **' + it.where + '**' + (it.sample ? ' (sample: "' + it.sample.slice(0, 140) + '")' : '') + ': ' + it.text.trim()); });
@@ -250,6 +258,8 @@
   }
 
   NA.reviewScreen = function (parts) {
-    if (parts[0] && parts[1]) lessonPage(parts[0] + '/' + parts[1]); else index();
+    // wait for saved notes (and whether the local server is there) before drawing note boxes
+    var want = location.hash;
+    loaded.then(function () { if (location.hash !== want) return; if (parts[0] && parts[1]) lessonPage(parts[0] + '/' + parts[1]); else index(); });
   };
 })();

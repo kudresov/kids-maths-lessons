@@ -82,6 +82,14 @@ Common fields: `prompt` (HTML), `visual` (SVG string), `hint` (process hint, no 
 `node tools/smoke.mjs` (or `WORLD=<id> PORT=<free port> node tools/smoke.mjs`) (Playwright; `NODE_PATH=~/repo/just-qa-loop/node_modules`) must print
 `selfTest failures: 0`, finish lesson 1 of every world, and report `errors: 0`.
 
-## Reviewing lessons
+## Reviewing lessons (the feedback tool)
 
-Run `./start.sh` and open `#/review` (also linked from Grown-ups). Every lesson is shown in full with no locks: learn steps live, the worked example, and one sample of each question generator with its answer, hints and slips. Notes save to `review-notes.json` (git-ignored) through `tools/serve.mjs`, and to the browser as a backup. `#/play/<world>/<lesson>` plays any lesson without unlocking it.
+Run `./start.sh`: it serves the app with `tools/serve.mjs` and opens `http://localhost:8765/#/review` (also linked from Grown-ups).
+Every lesson is shown in full with no locks: the intro and video options, the learn steps (live), the worked example, and one
+sample of each question type with its answer, hints and slips, plus "Try it" and "Play it like a child" (`#/play/<world>/<lesson>`).
+
+- **Notes** save to `review-notes.json` (committed) and to the browser as a backup. Each has `text`, `where`, a `sample` prompt, and,
+  once applied, `done: { at, what }`, which the tool shows in green. Editing a done note opens it again.
+- **Video picks** save to `video-picks.js` (committed); the lesson plays that video.
+- **Applying feedback:** read `review-notes.json`, change the lessons, set `done` on each note you handled with one line on what
+  changed, run the smoke test, then commit the code, the notes and the picks together and push.

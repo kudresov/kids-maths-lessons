@@ -194,13 +194,13 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:4px solid 
 .ansbox{min-width:150px;min-height:62px;font-size:36px;text-align:center;border:3px solid var(--ink);border-radius:14px;padding:4px 14px;background:var(--surface);color:var(--ink);display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
 .ansbox.roman{font-family:Georgia,serif;letter-spacing:4px;min-width:220px}
 .ansbox.small{min-width:84px;min-height:56px;font-size:30px;cursor:pointer}
-.ansbox.focus{border-color:var(--accent);background:var(--soft-red)}
+.ansbox.focus{border-color:var(--blue);background:var(--soft-blue)}
 .unit{font-size:26px;font-weight:700}
 .pad{display:grid;grid-template-columns:repeat(3,minmax(64px,88px));gap:8px;justify-content:center;margin-top:12px}
 .pad:has(.key:nth-child(8):last-child){grid-template-columns:repeat(4,minmax(56px,80px))}
 .key{min-height:58px;font-size:28px;border:2px solid var(--ink);border-radius:14px;background:var(--surface);box-shadow:0 3px 0 var(--ink);cursor:pointer}
 .key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-.key.back{background:var(--soft-red)}
+.key.back{background:var(--soft-sun)}
 .locked .key{opacity:.4}
 .fracin{display:flex;flex-direction:column;align-items:center;gap:6px}.fracin hr{width:110px;border:0;border-top:4px solid var(--ink);margin:0}
 
@@ -220,7 +220,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:4px solid 
 .spotin,.whyopts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .line{text-align:left;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;font-size:19px}
 .line .ln{display:inline-block;min-width:28px;font-weight:700;color:var(--muted)}
-.line.sel{border-color:var(--accent);background:var(--soft-red)}
+.line.sel{border-color:var(--blue);background:var(--soft-blue)}
 .line.right{border-color:var(--good);background:var(--soft-green)}
 .line.nope{opacity:.5}
 
@@ -501,3 +501,5 @@ a.node:active .nd{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 .pdots i{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);background:var(--surface)}
 .pdots i.on{background:var(--gold);border-color:var(--gold)}
 .pdots span{margin-left:4px;font-size:16px}
+.rv-note.done textarea{border-color:var(--good)}
+.rv-done{margin:6px 0 0;padding:8px 12px;border-radius:10px;background:var(--soft-green);font-size:15px}

@@ -1,5 +1,5 @@
 // Local server for the app: static files, plus the lesson-review notes API used by review.js.
-// GET/POST /api/review-notes reads/writes review-notes.json in the project root (git-ignored).
+// GET/POST /api/review-notes reads/writes review-notes.json in the project root (committed, so feedback and what was done about it stay in history).
 // Usage: node tools/serve.mjs   (PORT=8765 by default)
 import http from 'http';
 import { readFile, writeFile, stat } from 'fs/promises';
