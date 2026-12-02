@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Where numbers live: decimals and fractions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#EAF2FA; --surface:#FFFFFF; --ink:#18223E; --muted:#4C5878; --line:#C8D5E8;
+  --accent:#D9441E; --accent-ink:#FFFFFF;
+  --teal:#0F7A69; --sun:#FFC83D; --violet:#5B3FB0;
+  --soft-teal:#D5F0EA; --soft-sun:#FFF0BF; --soft-violet:#E6E0F7; --soft-red:#FDE0D6;
+  --good:#0F7A69; --bad:#B3321A;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0F1730; --surface:#1A2547; --ink:#EEF2FF; --muted:#A9B6DB; --line:#33426E;
+    --accent:#FF7A55; --accent-ink:#1A1020;
+    --teal:#4FD1BB; --sun:#FFD45E; --violet:#B7A2FF;
+    --soft-teal:#143A3A; --soft-sun:#3A3416; --soft-violet:#2A2754; --soft-red:#44251F;
+    --good:#4FD1BB; --bad:#FF9B80;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0F1730; --surface:#1A2547; --ink:#EEF2FF; --muted:#A9B6DB; --line:#33426E;
+  --accent:#FF7A55; --accent-ink:#1A1020;
+  --teal:#4FD1BB; --sun:#FFD45E; --violet:#B7A2FF;
+  --soft-teal:#143A3A; --soft-sun:#3A3416; --soft-violet:#2A2754; --soft-red:#44251F;
+  --good:#4FD1BB; --bad:#FF9B80;
+}
+html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:18px;line-height:1.5}
+h1,h2,h3{font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;font-weight:600;line-height:1.15;margin:0}
+h1{font-size:clamp(34px,9vw,52px);letter-spacing:-.01em}
+h2{font-size:28px;margin-bottom:6px}
+p{margin:0 0 12px}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+header{padding:28px 0 18px}
+header p{color:var(--muted);font-size:19px;margin-top:10px}
+details.grownup{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin:6px 0 10px}
+details.grownup summary{cursor:pointer;font-weight:700;min-height:32px}
+details.grownup ul{margin:10px 0 2px;padding-left:20px}
+details.grownup li{margin-bottom:6px}
+section{padding:26px 0 30px}
+section.s1{background:var(--soft-teal)}
+section.s2{background:var(--soft-sun)}
+section.s3{background:var(--soft-violet)}
+section.s4{background:var(--soft-red)}
+.lede{font-size:19px}
+.pill{display:inline-block;font-size:15px;font-weight:700;padding:2px 12px;border-radius:99px;background:var(--good);color:var(--bg);margin-left:8px;vertical-align:middle;visibility:hidden}
+.pill.on{visibility:visible}
+.panel{background:var(--surface);border:2px solid var(--ink);border-radius:20px;padding:16px;margin:14px 0}
+.task{font-weight:700;margin-bottom:8px}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--surface);border:2px solid var(--ink);border-radius:12px;padding:10px 16px;min-height:48px;cursor:pointer}
+button:hover{background:var(--soft-sun)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.primary:hover{filter:brightness(1.08)}
+button:focus-visible,summary:focus-visible,svg:focus-visible{outline:4px solid var(--violet);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.msg{min-height:1.5em;margin-top:10px;font-weight:700}
+.msg.good{color:var(--good)}
+.msg.bad{color:var(--bad)}
+.readout{font-family:"Fredoka",sans-serif;font-size:24px;margin-top:6px}
+svg.nl{width:100%;height:auto;display:block;touch-action:manipulation;cursor:pointer}
+.nl-num{font-family:"Fredoka",sans-serif;font-size:18px;fill:var(--ink)}
+.nl-frac{font-family:"Fredoka",sans-serif;font-size:12px;fill:var(--ink)}
+.toggle{display:flex;gap:10px;align-items:center;font-weight:700;min-height:48px}
+.toggle input{width:26px;height:26px;accent-color:var(--teal)}
+/* place value */
+.num{display:flex;align-items:center;justify-content:center;margin:8px 0}
+.dig{font-family:"Fredoka",sans-serif;font-size:56px;width:46px;text-align:center}
+.gap{width:34px;min-height:56px;padding:0;border-radius:10px;border:2px dashed var(--line);background:transparent;font-size:34px;color:var(--accent);line-height:1}
+.gap.sel{border:2px solid var(--accent);background:var(--soft-red)}
+.zero{font-family:"Fredoka",sans-serif;font-size:56px}
+table.pv{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:10px;text-align:center}
+table.pv th{font-size:13px;color:var(--muted);font-weight:700;padding:4px 0}
+table.pv td{font-family:"Fredoka",sans-serif;font-size:26px;border:2px solid var(--line);height:44px;padding:0}
+table.pv td.lab,table.pv th.lab{font-family:"Atkinson Hyperlegible",sans-serif;font-size:14px;border:none;text-align:left;font-weight:700;width:3rem}
+table.pv td.pt{width:.9rem;border:none;font-size:30px;color:var(--accent)}
+table.pv th.pt{width:.9rem}
+table.pv .tenth{background:var(--soft-sun);border-color:var(--ink)}
+table.pv th.tenth{background:var(--sun);color:var(--ink);border-radius:8px 8px 0 0;background-clip:padding-box}
+table.pv tr.sum td:not(.lab):not(.pt){border-color:var(--ink)}
+/* cards */
+.tray,.slots{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{font-family:"Fredoka",sans-serif;font-size:30px;width:54px;height:68px;padding:0;border-radius:10px}
+.card.used{opacity:.25}
+.slotbox{font-family:"Fredoka",sans-serif;font-size:32px;width:56px;height:62px;padding:0;border:2px dashed var(--ink);border-radius:10px;background:var(--surface)}
+.slotbox.full{border-style:solid;background:var(--soft-violet)}
+.fracbuild{display:flex;flex-direction:column;align-items:center;gap:4px}
+.fracbuild hr{width:100%;margin:0;border:0;border-top:4px solid var(--ink)}
+.build{display:flex;gap:34px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.dec{display:flex;align-items:center;gap:6px}
+.dec .zero{font-size:38px}
+.bar{display:flex;gap:3px;margin-top:8px}
+.bar i{flex:1;height:26px;border:2px solid var(--ink);border-radius:6px;background:transparent}
+.bar i.f{background:var(--violet)}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.chip{font-family:"Fredoka",sans-serif;font-size:26px;min-width:76px}
+.chip.gone{opacity:.25}
+.order{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:"Fredoka",sans-serif;font-size:26px;min-height:44px}
+.order span.lt{color:var(--muted);font-size:22px}
+footer{padding:22px 0 40px;color:var(--muted);font-size:16px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Where numbers live</h1>
+  <p>Four little labs that explain page 14: the number line, place value, number cards, and a bonus puzzle. Play each one, then try the page.</p>
+  <details class="grownup">
+    <summary>For the grown-up: the big ideas</summary>
+    <ul>
+      <li>Every number lives on one line. A fraction and a decimal can be the same spot.</li>
+      <li>Tenths: cut each whole into 10 equal parts. The first digit after the point counts those parts.</li>
+      <li>Fifths are 2 tenths wide, so 4/5 = 8/10 = 0.8.</li>
+      <li>Each place is 10 times smaller than the place on its left. Moving the point changes which digits land in which place.</li>
+      <li>Small fraction: small number on top, big number on the bottom. Big decimal: biggest digit in the biggest place.</li>
+      <li>Ask your child to explain out loud after each lab. That is the last question on the page.</li>
+    </ul>
+  </details>
+</div>
+
+<!-- LAB 1 -->
+<section class="s1" id="lab1"><div class="wrap">
+  <h2>Lab 1: The number line <span class="pill" id="pill1">Got it</span></h2>
+  <p class="lede">This line goes from 0 to 2. Between 0 and 1 there are 10 small steps. Each step is one tenth.</p>
+
+  <div class="panel">
+    <p class="task">Put the cross on four fifths (4/5).</p>
+    <svg class="nl" id="nl1" viewBox="0 0 340 110" role="img" tabindex="0" aria-label="Number line from 0 to 2. Tap to move the cross, or use the buttons."></svg>
+    <label class="toggle"><input type="checkbox" id="fifthsToggle"> Show fifths (cut 0 to 1 into 5 equal parts)</label>
+    <div class="readout" id="read1"></div>
+    <div class="row">
+      <button id="left1" aria-label="Move cross one tenth left">◀ one tenth</button>
+      <button id="right1" aria-label="Move cross one tenth right">one tenth ▶</button>
+      <button class="primary" id="check1">Check</button>
+    </div>
+    <div class="msg" id="msg1" aria-live="polite"></div>
+  </div>
+
+  <div class="panel">
+    <p class="task">What number is the arrow pointing to?</p>
+    <svg class="nl" id="nl2" viewBox="0 0 340 110" role="img" aria-label="Number line from 0 to 2 with an arrow pointing to a tick"></svg>
+    <div class="row"><button id="count2">Count the tenths</button></div>
+    <div class="readout" id="read2"></div>
+    <div class="msg" id="msg2" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<!-- LAB 2 -->
+<section class="s2" id="lab2"><div class="wrap">
+  <h2>Lab 2: Moving the point <span class="pill" id="pill2">Got it</span></h2>
+  <p class="lede">Two numbers lost their decimal points. Tap a gap to put the point there. Watch the sum.</p>
+  <div class="panel">
+    <p class="task">Make a sum with a 5 in the tenths column.</p>
+    <div id="numA" class="num"></div>
+    <div id="numB" class="num"></div>
+    <table class="pv" id="pvtable"></table>
+    <div class="msg" id="msg3" aria-live="polite"></div>
+    <div class="row"><button id="hint2">Hint</button></div>
+    <div class="msg" id="hint2msg" style="font-weight:400"></div>
+  </div>
+  <p>The tenths column is the first one after the point. A digit there is worth tenths. Move the point one place and every digit becomes 10 times bigger or 10 times smaller.</p>
+</div></section>
+
+<!-- LAB 3 -->
+<section class="s3" id="lab3"><div class="wrap">
+  <h2>Lab 3: Pip’s number cards <span class="pill" id="pill3">Got it</span></h2>
+  <p class="lede">Tap a card to drop it in the next empty box. Tap a box to take its card back.</p>
+  <div class="panel">
+    <p class="task">First: make the smallest possible fraction. Then: use two cards that are left to make the biggest decimal below one.</p>
+    <div class="tray" id="tray"></div>
+    <div class="build">
+      <div class="fracbuild">
+        <button class="slotbox" id="slot0" aria-label="Fraction top"></button>
+        <hr>
+        <button class="slotbox" id="slot1" aria-label="Fraction bottom"></button>
+      </div>
+      <div class="dec">
+        <span class="zero">0.</span>
+        <button class="slotbox" id="slot2" aria-label="Decimal tenths digit"></button>
+        <button class="slotbox" id="slot3" aria-label="Decimal hundredths digit"></button>
+      </div>
+    </div>
+    <div class="readout" id="read3"></div>
+    <div class="bar" id="bar3" aria-hidden="true"></div>
+    <div class="row">
+      <button class="primary" id="check3">Check</button>
+      <button id="reset3">Start again</button>
+      <button id="hint3">Hint</button>
+    </div>
+    <div class="msg" id="msg4" aria-live="polite"></div>
+  </div>
+  <p>Think about pizza. Cutting a pizza into 5 pieces gives bigger slices than cutting it into 50. So a big number on the bottom means small pieces.</p>
+</div></section>
+
+<!-- LAB 4 -->
+<section class="s4" id="lab4"><div class="wrap">
+  <h2>Bonus: Digits that add to 5 <span class="pill" id="pill4">Got it</span></h2>
+  <p class="lede">Two digits that add up to 5 can only be 1 and 4, or 2 and 3. That gives these fractions: 1/4, 4/1, 2/3 and 3/2. And these decimals:</p>
+  <div class="panel">
+    <p class="task">Tap the decimals in order, smallest first.</p>
+    <div class="chips" id="chips"></div>
+    <div class="order" id="order" aria-live="polite"></div>
+    <div class="msg" id="msg5" aria-live="polite"></div>
+    <div class="row"><button id="reset4">Shuffle and restart</button></div>
+  </div>
+  <p>Look at the ones first. If they match, look at the tenths. Then explain to a grown-up how you decided. Which fraction from the list is the smallest?</p>
+</div></section>
+
+<div class="wrap"><footer>Section One: Number and Place Value, page 14.</footer></div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id)};
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function done(n){ $("pill"+n).classList.add("on"); }
+  function say(id, text, kind){ var el=$(id); el.textContent=text; el.className="msg"+(kind?" "+kind:""); }
+  function X(t){ return 20 + t*15; }
+
+  /* ---------- number line helpers ---------- */
+  function lineBase(prefix){
+    var s='<line x1="20" y1="60" x2="320" y2="60" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>';
+    for(var t=0;t<=20;t++){
+      var big=(t%10===0), h=big?14:8;
+      s+='<line id="'+prefix+t+'" x1="'+X(t)+'" y1="'+(60-h)+'" x2="'+X(t)+'" y2="'+(60+h)+'" stroke="var(--ink)" stroke-width="'+(big?3:2)+'" stroke-linecap="round"/>';
+    }
+    [[0,"0"],[10,"1"],[20,"2"]].forEach(function(p){
+      s+='<text x="'+X(p[0])+'" y="98" text-anchor="middle" class="nl-num">'+p[1]+'</text>';
+    });
+    return s;
+  }
+
+  /* ---------- LAB 1a: place the cross ---------- */
+  var pos = 4;
+  function drawNl1(){
+    var s = lineBase("a");
+    s += '<g id="fifths" style="display:'+($("fifthsToggle").checked?"block":"none")+'">';
+    for(var k=1;k<=5;k++){
+      s+='<circle cx="'+X(k*2)+'" cy="60" r="6" fill="var(--sun)" stroke="var(--ink)" stroke-width="2"/>';
+      s+='<text x="'+X(k*2)+'" y="34" text-anchor="middle" class="nl-frac">'+k+'/5</text>';
+    }
+    s+='</g>';
+    var x=X(pos);
+    s+='<g stroke="var(--accent)" stroke-width="5" stroke-linecap="round"><line x1="'+(x-8)+'" y1="52" x2="'+(x+8)+'" y2="68"/><line x1="'+(x-8)+'" y1="68" x2="'+(x+8)+'" y2="52"/></g>';
+    $("nl1").innerHTML=s;
+    var dec=(pos/10).toFixed(1), txt;
+    if(pos===0) txt="0 tenths = 0";
+    else if(pos<10) txt=pos+" tenths = "+dec;
+    else if(pos===10) txt="10 tenths = 1 whole";
+    else if(pos===20) txt="2 whole ones = 2";
+    else txt="1 whole and "+(pos-10)+" tenths = "+dec;
+    $("read1").textContent=txt;
+  }
+  $("nl1").addEventListener("click",function(e){
+    var r=this.getBoundingClientRect();
+    var px=(e.clientX-r.left)/r.width*340;
+    pos=Math.max(0,Math.min(20,Math.round((px-20)/15)));
+    drawNl1(); say("msg1","");
+  });
+  $("nl1").addEventListener("keydown",function(e){
+    if(e.key==="ArrowLeft"){pos=Math.max(0,pos-1);drawNl1();e.preventDefault();}
+    if(e.key==="ArrowRight"){pos=Math.min(20,pos+1);drawNl1();e.preventDefault();}
+  });
+  $("left1").addEventListener("click",function(){pos=Math.max(0,pos-1);drawNl1();say("msg1","");});
+  $("right1").addEventListener("click",function(){pos=Math.min(20,pos+1);drawNl1();say("msg1","");});
+  $("fifthsToggle").addEventListener("change",drawNl1);
+  $("check1").addEventListener("click",function(){
+    if(pos===8){
+      say("msg1","Yes! One fifth is 2 tenths wide. Four fifths is 4 jumps of 2 tenths, which is 8 tenths, or 0.8.","good");
+      done(1);
+    } else if(pos===4){
+      say("msg1","That is 4 tenths. A fifth is bigger than a tenth. Switch on the fifths and look at how wide one is.","bad");
+    } else {
+      say("msg1","Not yet. Switch on the fifths, then count 4 yellow dots along from 0.","bad");
+    }
+  });
+
+  /* ---------- LAB 1b: the arrow ---------- */
+  function drawNl2(upTo){
+    var s=lineBase("b"), x=X(16);
+    s+='<line x1="'+x+'" y1="8" x2="'+x+'" y2="36" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>';
+    s+='<polygon points="'+(x-8)+',34 '+(x+8)+',34 '+x+',48" fill="var(--accent)"/>';
+    $("nl2").innerHTML=s;
+  }
+  var timer=null;
+  function paintCount(n){
+    for(var t=1;t<=20;t++){
+      var el=$("b"+t); if(!el) continue;
+      el.setAttribute("stroke", t<=n ? "var(--teal)" : "var(--ink)");
+      el.setAttribute("stroke-width", t<=n ? 4 : (t%10===0?3:2));
+    }
+    $("read2").textContent = n===0 ? "" : n+" tenths";
+  }
+  $("count2").addEventListener("click",function(){
+    if(timer) clearTimeout(timer);
+    say("msg2",""); paintCount(0);
+    var n=0;
+    function finish(){
+      paintCount(16);
+      $("read2").textContent="16 tenths = 1 whole and 6 tenths = 1.6";
+      say("msg2","In words: one point six. After the point we say each digit by itself.","good");
+      done(1);
+    }
+    if(reduce){ finish(); return; }
+    (function step(){
+      n++; paintCount(n);
+      if(n<16) timer=setTimeout(step,170); else timer=setTimeout(finish,250);
+    })();
+  });
+
+  /* ---------- LAB 2: decimal point placement ---------- */
+  var digitsA="124", digitsB="673", gA=3, gB=3, hintStep=0;
+  function renderNum(el, digits, g, which){
+    var h="";
+    if(g===0) h+='<span class="zero">0</span>';
+    for(var i=0;i<=digits.length;i++){
+      h+='<button class="gap'+(i===g?" sel":"")+'" data-w="'+which+'" data-g="'+i+'" aria-label="'+(i===digits.length?"No decimal point":"Put the point after "+i+" digit"+(i===1?"":"s"))+'">'+(i===g?"●":"")+'</button>';
+      if(i<digits.length) h+='<span class="dig">'+digits[i]+'</span>';
+    }
+    el.innerHTML=h;
+  }
+  function scaled(digits,g){ var k=digits.length-g; return parseInt(digits,10)*Math.pow(10,3-k); }
+  function fmt(v){
+    var ip=Math.floor(v/1000), fp=String(v%1000); while(fp.length<3) fp="0"+fp;
+    fp=fp.replace(/0+$/,"");
+    return fp?ip+"."+fp:String(ip);
+  }
+  function cells(v){
+    var ip=String(Math.floor(v/1000)); while(ip.length<3) ip=" "+ip;
+    var fp=String(v%1000); while(fp.length<3) fp="0"+fp;
+    fp=fp.replace(/0+$/,""); while(fp.length<3) fp+=" ";
+    // ones column always shows a digit
+    if(ip[2]===" ") ip=ip.slice(0,2)+"0";
+    return ip+fp;
+  }
+  function row(label,v,cls){
+    var c=cells(v), h='<tr class="'+(cls||"")+'"><td class="lab">'+label+'</td>';
+    for(var i=0;i<3;i++) h+='<td>'+(c[i]===" "?"":c[i])+'</td>';
+    h+='<td class="pt">.</td>';
+    for(var j=3;j<6;j++) h+='<td'+(j===3?' class="tenth"':'')+'>'+(c[j]===" "?"":c[j])+'</td>';
+    return h+'</tr>';
+  }
+  function drawPV(){
+    renderNum($("numA"),digitsA,gA,"A");
+    renderNum($("numB"),digitsB,gB,"B");
+    var a=scaled(digitsA,gA), b=scaled(digitsB,gB), s=a+b;
+    var h='<tr><th class="lab"></th><th>100s</th><th>10s</th><th>1s</th><th class="pt"></th><th class="tenth">tenths</th><th>1/100</th><th>1/1000</th></tr>';
+    h+=row("1st",a)+row("2nd",b)+row("sum",s,"sum");
+    $("pvtable").innerHTML=h;
+    var tenths=Math.floor(s/100)%10;
+    if(tenths===5){
+      say("msg3","Yes! "+fmt(a)+" + "+fmt(b)+" = "+fmt(s)+". The tenths digit is 5. Write that working in the box on your page.","good");
+      done(2);
+    } else {
+      say("msg3","Sum: "+fmt(s)+". The tenths digit is "+tenths+". We need 5.", "bad");
+    }
+  }
+  document.addEventListener("click",function(e){
+    var t=e.target.closest&&e.target.closest(".gap"); if(!t) return;
+    var g=parseInt(t.getAttribute("data-g"),10);
+    if(t.getAttribute("data-w")==="A") gA=g; else gB=g;
+    drawPV();
+  });
+  $("hint2").addEventListener("click",function(){
+    var hints=[
+      "Look only at the tenths column in the sum. Which digits can land there? Try moving the points and see.",
+      "Try the second number with just one digit after the point, then move the first number’s point."
+    ];
+    $("hint2msg").textContent=hints[Math.min(hintStep,1)]; hintStep++;
+  });
+
+  /* ---------- LAB 3: number cards ---------- */
+  var slots=[null,null,null,null];
+  function drawCards(){
+    var used=slots.filter(function(x){return x!==null});
+    var h="";
+    for(var c=1;c<=5;c++){
+      var u=used.indexOf(c)>-1;
+      h+='<button class="card'+(u?" used":"")+'" data-c="'+c+'" '+(u?"disabled":"")+' aria-label="Card '+c+'">'+c+'</button>';
+    }
+    $("tray").innerHTML=h;
+    for(var i=0;i<4;i++){
+      var b=$("slot"+i); b.textContent=slots[i]===null?"":slots[i];
+      b.className="slotbox"+(slots[i]===null?"":" full");
+    }
+    var parts=[];
+    var bar=$("bar3"); bar.innerHTML="";
+    if(slots[0]!==null && slots[1]!==null){
+      var top=slots[0], bot=slots[1], val=top/bot;
+      parts.push(top+"/"+bot+" = "+(Math.round(val*1000)/1000));
+      if(top<bot){
+        var bh=""; for(var k=1;k<=bot;k++) bh+='<i class="'+(k<=top?"f":"")+'"></i>';
+        bar.innerHTML=bh;
+      } else parts.push("(that is 1 or more)");
+    }
+    if(slots[2]!==null && slots[3]!==null) parts.push("0."+slots[2]+slots[3]);
+    $("read3").textContent=parts.join("    ");
+  }
+  $("tray").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b||b.disabled) return;
+    var i=slots.indexOf(null); if(i<0) return;
+    slots[i]=parseInt(b.getAttribute("data-c"),10);
+    say("msg4",""); drawCards();
+  });
+  [0,1,2,3].forEach(function(i){
+    $("slot"+i).addEventListener("click",function(){ slots[i]=null; say("msg4",""); drawCards(); });
+  });
+  $("reset3").addEventListener("click",function(){ slots=[null,null,null,null]; say("msg4",""); drawCards(); });
+  $("hint3").addEventListener("click",function(){
+    say("msg4","Small fraction: small card on top, big card on the bottom. Big decimal: the biggest card you have left goes in the tenths box.");
+  });
+  $("check3").addEventListener("click",function(){
+    if(slots.indexOf(null)>-1){ say("msg4","Fill all four boxes first.","bad"); return; }
+    var fracOk = slots[0]===1 && slots[1]===5;
+    var left=[1,2,3,4,5].filter(function(c){return slots[0]!==c && slots[1]!==c}).sort(function(a,b){return b-a});
+    var decOk = slots[2]===left[0] && slots[3]===left[1];
+    if(fracOk && decOk){
+      say("msg4","Yes! 1/5 is the smallest fraction. The cards left are 2, 3 and 4, so the biggest decimal is 0.43.","good"); done(3);
+    } else if(!fracOk && decOk){
+      say("msg4","The decimal is great. But the fraction can be smaller. Which card gives the smallest top, and which gives the smallest slices?","bad");
+    } else if(fracOk && !decOk){
+      say("msg4","The fraction is right. For the decimal, you can only use cards that are left. Put the biggest one in the tenths box.","bad");
+    } else {
+      say("msg4","Not yet. Try the hint. Remember you want the smallest fraction first, then the biggest decimal from the cards left over.","bad");
+    }
+  });
+
+  /* ---------- LAB 4: ordering ---------- */
+  var all=["0.14","0.23","0.32","0.41","1.4","2.3","3.2","4.1"];
+  var sorted=all.slice().sort(function(a,b){return parseFloat(a)-parseFloat(b)});
+  var picked=[], shuffled=[];
+  function shuffle(){
+    var a=all.slice();
+    for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+    return a;
+  }
+  function drawChips(){
+    var h="";
+    shuffled.forEach(function(v){
+      var g=picked.indexOf(v)>-1;
+      h+='<button class="chip'+(g?" gone":"")+'" data-v="'+v+'" '+(g?"disabled":"")+'>'+v+'</button>';
+    });
+    $("chips").innerHTML=h;
+    var o="";
+    picked.forEach(function(v,i){ o+=(i?'<span class="lt">&lt;</span>':'')+'<span>'+v+'</span>'; });
+    $("order").innerHTML=o;
+  }
+  $("chips").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b||b.disabled) return;
+    var v=b.getAttribute("data-v");
+    if(v===sorted[picked.length]){
+      picked.push(v); drawChips();
+      if(picked.length===sorted.length){
+        say("msg5","All in order! Compare the ones first, then the tenths, then the hundredths. Now explain it in your own words.","good"); done(4);
+      } else say("msg5","");
+    } else {
+      say("msg5","Not that one. Of the numbers left, which is smallest? Check the ones first, then the tenths.","bad");
+    }
+  });
+  function restart4(){ picked=[]; shuffled=shuffle(); say("msg5",""); drawChips(); }
+  $("reset4").addEventListener("click",restart4);
+
+  /* ---------- init ---------- */
+  drawNl1(); drawNl2(); drawPV(); drawCards(); restart4();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+# Writing a world
+
+A world is one topic (Fractions, Perimeter…). It lives in `worlds/<id>.js`, is loaded by a `<script>` tag in
+`index.html`, and registers itself with `NA.world({...})`. `worlds/perimeter.js` is the reference: copy its shape.
+
+```js
+NA.world({
+  id, order, title, emoji, colour,        // colour: teal | sun | violet | pink | green | blue | red (CSS tokens)
+  summary, intro,                         // card subtitle; Ollie's map intro (HTML)
+  garden: ['🌳', ...],                    // one item grows in the garden per badge
+  lessons: [lesson, ...],                 // the map stops, unlocked in order
+  worksheet: { title, intro, items: [() => question, ...] },  // optional: the real school questions, final stop
+  bonus: [{ id, title, intro, after?, mount(host, done) }],    // optional open-ended puzzles; call done(msg)
+})
+```
+
+## Lesson
+
+```js
+{ id, title, icon, goal, can,            // `can` completes "You can now …!"
+  badge: { icon, name },
+  explain: 'why … ',                     // "Tell a grown-up:" prompt at the end
+  learn: [ { title, html, mount?(host), try?(rng) => question } ],  // one idea per step; a `try` must be solved to continue
+  realWorld: 'HTML',                     // "Where you will see it" step
+  worked: { problem, visual?, steps: [html...], why: { prompt, options: [...], answer, explain } },
+  practice: [gen, ...],                  // question generators, cycled; include ≥1 spot-the-mistake
+  check: [gen, ...],                     // used for "Show me", check-ups and paper sheets (defaults to practice)
+  need: 4 }                              // right-first-time answers needed in practice
+```
+
+## Question (returned by a generator `gen(rng)`)
+
+Generators MUST use the `rng` passed in (never `Math.random`): paper sheets are rebuilt from a seed.
+Use `NA.util.rint(rng, a, b)` and `NA.util.pick(rng, arr)`. Compute the answer from the same numbers that draw the picture.
+
+| kind | fields | child does |
+|---|---|---|
+| `number` (default) | `answer` (number), `unit`, `decimal:false` to hide the point key | types on the number pad |
+| `fraction` | `answer: [n, d]`, `equivalent: true` to accept 2/4 for 1/2 | fills top and bottom |
+| `roman` | `answer: 'XIV'` | Roman letter keypad |
+| `text` | `answer: 'x' or ['x','y']`, `keys: [...]` | custom keypad |
+| `order` | `items: [...]`, `answer: [...]` (items in correct order), `sep: '<'` | taps chips in order |
+| `cards` | `cards: [1,2,3]`, `slots: [{label, before, after}]`, `answer` or `check(values)` | fills boxes from number cards |
+| `spot` | `lines: [...]`, `answer: index` | taps the wrong line in someone's working |
+| `custom` | `mount(host, api)` → call `api.set(value)`; `check(value)`; `selfTestValue` (a correct value) | anything interactive (number line, shading) |
+
+Common fields: `prompt` (HTML), `visual` (SVG string), `hint` (process hint, no answer), `cue` (one-line nudge used in
+"Show me"), `worked` (HTML worked solution), `mistakes: [{ test(v), tag, say }]` (misconception-specific feedback;
+`tag` feeds the grown-ups' mistake patterns), `answerText`, `paperPrompt` (plain-text version for paper sheets;
+`custom` questions without one are skipped on paper).
+
+**No multiple choice.** The only choice allowed is `worked.why` (self-explanation). A "which is bigger?" question is an
+`order` question; "which is right?" is a `spot` question.
+
+## Checks before handing over
+
+`node tools/smoke.mjs` (or `WORLD=<id> PORT=<free port> node tools/smoke.mjs`) (Playwright; `NODE_PATH=~/repo/just-qa-loop/node_modules`) must print
+`selfTest failures: 0`, finish lesson 1 of every world, and report `errors: 0`.
