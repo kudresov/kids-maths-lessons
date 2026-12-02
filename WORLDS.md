@@ -93,3 +93,19 @@ sample of each question type with its answer, hints and slips, plus "Try it" and
 - **Video picks** save to `video-picks.js` (committed); the lesson plays that video.
 - **Applying feedback:** read `review-notes.json`, change the lessons, set `done` on each note you handled with one line on what
   changed, run the smoke test, then commit the code, the notes and the picks together and push.
+
+## Arcade games (`games.js`)
+
+Short (under ~90 s) speed games for facts the child should know by heart. They race the child's **own best**, never a chaser;
+a wrong answer shows the right fact, comes back a few questions later, and is logged.
+
+- **Questions:** `pickFact(tables)` picks a times-table fact weighted towards the child's slow or wrong facts (`S.games.facts`,
+  keyed `"7x8"` with the smaller number first). `target()` is the child's own pace: the median of recent right-answer times,
+  starting at 8 s and never below 2.5 s.
+- **Mistakes:** `logFact()` records every answer and adds a wrong fact to `S.mistakes` under the hidden lesson `arcade/times`
+  (registered with `NA.extraLesson`, one generator per fact, `gen = small*13 + big`), so the notebook and warm-up re-ask it.
+- **Rewards:** `finishRound(game, table, n, t)` keeps the personal best (`S.games.best["<game>:<table>"]`) and pays coins: the first
+  3 rounds a day pay up to 4 each, and beating a best pays 5 once per game per day (and completes the "Beat your best" quest).
+- **Adding a game:** write `function mygame(screen, table)`, then add `{ id, title, art, blurb, play, note }` to `GAMES`. Call
+  `finishRound` then `endCard` at the end, and set `NA._game = { answer() }` so the smoke test can play it (`?fast=1` shortens rounds).
+  It then shows in `#/arcade`, `#/game/<id>`, the review tool and the smoke test.

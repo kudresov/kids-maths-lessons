@@ -35,7 +35,7 @@
   NA.today = today;
 
   /* ---------------- state ---------------- */
-  function fresh() { return { v: 1, skills: {}, lessons: {}, badges: {}, stickers: [], bonus: {}, mistakes: [], sheets: {}, feedback: {}, explained: {}, muted: false, name: '', watched: {}, quests: null, worldsDone: {}, coins: 0, earned: 0, outfit: { colour: 'cream' }, owned: ['cream'] }; }
+  function fresh() { return { v: 1, skills: {}, lessons: {}, badges: {}, stickers: [], bonus: {}, mistakes: [], sheets: {}, feedback: {}, explained: {}, muted: false, name: '', watched: {}, quests: null, worldsDone: {}, coins: 0, earned: 0, outfit: { colour: 'cream' }, owned: ['cream'], games: {} }; }
   // Progress saved before coins existed: pay out what its badges, gold and bonus stars would have earned.
   function load(p) {
     var s = Object.assign(fresh(), p);
@@ -63,7 +63,10 @@
     w.lessons.forEach(function (l) { l.world = w; l.key = w.id + '/' + l.id; l.skill = l.skill || l.key; });
     worlds.push(w); worlds.sort(function (a, b) { return a.order - b.order; });
   };
-  function findLesson(key) { for (var i = 0; i < worlds.length; i++) for (var j = 0; j < worlds[i].lessons.length; j++) if (worlds[i].lessons[j].key === key) return worlds[i].lessons[j]; return null; }
+  // Lessons outside any world (the arcade's times tables) so their mistakes can be re-asked by the warm-up and notebook.
+  var extraLessons = [];
+  NA.extraLesson = function (l) { l.skill = l.skill || l.key; extraLessons.push(l); };
+  function findLesson(key) { for (var x = 0; x < extraLessons.length; x++) if (extraLessons[x].key === key) return extraLessons[x]; for (var i = 0; i < worlds.length; i++) for (var j = 0; j < worlds[i].lessons.length; j++) if (worlds[i].lessons[j].key === key) return worlds[i].lessons[j]; return null; }
   function findWorld(id) { for (var i = 0; i < worlds.length; i++) if (worlds[i].id === id) return worlds[i]; return null; }
   function gens(lesson, which) { var g = lesson[which] && lesson[which].length ? lesson[which] : lesson.practice; return g || []; }
   function make(lesson, gi, rng, which) { var list = gens(lesson, which || 'practice'); var q = list[gi % list.length](rng || Math.random); q.lessonKey = lesson.key; q.genIndex = gi % list.length; q.genSet = which || 'practice'; return q; }
@@ -145,13 +148,14 @@
     streak: { icon: 'flame', text: 'Get 5 right in a row', goal: 5 },
     first: { icon: 'target', text: 'Get 10 right first time', goal: 10 },
     video: { icon: 'tv', text: 'Watch a lesson video to the end', goal: 1 },
-    explain: { icon: 'grownups', text: 'Explain a lesson to a grown-up', goal: 1 }
+    explain: { icon: 'grownups', text: 'Explain a lesson to a grown-up', goal: 1 },
+    best: { icon: 'arcade', text: 'Beat your best in the Arcade', goal: 1 }
   };
   function quests() {
     var t = today();
     if (S.quests && S.quests.day === t) return S.quests;
     var pickd = ['checkup', 'fixed'].filter(function (id) { return QUESTS[id].when(); });
-    var rest = shuffle(['lesson', 'streak', 'first', 'video', 'explain'], mulberry32(t));
+    var rest = shuffle(['lesson', 'streak', 'first', 'video', 'explain'].concat(S.games && S.games.played ? ['best'] : []), mulberry32(t));
     S.quests = { day: t, bonus: false, list: pickd.concat(rest).slice(0, 3).map(function (id) { return { id: id, n: 0, done: false }; }) };
     save(); return S.quests;
   }
@@ -459,6 +463,7 @@
       grid.appendChild(c);
     });
     s.appendChild(grid);
+    if (NA.arcadeCard) s.appendChild(NA.arcadeCard());
     var row = el('nav', { class: 'navtiles' });
     row.appendChild(el('a', { href: '#/garden', class: 'navtile' }, NA.icon('garden') + '<b>Garden</b>'));
     row.appendChild(el('a', { href: '#/notebook', class: 'navtile' }, NA.icon('notebook') + '<b>Mistakes</b>' + (redoable.length ? '<span class="count">' + redoable.length + '</span>' : '')));
@@ -980,6 +985,7 @@
   /* ---------------- grown-ups ---------------- */
   function grownups() {
     var s = screen('grownups'); topbar(s, '#/', NA.icon('grownups', 't') + 'Grown-ups');
+    if (NA.arcadeGrownups) s.appendChild(NA.arcadeGrownups());
     s.appendChild(el('div', { class: 'gsec' }, '<h2>Review the lessons</h2><p>Read every lesson in full, try any question, and leave notes on what to change.</p><div class="actions left"><a class="pillbtn" href="#/review">Open lesson review ➜</a></div>'));
     var nm = el('div', { class: 'gsec' }, '<h2>Child\'s name</h2>'); var inp = el('input', { type: 'text', value: S.name || '', 'aria-label': 'Name', class: 'txt' }); inp.oninput = function () { S.name = inp.value.slice(0, 20); save(); }; nm.appendChild(inp); s.appendChild(nm);
     var t = '<h2>Skills</h2><table class="gt"><tr><th>Skill</th><th>Status</th><th>Memory box</th><th>Next check-up</th><th>Explained aloud</th></tr>';
@@ -1017,12 +1023,17 @@
       else if (h[0] === 'grownups') grownups();
       else if (h[0] === 'shop') shop();
       else if (h[0] === 'review' && NA.reviewScreen) NA.reviewScreen(h.slice(1));
+      else if (h[0] === 'arcade' && NA.arcadeScreen) NA.arcadeScreen();
+      else if (h[0] === 'game' && NA.gameScreen) NA.gameScreen(h[1], h[2]);
       else if (h[0] === 'play') { NA.reviewing = true; lessonScreen(h[1] + '/' + h[2]); }
       else home();
     } catch (e) { console.error(e); app.innerHTML = '<div class="screen">' + buddy('Oops, something broke. <a href="#/">Go home</a>') + '</div>'; }
   }
   // the lesson review portal (review.js) builds on these
-  NA._x = { el: el, esc: esc, strip: strip, screen: screen, topbar: topbar, findLesson: findLesson, answerText: answerText, buddy: buddy, mulberry32: mulberry32 };
+  NA._x = { el: el, esc: esc, strip: strip, screen: screen, topbar: topbar, findLesson: findLesson, answerText: answerText, buddy: buddy, mulberry32: mulberry32,
+    // for games.js
+    earn: earn, toast: toast, mochi: mochi, confetti: confetti, coinPop: coinPop, COIN: COIN, fbLine: fbLine, keypad: keypad, save: save, today: today, quest: quest, refreshCoins: function () { refreshCoins(); },
+    setKey: function (fn) { activeKey = fn; }, state: function () { return S; } };
   NA.start = function () { app = document.getElementById('app'); window.addEventListener('hashchange', route); route(); loadFeedback().then(function () { if (!location.hash || location.hash === '#/') route(); }); };
 
   /* ---------------- self-test: every generator's answer passes its own checker ---------------- */

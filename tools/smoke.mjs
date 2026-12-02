@@ -67,6 +67,24 @@ for (const w of worlds) {
 await page.goto(base + '?days=1#/'); await page.waitForTimeout(150);
 console.log('check-up card after 1 day:', !!(await page.$('.checkup-card')));
 await page.screenshot({ path: '/tmp/na-home.png', fullPage: true });
+// Arcade: every game plays one short round (?fast=1) to its end card; one wrong worm answer lands in the notebook.
+if (!only) {
+  await page.goto(base + '?fast=1#/arcade'); await page.reload(); await page.waitForTimeout(200);
+  const games = await page.evaluate(() => NA.games.map(g => g.id));
+  for (const id of games) {
+    await page.goto(base + '?fast=1#/game/' + id); await page.waitForTimeout(120);
+    await page.goto(base + '?fast=1#/game/' + id + '/3'); await page.waitForTimeout(200);
+    if (id === 'worm') { await page.evaluate(() => { [...document.querySelectorAll('.gm-pad .key')].find(k => k.textContent === '1').click(); [...document.querySelectorAll('.gm-pad .key')].find(k => k.textContent === 'OK').click(); }); await page.waitForTimeout(1700); }
+    let ok = false;
+    for (let i = 0; i < 150 && !ok; i++) { await page.evaluate(() => NA._game && NA._game.answer()); await page.waitForTimeout(80); ok = !!(await page.$('.gm-done')); }
+    console.log(`arcade ${id}: ${ok ? 'round finished ✔' : 'NOT finished'}`);
+    if (!ok) errors.push('arcade ' + id + ' round not finished');
+  }
+  const logged = await page.evaluate(() => NA.state().mistakes.some(m => m.lesson === 'arcade/times'));
+  if (!logged) errors.push('arcade wrong answer not logged to the notebook');
+  await page.goto(base + '#/notebook'); await page.waitForTimeout(150);
+  await page.goto(base + '#/grownups'); await page.waitForTimeout(150);
+}
 console.log('errors:', errors.length); errors.forEach(e => console.log('  ' + e));
 if (only) console.log('(limited to world ' + only + ')');
 await browser.close(); srv.kill();

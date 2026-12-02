@@ -43,6 +43,8 @@
     hand: '<path d="M22 56 C14 50 10 40 12 34 C13 31 17 31 19 34 L22 38 V14 a4 4 0 0 1 8 0 V30 V10 a4 4 0 0 1 8 0 V30 V14 a4 4 0 0 1 8 0 V32 V22 a4 4 0 0 1 8 0 V40 C54 50 48 58 38 58 Z" fill="#FFE0C2"' + S + '/>',
 
     // sound
+    arcade: '<rect x="30" y="16" width="5" height="22" rx="2.5" fill="#B9C3D9"' + S2 + '/><circle cx="32.5" cy="14" r="8" fill="#FF6B6B"' + S + '/><circle cx="30" cy="11" r="2.5" fill="#FFFFFF" opacity=".7"/><path d="M8 40 Q8 34 14 34 H50 Q56 34 56 40 V50 Q56 56 50 56 H14 Q8 56 8 50 Z" fill="#9B7BFF"' + S + '/>' + face(32, 44, 0.9) + '<circle cx="16" cy="45" r="3.5" fill="#FFD45E"' + S2 + '/><circle cx="48" cy="45" r="3.5" fill="#4CC38A"' + S2 + '/>',
+    worm: '<path d="M8 44 Q14 34 22 44 Q30 54 38 44" fill="none" stroke="' + K + '" stroke-width="15" stroke-linecap="round"/><path d="M8 44 Q14 34 22 44 Q30 54 38 44" fill="none" stroke="#8BD96B" stroke-width="10" stroke-linecap="round"/><path d="M40 30 L58 22 L54 40 Z" fill="#FF5A5F"' + S2 + '/><circle cx="44" cy="34" r="12" fill="#8BD96B"' + S + '/><path d="M33 31 Q44 26 55 31 L55 35 Q44 31 33 35 Z" fill="#6B4BD8"' + S2 + '/><circle cx="40" cy="33" r="2" fill="#fff"/><circle cx="48" cy="33" r="2" fill="#fff"/><path d="M41 39 Q44 42 47 39" stroke="' + K + '" stroke-width="2" fill="none" stroke-linecap="round"/>',
     soundOn: '<path d="M10 24 H20 L32 13 V51 L20 40 H10 Z" fill="#7FA8F8"' + S + '/><path d="M40 24 Q45 32 40 40 M46 18 Q55 32 46 46" stroke="' + K + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>',
     soundOff: '<path d="M10 24 H20 L32 13 V51 L20 40 H10 Z" fill="#B9C2D8"' + S + '/><path d="M40 25 L54 39 M54 25 L40 39" stroke="#E8413A" stroke-width="4" stroke-linecap="round"/>'
   };

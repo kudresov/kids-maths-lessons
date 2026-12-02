@@ -48,6 +48,9 @@
   }
 
   function allLessons() { var out = []; NA.worlds.forEach(function (w) { w.lessons.forEach(function (l) { out.push(l); }); }); return out; }
+  var ARCADE = { title: 'Arcade' };
+  function gameItems() { return (NA.games || []).map(function (g) { return { key: 'arcade/' + g.id, title: g.title, world: ARCADE, game: g }; }); }
+  function allItems() { return allLessons().concat(gameItems()); }
 
   function header(s, title, back) {
     X.topbar(s, back, title);
@@ -60,7 +63,7 @@
     var intro = el('div', { class: 'rv-intro' });
     s.appendChild(intro);
     function drawIntro() {
-      var total = allLessons().reduce(function (a, l) { return a + noteCount(l.key); }, 0);
+      var total = allItems().reduce(function (a, l) { return a + noteCount(l.key); }, 0);
       intro.innerHTML = '<p>Every lesson, start to finish, with no locks. Open one, read each part, try the questions, and leave a note wherever something feels off. Mark the lesson <b>Looks good</b> or <b>Needs changes</b> when you are done.</p>' +
         '<p class="rv-save ' + (server ? 'ok' : '') + '">' + (server ? '✔ Notes save to <code>review-notes.json</code> in the project, so Claude can read them.' : 'Notes save in this browser only. Run <code>./start.sh</code> to save them into the project too, or copy them below.') + '</p>' +
         '<div class="actions left"><button type="button" class="pillbtn rv-copy">Copy all notes (' + total + ')</button></div>';
@@ -82,13 +85,25 @@
         if (w.bonus && w.bonus.length) sec.appendChild(el('p', { class: 'muted' }, 'Bonus games: ' + w.bonus.map(function (b) { return '<a href="#/b/' + w.id + '/' + b.id + '">' + esc(b.title) + '</a>'; }).join(' · ')));
         list.appendChild(sec);
       });
+      // Arcade games: play link and a note box each (notes keyed arcade/<id>)
+      var games = gameItems();
+      if (games.length) {
+        var gs = el('div', { class: 'gsec' }, '<h2>' + NA.icon('arcade', 'h') + ' Arcade</h2><p class="muted">Times tables games. Play a round, then leave a note.</p>');
+        games.forEach(function (it) {
+          var card = el('div', { class: 'rv-game' });
+          card.appendChild(el('div', { class: 'rv-ghead' }, '<span class="rv-gart">' + it.game.art() + '</span><span class="rv-t">' + esc(it.title) + '<small>' + it.game.blurb + '</small></span><a class="pillbtn" href="#/game/' + it.game.id + '">▶ Play</a>'));
+          card.appendChild(noteBox(it.key, 'game', it.title));
+          gs.appendChild(card);
+        });
+        list.appendChild(gs);
+      }
     }
     drawList();
   }
 
   function copy(btn) {
     var md = [];
-    allLessons().forEach(function (l) {
+    allItems().forEach(function (l) {
       var r = notes[l.key]; if (!r) return;
       var keys = Object.keys(r.items).filter(function (k) { return r.items[k].text.trim() && !r.items[k].done; });
       if (!keys.length && !r.status) return;
