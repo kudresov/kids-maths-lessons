@@ -20,6 +20,7 @@ NA.world({
 { id, title, icon, goal, can,            // `can` completes "You can now …!"
   badge: { icon, name },
   explain: 'why … ',                     // "Tell a grown-up:" prompt at the end
+  intro: 'one or two friendly sentences',  // shown first, with the video
   learn: [ { title, html, mount?(host, played), wait?, try?(rng) => question } ],  // one idea per step; a `try` must be solved to continue.
                                          // wait: true hides Next until the mount calls played() — use it for hands-on first steps
                                          // (mark the buttons the child should press with data-try so the smoke test can drive them)
@@ -37,10 +38,11 @@ Lesson badges are framed as medals automatically.
 
 Tips from the study buddy: `NA.buddy(html, mood?)` (mood: `happy`, `cheer`, `think`, `wow`). `NA.ollie` still works.
 
-**Videos** go in `videos.js`, keyed `world/lesson`. The first one plays inside the lesson as the **Watch** step (after
-Learn, before the worked example), and its Next button unlocks when the video ends. Pick a short one (under ~8 min) that
-allows embedding: `curl -s -o /dev/null -w "%{http_code}" "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=<id>"` must print 200.
-A lesson with no video skips the Watch step.
+**Intro** comes first: the lesson's `intro` (one or two friendly sentences on today's idea) and, if it has one, a short video.
+The video is optional: the child can press "Let's play" straight away; watching to the end still earns coins.
+**Videos** go in `videos.js` as `videoOptions`, keyed `world/lesson`: BBC first (BBC Bitesize for Teachers, CBeebies), then by
+views, each with views and likes. The lesson plays the one picked in `#/review` (saved to `video-picks.js`), else the first.
+Check a new option allows embedding (YouTube oEmbed) and is under ~8 minutes.
 
 ## Question (returned by a generator `gen(rng)`)
 

@@ -479,3 +479,16 @@ a.node:active .nd{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 .rv-pn{justify-content:space-between}
 .small{font-size:15px}
 .jb .pillbtn.on:disabled,.pick .pillbtn.on{opacity:1}
+.rv-overall{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 4px}
+.rv-overall h3{margin:0;font-size:17px}
+@media (max-width:620px){.rv-overall{grid-template-columns:1fr}}
+.rv-vlist{display:flex;flex-direction:column;gap:12px}
+.rv-vid{display:grid;grid-template-columns:minmax(0,240px) 1fr;gap:12px;padding:10px;border:2px solid var(--line);border-radius:14px}
+.rv-vid.on{border-color:var(--good);background:var(--soft-green)}
+.rv-vid .pillbtn.on,.rv-vids .pillbtn.on{border-color:var(--good);background:var(--soft-green)}
+.rv-thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:10px;overflow:hidden;background:#000;cursor:pointer}
+.rv-thumb img,.rv-thumb iframe{width:100%;height:100%;object-fit:cover;border:0;display:block}
+.rv-thumb span{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:#fff;text-shadow:0 2px 8px #000}
+.rv-vinfo{font-size:16px}
+@media (max-width:560px){.rv-vid{grid-template-columns:1fr}}
+.vlead{margin:12px 0 6px;font-weight:700}

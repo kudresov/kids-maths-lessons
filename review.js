@@ -112,9 +112,21 @@
     top.appendChild(acts);
     top.appendChild(el('p', { class: 'muted small' }, '"Play it like a child" runs the real lesson with this device\'s saved progress. Questions you try on this page earn nothing and are not logged.'));
     s.appendChild(top);
+    var overall = el('div', { class: 'rv-overall' });
+    overall.appendChild(el('div', {}, '<h3>👍 What works</h3>')).appendChild(noteBox(l.key, 'overall:good', 'Overall: what works'));
+    overall.appendChild(el('div', {}, '<h3>👎 What doesn\'t work</h3>')).appendChild(noteBox(l.key, 'overall:bad', 'Overall: what does not work'));
+    s.appendChild(overall);
 
     var toc = el('nav', { class: 'rv-toc' }); s.appendChild(toc);
     function section(id, title, icon) { toc.appendChild(el('a', { href: 'javascript:void 0', onclick: function () { document.getElementById('rv-' + id).scrollIntoView({ behavior: 'smooth' }); } }, title)); var sec = el('section', { class: 'rv-sec', id: 'rv-' + id }); sec.appendChild(el('h2', {}, NA.icon(icon, 'h') + title)); s.appendChild(sec); return sec; }
+
+    // Intro + video choice
+    var intro = section('intro', 'Intro', 'tv');
+    var ic = el('div', { class: 'learn' });
+    ic.appendChild(el('div', { class: 'lhtml' }, X.buddy(l.intro || '<i>No intro written yet: the lesson shows its goal instead.</i>')));
+    ic.appendChild(noteBox(l.key, 'intro', 'Intro text'));
+    intro.appendChild(ic);
+    intro.appendChild(videoPicker(l));
 
     // Learn
     var learn = section('learn', 'Learn', 'bulb');
@@ -128,15 +140,6 @@
       if (st.try) learn.appendChild(qBlock(l, st.try, 'try:' + i, 'Learn ' + (i + 1) + ' "Your turn"', 'Your turn after step ' + (i + 1) + ' (must get one right to move on)'));
     });
     if (l.realWorld) { var rw = el('div', { class: 'learn rv-step' }); rw.appendChild(el('h3', {}, 'Where you will see it')); rw.appendChild(el('div', { class: 'lhtml' }, l.realWorld)); rw.appendChild(noteBox(l.key, 'realworld', 'Where you will see it')); learn.appendChild(rw); }
-
-    // Watch
-    if (l.videos && l.videos.length) {
-      var wv = section('watch', 'Watch', 'tv');
-      var vc = el('div', { class: 'learn' });
-      vc.innerHTML = '<ul class="vlist">' + l.videos.map(function (v, i) { return '<li><a href="' + esc(v.url) + '" target="_blank" rel="noopener">▶ ' + esc(v.title) + '</a> <small>' + esc(v.channel || '') + (v.minutes ? ' · ' + v.minutes + ' min' : '') + '</small>' + (i === 0 ? ' <span class="rv-tag">plays in the lesson</span>' : ' <span class="rv-tag">optional extra</span>') + (v.why ? '<br><small class="muted">' + esc(v.why) + '</small>' : '') + '</li>'; }).join('') + '</ul>';
-      vc.appendChild(noteBox(l.key, 'watch', 'Watch (videos)'));
-      wv.appendChild(vc);
-    }
 
     // Example
     if (l.worked) {
@@ -168,6 +171,44 @@
     if (prev) nav.appendChild(el('a', { class: 'pillbtn', href: '#/review/' + prev.key }, '← ' + esc(prev.title)));
     if (next) nav.appendChild(el('a', { class: 'pillbtn', href: '#/review/' + next.key }, esc(next.title) + ' →'));
     s.appendChild(nav);
+  }
+
+  // Choose which video the lesson's Intro plays. Saves to video-picks.js through tools/serve.mjs.
+  function fmt(n) { return n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n); }
+  function videoPicker(l) {
+    var box = el('div', { class: 'learn rv-vids' }), opts = l.videoOptions || [];
+    box.appendChild(el('h3', {}, 'Video for the intro'));
+    if (!opts.length) { box.appendChild(el('p', { class: 'muted' }, 'No video options for this lesson yet. Leave a note if you want one.')); box.appendChild(noteBox(l.key, 'video', 'Video')); return box; }
+    box.appendChild(el('p', { class: 'muted small' }, 'BBC first, then sorted by views. Likes are shown where YouTube shows them. Tap a picture to watch it here. ' + (server ? 'Your pick is saved into the project (video-picks.js).' : 'Run ./start.sh to save a pick.')));
+    var list = el('div', { class: 'rv-vlist' }); box.appendChild(list);
+    function current() { var p = (NA.videoPicks || {})[l.key]; return p === 'none' ? 'none' : (opts.filter(function (x) { return x.id === p; })[0] || opts[0]).id; }
+    function choose(id) {
+      NA.videoPicks = NA.videoPicks || {}; NA.videoPicks[l.key] = id;
+      l.videos = id === 'none' ? [] : opts.filter(function (x) { return x.id === id; });
+      draw();
+      if (server) fetch('api/video-pick', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: l.key, id: id }) }).then(function (r) { flash(r.ok ? 'Video saved' : 'Could not save'); }).catch(function () { flash('Could not save'); });
+    }
+    function draw() {
+      var cur = current(); list.innerHTML = '';
+      opts.forEach(function (v) {
+        var on = v.id === cur, rate = v.likes && v.views ? (v.likes / v.views * 100).toFixed(1) + '% liked' : '';
+        var c = el('div', { class: 'rv-vid' + (on ? ' on' : '') });
+        var th = el('button', { type: 'button', class: 'rv-thumb', 'aria-label': 'Play ' + v.title }, '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg"><span>▶</span>');
+        th.onclick = function () { th.outerHTML = '<div class="rv-thumb"><iframe src="https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&rel=0" title="' + esc(v.title) + '" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>'; };
+        c.appendChild(th);
+        var info = el('div', { class: 'rv-vinfo' }, '<b>' + esc(v.title) + '</b><br>' + (v.bbc ? '<span class="rv-tag good">BBC</span> ' : '') + esc(v.channel) + '<br><small>' + v.minutes + ' min · ' + fmt(v.views) + ' views' + (v.likes ? ' · ' + fmt(v.likes) + ' likes' : '') + (rate ? ' · ' + rate : '') + '</small>');
+        var b = el('button', { type: 'button', class: 'pillbtn' + (on ? ' on' : '') }, on ? '✔ Plays in the lesson' : 'Use this one');
+        b.onclick = function () { choose(v.id); };
+        info.appendChild(el('div', { class: 'actions left' })).appendChild(b);
+        c.appendChild(info); list.appendChild(c);
+      });
+      var none = el('button', { type: 'button', class: 'pillbtn' + (cur === 'none' ? ' on' : '') }, cur === 'none' ? '✔ No video' : 'No video for this lesson');
+      none.onclick = function () { choose('none'); };
+      list.appendChild(el('div', { class: 'actions left' })).appendChild(none);
+    }
+    draw();
+    box.appendChild(noteBox(l.key, 'video', 'Video'));
+    return box;
   }
 
   // A sample of one question generator: read view (prompt, picture, answer, hints) or "Try it" live.

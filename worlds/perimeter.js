@@ -163,7 +163,7 @@
     id: 'perimeter', order: 4, title: 'Perimeter Park', icon: 'tree', emoji: '🌳', colour: 'green', summary: 'Walk round the edge of shapes', garden: ['🌳', '🌷', '🐞', '🦋', '🌻'],
     intro: 'Perimeter is the distance <b>all the way round the outside</b> of a shape. Let\'s go for a walk! 🐜',
     lessons: [
-      { id: 'edge', title: 'Walk the edge', icon: '🐜', goal: 'Find the perimeter of a rectangle', can: 'find the perimeter of any rectangle', badge: { icon: '🐜', name: 'Edge Explorer' },
+      { id: 'edge', title: 'Walk the edge', intro: 'Imagine an ant walking all the way around the edge of a shape. 🐜 The distance it walks is the <b>perimeter</b>. Today you will measure it.', icon: '🐜', goal: 'Find the perimeter of a rectangle', can: 'find the perimeter of any rectangle', badge: { icon: '🐜', name: 'Edge Explorer' },
         explain: 'why a 5 by 3 rectangle has a perimeter of 16 cm, not 8 cm and not 15.',
         learn: [
           { title: 'What is perimeter?', html: '<p>Perimeter is how far it is <b>all the way round the outside</b> of a shape.</p><p>Help the ant walk round this field. Tap every edge. Each edge is 1 cm.</p>', mount: function (h) { edgeWalker(h, 5, 3); } },
@@ -173,7 +173,7 @@
         realWorld: '<p>🏡 A fence round a garden, 🎀 ribbon round a cake, ⚽ the white line round a football pitch, 🖼️ the frame round a picture. All of these are perimeters!</p>',
         worked: { problem: '<p>Find the perimeter of a rectangle 7 cm long and 4 cm wide.</p>', visual: rectSvg(7, 4, {}), steps: ['A rectangle has 4 sides: 2 lengths and 2 widths.', 'Lengths: 7 cm and 7 cm. Widths: 4 cm and 4 cm.', '7 + 4 + 7 + 4 = <b>22 cm</b>.'], why: { prompt: 'Why did we use 7 twice?', options: ['Because the opposite side is the same length', 'Because we multiply by 2 to get area', 'Because 7 is the biggest number'], answer: 0, explain: 'Yes! Opposite sides of a rectangle match, so each length appears twice.' } },
         practice: [rectGrid, rectLabelled, spotTwoSides, rectLabelled], check: [rectLabelled, rectGrid] },
-      { id: 'missing', title: 'Missing sides', icon: '🔍', goal: 'Find a missing side from the perimeter', can: 'find a missing side when you know the perimeter', badge: { icon: '🔍', name: 'Side Detective' },
+      { id: 'missing', title: 'Missing sides', intro: 'What if a side has no label? If you know the perimeter, you can work out the missing side, like a detective.', icon: '🔍', goal: 'Find a missing side from the perimeter', can: 'find a missing side when you know the perimeter', badge: { icon: '🔍', name: 'Side Detective' },
         explain: 'how you found the length when the perimeter was 24 cm and the width was 7 cm.',
         learn: [
           { title: 'Half the perimeter', html: '<p>The perimeter is length + width + length + width.</p><p>So <b>half</b> of the perimeter is just <b>one length + one width</b>.</p><div class="rule">Perimeter 24 cm → half is 12 cm → length + width = 12</div><p>If the width is 7 cm, the length is 12 − 7 = <b>5 cm</b>.</p>', try: missingSide },
@@ -182,7 +182,7 @@
         realWorld: '<p>🧵 If you have 24 cm of ribbon to go round a card, how long can the card be? Builders and gardeners work backwards like this all the time.</p>',
         worked: { problem: '<p>A rectangle has a perimeter of 30 cm and a width of 6 cm. How long is it?</p>', steps: ['Half the perimeter: 30 ÷ 2 = 15 cm.', 'That is one length + one width: length + 6 = 15.', 'Length = 15 − 6 = <b>9 cm</b>.', 'Check: 9 + 6 + 9 + 6 = 30 ✔'], why: { prompt: 'Why did we halve 30 first?', options: ['Because half the perimeter is one length plus one width', 'Because rectangles have two halves', 'Because 30 is even'], answer: 0 } },
         practice: [missingSide, decimalRect, missingSide, rectLabelled], check: [missingSide, decimalRect] },
-      { id: 'joinsplit', title: 'Join and split', icon: '🍫', goal: 'See what happens to the edge when shapes join or break', can: 'find the perimeter when shapes are joined or broken apart', badge: { icon: '🍫', name: 'Chocolate Breaker' },
+      { id: 'joinsplit', title: 'Join and split', intro: 'What happens to the perimeter when you push two shapes together, or cut one in half? Today you will find out, and the answer might surprise you!', icon: '🍫', goal: 'See what happens to the edge when shapes join or break', can: 'find the perimeter when shapes are joined or broken apart', badge: { icon: '🍫', name: 'Chocolate Breaker' },
         explain: 'why breaking a chocolate bar in half makes the total perimeter bigger.',
         learn: [
           { title: 'Joining hides edges', html: '<p>Push two tiles together. The edges that touch go <b>inside</b>. Inside edges are not perimeter.</p>', mount: joinSplit },
@@ -192,7 +192,7 @@
         realWorld: '<p>🧩 When you join paving slabs, only the outside edge needs a border. ✂️ When you cut a sheet of paper, each piece gets a new edge.</p>',
         worked: { problem: '<p>A bar is 12 cm by 6 cm. It is broken in half along the middle of the long side. What is the total perimeter of both halves?</p>', visual: barSvg(12, 6, true), steps: ['Each half is 6 cm by 6 cm.', 'One half: 6 + 6 + 6 + 6 = 24 cm.', 'Two halves: 24 + 24 = <b>48 cm</b>.', 'The whole bar was only 36 cm. The new edges added 12 cm.'], why: { prompt: 'Why is the total more than 36 cm?', options: ['Breaking makes a new edge on each piece', 'The chocolate got bigger', 'We counted the corners twice'], answer: 0 } },
         practice: [joinedBlock, splitBar, spotTiles, splitBar, joinedBlock], check: [splitBar, joinedBlock, spotTiles] },
-      { id: 'polygons', title: 'Many sides and frames', icon: '⬡', goal: 'Perimeter of any shape, and changing units', can: 'find the perimeter of any shape, even when the units are mixed', badge: { icon: '🖼️', name: 'Frame Maker' },
+      { id: 'polygons', title: 'Many sides and frames', intro: 'Not every shape is a rectangle. Today you will find the perimeter of shapes with lots of sides, and of picture frames.', icon: '⬡', goal: 'Perimeter of any shape, and changing units', can: 'find the perimeter of any shape, even when the units are mixed', badge: { icon: '🖼️', name: 'Frame Maker' },
         explain: 'why you change cm into mm before adding up the frame.',
         learn: [
           { title: 'Any shape: add every side', html: '<p>For <b>any</b> shape with straight sides, add up every side.</p><p>A <b>regular</b> shape has all sides the same, so you can multiply: 6 sides of 5 cm = 6 × 5 = 30 cm.</p>', try: regularPoly },

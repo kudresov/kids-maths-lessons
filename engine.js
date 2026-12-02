@@ -509,8 +509,7 @@
     var l = findLesson(key); if (!l) return home();
     if (!unlocked(l) && !NA.reviewing) { location.hash = '#/w/' + l.world.id; return; }
     var s = screen('lesson'); topbar(s, '#/w/' + l.world.id, esc(l.title));
-    var hasVideo = !!(l.videos && l.videos.length);
-    var stages = ['Warm-up', 'Learn'].concat(hasVideo ? ['Watch'] : [], ['Example', 'Practise', 'Show me']);
+    var stages = ['Warm-up', 'Intro', 'Learn', 'Example', 'Practise', 'Show me'];
     var at = function (name) { return stages.indexOf(name); };
     var prog = el('ol', { class: 'stages' }); stages.forEach(function (t) { prog.appendChild(el('li', {}, t)); }); s.appendChild(prog);
     var body = el('div', { class: 'lbody' }); s.appendChild(body);
@@ -524,11 +523,11 @@
         stage(0); body.appendChild(el('h2', {}, NA.icon('flame', 'h') + 'Warm-up')); body.appendChild(el('p', {}, 'Some things you learned before. Answer from memory!'));
         for (var i = 0; i < due.length; i++) { var dl = findLesson(due[i]); var q = make(dl, Math.floor(Math.random() * 99), null, 'check'); var r = await ask(body, q, { hints: true, pay: 'memory', label: wIcon(dl.world, 'inl') + ' ' + esc(dl.title) }); review(dl.skill, r.firstTry); }
       }
-      // 2. learn steps (each may carry a quick try that must be solved)
+      // 2. intro: what today is about, with an optional short video
+      stage(at('Intro')); await intro(body, l, mastered);
+      // 3. learn by playing (each step may carry a quick try that must be solved)
       stage(at('Learn'));
       await learn(body, l, mastered);
-      // 3. a short video explains the same idea another way, before any practice
-      if (hasVideo) { stage(at('Watch')); await watch(body, l, mastered); }
       // 4. worked example
       if (l.worked) { stage(at('Example')); await worked(body, l.worked); }
       // 4. practise until enough right, with drop-back
@@ -581,34 +580,38 @@
     });
     return ytApi;
   }
-  function watch(body, l, mastered) {
-    var vids = l.videos, v = vids[0], seen = !!S.watched[v.id];
+  // Intro: a few friendly sentences on today's idea, and (if the lesson has one) a short video.
+  // The video is optional: Next works straight away, and watching to the end still earns coins.
+  function introText(l) { return l.intro || ('Today: <b>' + esc(l.goal || l.title) + '</b>. By the end you will be able to ' + esc(l.can || 'do it on your own') + '.'); }
+  function intro(body, l, mastered) {
+    var v = (l.videos || [])[0], seen = v && !!S.watched[v.id];
     body.innerHTML = ''; window.scrollTo(0, 0);
     var card = el('div', { class: 'learn watch' });
-    card.appendChild(el('h2', {}, NA.icon('tv', 'h') + 'Watch and learn'));
-    var say = el('div', {}, buddy(seen || mastered ? 'You have seen this one. Watch it again if you like, it helps it stick!' : 'Watch this short video (about ' + v.minutes + ' minutes). It explains the same idea in a new way. When it finishes, we\'ll do one together!'));
+    card.appendChild(el('h2', {}, NA.icon('bulb', 'h') + esc(l.title)));
+    var say = el('div', {}, buddy(introText(l)));
     card.appendChild(say);
-    var frame = el('div', { class: 'vframe' }), slot = el('div'); frame.appendChild(slot); card.appendChild(frame);
-    card.appendChild(el('p', { class: 'vcredit muted' }, esc(v.title) + ' · ' + esc(v.channel)));
-    if (vids.length > 1) { var more = el('details', { class: 'videos' }); more.innerHTML = '<summary>📺 Want another video about this?</summary>' + videoList(vids.slice(1)); card.appendChild(more); }
+    var slot = null;
+    if (v) {
+      card.appendChild(el('p', { class: 'vlead' }, NA.icon('tv', 'inl') + ' ' + (seen || mastered ? 'Watch it again if you like, it helps it stick.' : 'Want to see someone explain it? This video is about ' + v.minutes + ' minute' + (v.minutes === 1 ? '' : 's') + '. You can also skip straight to playing.')));
+      var frame = el('div', { class: 'vframe' }); slot = el('div'); frame.appendChild(slot); card.appendChild(frame);
+      card.appendChild(el('p', { class: 'vcredit muted' }, esc(v.title) + ' · ' + esc(v.channel)));
+    }
     body.appendChild(card);
     return new Promise(function (res) {
-      var actions = el('div', { class: 'actions' }), go = el('button', { type: 'button', class: 'primary big' }, seen || mastered ? 'Next ➜' : 'I watched it ➜');
-      var skip = el('button', { type: 'button', class: 'linkbtn' }, 'Video not working? Skip it');
+      var actions = el('div', { class: 'actions' }), go = el('button', { type: 'button', class: 'primary big' }, 'Let\'s play ➜');
       var player = null;
       function leave() { activeKey = null; try { if (player && player.destroy) player.destroy(); } catch (e) {} res(); }
-      go.onclick = leave; skip.onclick = leave;
-      go.disabled = !(seen || mastered);
-      actions.appendChild(go); card.appendChild(actions); if (go.disabled) card.appendChild(el('div', { class: 'actions' })).appendChild(skip);
-      activeKey = function (e) { if (e.key === 'Enter' && !go.disabled) { go.click(); return true; } return false; };
+      go.onclick = leave;
+      actions.appendChild(go); card.appendChild(actions);
+      activeKey = function (e) { if (e.key === 'Enter') { go.click(); return true; } return false; };
+      if (!v) return;
       function ended() {
         var first = !S.watched[v.id]; S.watched[v.id] = today();
         var got = first ? earn(REWARD.watched) : 0; if (first) quest('video'); save();
-        go.disabled = false; go.textContent = 'Next ➜'; skip.remove();
-        say.innerHTML = buddy('You watched it all the way through! Now let\'s use it.' + coinPop(got), 'cheer');
+        say.innerHTML = buddy('You watched it all the way through! Now let\'s try it ourselves.' + coinPop(got), 'cheer');
         go.focus({ preventScroll: true });
       }
-      function plain() { slot.outerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0&playsinline=1" title="' + esc(v.title) + '" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'; go.disabled = false; }
+      function plain() { slot.outerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0&playsinline=1" title="' + esc(v.title) + '" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'; }
       loadYT().then(function (YT) {
         if (!slot.isConnected) return;
         if (!YT) return plain();
@@ -618,6 +621,7 @@
       });
     });
   }
+
 
   async function worked(body, w) {
     body.innerHTML = '';

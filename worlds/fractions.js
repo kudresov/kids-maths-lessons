@@ -5,7 +5,7 @@
   var NAMES = ['Dinah', 'Sam', 'Priya', 'Leo', 'Amara', 'Finn', 'Isla', 'Kai'];
   var PIZZA = '#F6D58E', PEPPER = '#D9533B', PEPDOT = '#8E2A1A';
   // Fixed colours (not theme tokens) so shaded stays the strong colour in dark mode too.
-  var BAR_ON = '#E0457B', BAR_OFF = '#FFF3F7', CHOC = '#7B4A2E', CHOC_HI = '#9A6240';
+  var BAR_ON = '#E0457B', BAR_OFF = '#FFE9F1', OUT = '#2B2340', CHOC = '#7B4A2E', CHOC_HI = '#9A6240';
 
   /* ---------- styles (scoped with fr-) ---------- */
   if (!document.getElementById('fr-style')) {
@@ -41,7 +41,7 @@
       '.fr-seg{height:40px;display:flex;border:3px solid var(--ink);border-radius:8px;overflow:hidden;margin:10px 0;background:var(--surface)}',
       '.fr-seg i{flex:1;border-right:1px solid var(--line)}',
       '.fr-seg i.on{background:var(--pink)}',
-      '.fr-cut{stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:90;stroke-dashoffset:90;animation:frcut .25s ease-out forwards}',
+      '.fr-cut{stroke:#2B2340;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:90;stroke-dashoffset:90;animation:frcut .25s ease-out forwards}',
       '@keyframes frcut{to{stroke-dashoffset:0}}',
       '.fr-wd{transition:transform .45s cubic-bezier(.3,1.5,.5,1)}',
       '.fr-wp{stroke-opacity:0;transition:stroke-opacity .2s}',
@@ -82,7 +82,7 @@
     return 'M' + f1(cx) + ' ' + f1(cy) + ' L' + f1(x0) + ' ' + f1(y0) + ' A' + r + ' ' + r + ' 0 ' + big + ' 1 ' + f1(x1) + ' ' + f1(y1) + ' Z';
   }
   function wedge(cx, cy, r, a0, a1, fill, extra) {
-    return '<path d="' + wedgeD(cx, cy, r, a0, a1) + '" fill="' + fill + '" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" ' + (extra || '') + '/>';
+    return '<path d="' + wedgeD(cx, cy, r, a0, a1) + '" fill="' + fill + '" stroke="' + OUT + '" stroke-width="3" stroke-linejoin="round" ' + (extra || '') + '/>';
   }
   function dot(cx, cy, r, a0, a1) { var m = (a0 + a1) / 2; return '<circle cx="' + f1(cx + r * 0.58 * Math.cos(m)) + '" cy="' + f1(cy + r * 0.58 * Math.sin(m)) + '" r="' + f1(r * 0.13) + '" fill="' + PEPDOT + '" pointer-events="none"/>'; }
   // d pieces per whole; the first n pieces are shaded (or the ones in o.set). o: shape, pies, click, set
@@ -102,7 +102,7 @@
         var cx = 4 + D / 2 + (j % 3) * (D + gap), cy = 4 + D / 2 + Math.floor(j / 3) * (D + gap), r = D / 2 - 2;
         for (t = 0; t < d; t++) {
           i = j * d + t; shaded = isOn(i);
-          if (d === 1) { svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (shaded ? PEPPER : PIZZA) + '" stroke="var(--ink)" stroke-width="3"' + cls(i) + '/>' + (shaded ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + f1(r * 0.13) + '" fill="' + PEPDOT + '" pointer-events="none"/>' : ''); continue; }
+          if (d === 1) { svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (shaded ? PEPPER : PIZZA) + '" stroke="' + OUT + '" stroke-width="3"' + cls(i) + '/>' + (shaded ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + f1(r * 0.13) + '" fill="' + PEPDOT + '" pointer-events="none"/>' : ''); continue; }
           var a0 = -Math.PI / 2 + t * 2 * Math.PI / d, a1 = a0 + 2 * Math.PI / d;
           if (o.eaten && shaded) { var mid = (a0 + a1) / 2; svg += '<path d="' + wedgeD(cx, cy, r, a0, a1) + '" ' + GONE + '/>' + crumbs(cx + r * 0.6 * Math.cos(mid), cy + r * 0.6 * Math.sin(mid), r / 60); continue; }
           svg += '<g' + cls(i) + '>' + wedge(cx, cy, r, a0, a1, shaded && !o.eaten ? PEPPER : PIZZA) + (shaded && !o.eaten ? dot(cx, cy, r, a0, a1) : '') + '</g>';
@@ -113,8 +113,8 @@
       for (j = 0; j < w; j++) for (t = 0; t < d; t++) {
         i = j * d + t; shaded = isOn(i);
         var bx = 4 + t * BW / d, by = 4 + j * (BH + bg), bw = BW / d;
-        if (o.eaten) { svg += shaded ? '<rect x="' + f1(bx + 2) + '" y="' + (by + 2) + '" width="' + f1(bw - 4) + '" height="' + (BH - 4) + '" rx="3" ' + GONE + '/>' + crumbs(bx + bw / 2, by + BH / 2, 0.9) : '<rect x="' + f1(bx) + '" y="' + by + '" width="' + f1(bw) + '" height="' + BH + '" fill="' + CHOC + '" stroke="var(--ink)" stroke-width="3"/><rect x="' + f1(bx + 6) + '" y="' + (by + 6) + '" width="' + f1(Math.max(4, bw - 12)) + '" height="' + (BH - 12) + '" rx="3" fill="' + CHOC_HI + '"/>'; continue; }
-        svg += '<rect x="' + f1(bx) + '" y="' + by + '" width="' + f1(bw) + '" height="' + BH + '" fill="' + (shaded ? BAR_ON : BAR_OFF) + '" stroke="var(--ink)" stroke-width="3"' + cls(i) + '/>';
+        if (o.eaten) { svg += shaded ? '<rect x="' + f1(bx + 2) + '" y="' + (by + 2) + '" width="' + f1(bw - 4) + '" height="' + (BH - 4) + '" rx="3" ' + GONE + '/>' + crumbs(bx + bw / 2, by + BH / 2, 0.9) : '<rect x="' + f1(bx) + '" y="' + by + '" width="' + f1(bw) + '" height="' + BH + '" fill="' + CHOC + '" stroke="' + OUT + '" stroke-width="3"/><rect x="' + f1(bx + 6) + '" y="' + (by + 6) + '" width="' + f1(Math.max(4, bw - 12)) + '" height="' + (BH - 12) + '" rx="3" fill="' + CHOC_HI + '"/>'; continue; }
+        svg += '<rect x="' + f1(bx) + '" y="' + by + '" width="' + f1(bw) + '" height="' + BH + '" fill="' + (shaded ? BAR_ON : BAR_OFF) + '" stroke="' + OUT + '" stroke-width="3"' + cls(i) + '/>';
       }
     }
     var cnt = 0; for (i = 0; i < w * d; i++) if (isOn(i)) cnt++;
@@ -148,12 +148,12 @@
     var cx = 100, cy = 100, r = 82, svg = '', cuts = '', t;
     for (t = 0; t < Math.max(k, 1); t++) {
       var a0 = -Math.PI / 2 + t * 2 * Math.PI / Math.max(k, 1), a1 = a0 + 2 * Math.PI / Math.max(k, 1), mid = (a0 + a1) / 2;
-      var body = k > 1 ? '<path class="fr-wp" d="' + wedgeD(cx, cy, r, a0, a1) + '" fill="' + PIZZA + '" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>' : '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + PIZZA + '"/>';
+      var body = k > 1 ? '<path class="fr-wp" d="' + wedgeD(cx, cy, r, a0, a1) + '" fill="' + PIZZA + '" stroke="' + OUT + '" stroke-width="3" stroke-linejoin="round"/>' : '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + PIZZA + '"/>';
       svg += '<g class="fr-wd" style="--dx:' + f1(Math.cos(mid) * 9) + 'px;--dy:' + f1(Math.sin(mid) * 9) + 'px">' + body + (k > 1 ? dot(cx, cy, r, a0, a1) : '') + '</g>';
       if (k > 1) cuts += '<line class="fr-cut" x1="' + cx + '" y1="' + cy + '" x2="' + f1(cx + r * Math.cos(a0)) + '" y2="' + f1(cy + r * Math.sin(a0)) + '" style="animation-delay:' + (t * 0.22).toFixed(2) + 's"/>';
     }
     if (k <= 1) [[-30, -20], [25, -30], [-15, 30], [35, 20], [0, 0], [-45, 10]].forEach(function (p) { svg += '<circle cx="' + (cx + p[0]) + '" cy="' + (cy + p[1]) + '" r="10" fill="' + PEPPER + '"/>'; });
-    return '<svg viewBox="0 0 200 200" width="200" role="img" aria-label="' + (k > 1 ? 'A pizza cut into ' + k + ' equal slices' : 'One whole pizza') + '">' + svg + '<circle class="fr-crust" cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="var(--ink)" stroke-width="3"/>' + cuts + '</svg>';
+    return '<svg viewBox="0 0 200 200" width="200" role="img" aria-label="' + (k > 1 ? 'A pizza cut into ' + k + ' equal slices' : 'One whole pizza') + '">' + svg + '<circle class="fr-crust" cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + OUT + '" stroke-width="3"/>' + cuts + '</svg>';
   }
   function shareWidget(host, played) {
     var seen = {}, timer = null;
@@ -571,7 +571,7 @@
     id: 'fractions', order: 1, title: 'Pizza Fractions', icon: 'pizza', emoji: '🍕', colour: 'pink', summary: 'Share pizzas into equal pieces', garden: ['🍕', '🍓', '🍉', '🍊', '🍰'],
     intro: 'A fraction is <b>part of a whole thing</b>, like a slice of pizza. 🍕 Let\'s cut, shade and compare!',
     lessons: [
-      { id: 'what', title: 'What is a fraction?', icon: '🍕', goal: 'Know what a fraction is', can: 'say what a fraction is and name one from a picture', badge: { icon: '🍕', name: 'Pizza Cutter' },
+      { id: 'what', title: 'What is a fraction?', intro: 'Ever had to share a pizza and worried someone got the bigger slice? 🍕 Today you will find out what a <b>fraction</b> is: a part of something that has been shared out <b>fairly</b>.', icon: '🍕', goal: 'Know what a fraction is', can: 'say what a fraction is and name one from a picture', badge: { icon: '🍕', name: 'Pizza Cutter' },
         explain: 'why every slice has to be the same size for the pizza to be shared in fractions.',
         learn: [
           { title: 'Share a pizza', html: '<p>Here is one whole pizza and a few hungry friends. 🍕</p><p>How can you share it so nobody grumbles? Pick how many friends are eating, and watch the pizza get cut.</p>', mount: shareWidget, wait: true },
@@ -583,7 +583,7 @@
         worked: { problem: '<p>A pizza is cut into 6 equal slices. 2 slices have pepperoni. What fraction has pepperoni?</p>', visual: piesSvg(6, 2, 'pizza'), steps: ['Count all the equal slices: <b>6</b>.', 'Count the slices with pepperoni: <b>2</b>.', 'That is <b>2 out of 6</b>. We write it as ' + fr(2, 6) + ' and say "two sixths".'], why: { prompt: 'Why must the slices be equal?', options: ['So each slice is the same fraction of the pizza', 'So the pizza looks pretty', 'Because 6 is an even number'], answer: 0, explain: 'Yes! A fraction only works when the pieces are all the same size.' } },
         practice: [fracShaded, fairOrNot, fracEaten, fracShaded, fairOrNot], check: [fracShaded, fracEaten, fairOrNot] },
 
-      { id: 'topbottom', title: 'Top and bottom numbers', icon: '🔢', goal: 'Read and write fractions with a top and a bottom', can: 'say what the top and bottom numbers mean, and shade a fraction', badge: { icon: '🔢', name: 'Numerator Navigator' },
+      { id: 'topbottom', title: 'Top and bottom numbers', intro: 'Every fraction has two numbers, one on top and one on the bottom. Today you will find out what each number tells you, so you can read and write any fraction.', icon: '🔢', goal: 'Read and write fractions with a top and a bottom', can: 'say what the top and bottom numbers mean, and shade a fraction', badge: { icon: '🔢', name: 'Numerator Navigator' },
         explain: 'what the top number and the bottom number of 3/8 each tell you.',
         learn: [
           { title: 'The bottom number', html: '<div class="visual">' + fr(3, 8, 'xl') + '</div><p><b>The bottom number</b> (the <i>denominator</i>) tells you <b>how many equal pieces the whole was cut into</b>.</p><p>In 3/8 the pizza was cut into <b>8</b> pieces.</p>' + NA.buddy('A trick: <b>D</b>enominator is <b>D</b>own at the bottom. ⬇️'), try: readBottom },
@@ -595,7 +595,7 @@
         worked: { problem: '<p>Shade <b>5/8</b> of the chocolate bar.</p>', visual: piesSvg(8, 5, 'bar'), steps: ['The bottom number is 8, so the bar has <b>8</b> equal pieces.', 'The top number is 5, so shade <b>5</b> of them.', 'Check: 5 shaded + 3 not shaded = 8 pieces ✔'], why: { prompt: 'Why do we shade 5 pieces and not 8?', options: ['The top number says how many to shade; 8 is how many pieces there are', 'Because 8 is bigger than 5', 'Because the bar is chocolate'], answer: 0, explain: 'Yes! The top number is the pieces you have. The bottom is how many pieces in the whole.' } },
         practice: [shadeFrac, fracShaded, readParts, spotSwapped, shadeFrac, writeFrac], check: [fracShaded, readParts, writeFrac] },
 
-      { id: 'bigger', title: 'Bigger bottom, smaller piece', icon: '🍰', goal: 'Compare fractions', can: 'tell which of two fractions is bigger and make the smallest fraction', badge: { icon: '⚖️', name: 'Fair Judge' },
+      { id: 'bigger', title: 'Bigger bottom, smaller piece', intro: 'Would you rather have 1/2 of a cake or 1/8? The answer surprises lots of people! Today you will learn how to tell which fraction is bigger.', icon: '🍰', goal: 'Compare fractions', can: 'tell which of two fractions is bigger and make the smallest fraction', badge: { icon: '⚖️', name: 'Fair Judge' },
         explain: 'why 1/8 is smaller than 1/4 even though 8 is bigger than 4.',
         learn: [
           { title: 'More friends, smaller slices', html: '<p>This surprises lots of people! Cut a pizza into <b>2</b> slices and each slice is huge. Cut it into <b>12</b> and each slice is tiny.</p><p>So 1/2 is <b>bigger</b> than 1/12, even though 12 is a bigger number than 2. More friends sharing means a smaller slice for each friend. 👫👫👫</p><p>Slide to add more friends and watch one slice shrink.</p>', mount: unitSlider, try: orderUnit },
@@ -608,7 +608,7 @@
         worked: { problem: '<p>Which is bigger, <b>2/3</b> or <b>2/7</b>?</p>', visual: barsRow([{ n: 2, d: 3 }, { n: 2, d: 7 }]), steps: ['Both have <b>2</b> on top, so you have the same number of pieces.', 'Thirds are bigger pieces than sevenths (3 is the smaller bottom number).', 'So <b>2/3</b> is bigger.'], why: { prompt: 'Why is 2/3 bigger than 2/7 when 7 is bigger than 3?', options: ['Cutting into 7 makes smaller pieces than cutting into 3', 'Because 7 is an odd number', 'Because 2/3 has a smaller top number'], answer: 0, explain: 'Yes! The bigger the bottom number, the smaller the pieces.' } },
         practice: [orderUnit, orderSameBottom, spotBigBottom, orderSameTop, makeSmallest, spotSameTop], check: [orderMix, makeSmallest, orderUnit] },
 
-      { id: 'wall', title: 'The fraction wall', icon: '🧱', goal: 'Find fractions that are equal', can: 'find equivalent fractions: different names for the same amount', badge: { icon: '🧱', name: 'Wall Builder' },
+      { id: 'wall', title: 'The fraction wall', intro: 'Half a chocolate bar and two quarters of it: is that the same amount? Today you will build a fraction wall and discover fractions with <b>different names</b> but the <b>same size</b>.', icon: '🧱', goal: 'Find fractions that are equal', can: 'find equivalent fractions: different names for the same amount', badge: { icon: '🧱', name: 'Wall Builder' },
         explain: 'why 1/2, 2/4 and 4/8 are all the same amount of pizza.',
         learn: [
           { title: 'Different names, same amount', html: '<p>Each row is one whole chocolate bar, cut into a different number of pieces. <b>Tap any piece.</b> The pink line shows how far it reaches. <b>Green</b> pieces in other rows are exactly the same amount!</p>' + NA.buddy('Half a pizza is the same as two quarters, or four eighths. Same amount of pizza in your tummy, just cut differently! These are called <b>equivalent fractions</b>.'), mount: fractionWall, try: equivPic },
@@ -620,7 +620,7 @@
         worked: { problem: '<p>Fill in the gap: <b>3/4 = ?/12</b></p>', visual: barsRow([{ n: 3, d: 4 }, { n: 9, d: 12 }]), steps: ['Look at the bottom numbers: 4 became 12. 4 × 3 = 12, so we multiplied by <b>3</b>.', 'Do the same to the top: 3 × 3 = <b>9</b>.', '3/4 = 9/12 ✔'], why: { prompt: 'Why do we multiply the top as well as the bottom?', options: ['Each piece is cut into smaller pieces, so we have more of them', 'Because the top number is bigger', 'To make the sum harder'], answer: 0, explain: 'Yes! Smaller pieces, but more of them, makes the same amount.' } },
         practice: [equivPic, shadeEqual, spotAddBoth, equivDown, orderWall, spotNotEqual, equivPlain], check: [equivPlain, equivDown, orderWall] },
 
-      { id: 'more', title: 'More than one whole', icon: '🥧', goal: 'Understand fractions bigger than one', can: 'turn fractions like 7/4 into whole pizzas and slices left over', badge: { icon: '🥧', name: 'Pie Master' },
+      { id: 'more', title: 'More than one whole', intro: 'What if you have more slices than one pizza can hold? Today you will meet fractions <b>bigger than one whole</b>, like 5/4, and turn them into whole pizzas and slices.', icon: '🥧', goal: 'Understand fractions bigger than one', can: 'turn fractions like 7/4 into whole pizzas and slices left over', badge: { icon: '🥧', name: 'Pie Master' },
         explain: 'how 7/4 can be 1 whole pizza and 3 more quarters.',
         learn: [
           { title: 'More pieces than the whole', html: '<p>What if the <b>top number is bigger</b> than the bottom, like <b>5/4</b>? You have more slices than one pizza is cut into, so you need another pizza!</p><p>Change the top and bottom numbers to see how many wholes you get.</p>', mount: improperPlay, try: improperPic },
