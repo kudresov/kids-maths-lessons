@@ -179,7 +179,10 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:4px solid 
 .prompt{display:flex;align-items:flex-start;gap:6px;font-size:21px;font-weight:700}
 .prompt .ptext{flex:1}
 .fb{min-height:1.4em;margin-top:12px;font-weight:700}
-.fb.yes{color:var(--good)}.fb.no{color:var(--bad)}
+.fb.yes{color:var(--good)}
+.fb.no{color:var(--ink);font-weight:400;background:var(--soft-sun);border-radius:14px;padding:10px 12px}
+.fb.no .nudge{font-weight:700}
+.tried{margin-top:6px;font-size:16px;color:var(--muted)}
 .fb.show{font-weight:400;background:var(--soft-sun);border-radius:14px;padding:12px}
 .cmp{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:6px}
 .worked{margin-top:6px}
@@ -276,3 +279,34 @@ code{background:var(--soft-violet);padding:1px 6px;border-radius:6px;font-size:.
 /* keyboard: number badges on tap-only choices, shown once keys are used */
 .chip[data-k],.ncard[data-k]{position:relative}
 .kbd .chip[data-k]:not(.gone)::before,.kbd .ncard[data-k]:not(.used)::before{content:attr(data-k);position:absolute;top:-9px;left:-9px;min-width:22px;height:22px;border-radius:99px;background:var(--violet);color:#fff;font:700 13px/22px "Atkinson Hyperlegible",sans-serif;text-align:center}
+
+/* press, hover and disabled states for everything tappable */
+.pillbtn,.chip,.ncard,.slot,.line,.sitem,.budbtn,.topbar .back,.stop>a,.checkup-card,.chest,.ansbox.small,.key,.primary,.world-card,.iconbtn,.linkbtn,.fr-sl{transition:transform .08s ease-out,box-shadow .08s ease-out,background-color .15s,filter .15s}
+@media (hover:hover){
+  .pillbtn:hover:not(:disabled),.chip:hover:not(:disabled):not(.placed),.ncard:hover:not(.used),.slot:hover,.key:hover,.topbar .back:hover,.sitem:hover:not(.sel),.ansbox.small:hover{background:var(--soft-sun)}
+  .line:hover:not(.sel):not(.right):not(.nope){background:var(--soft-sun);border-color:var(--sun)}
+  .primary:hover:not(:disabled){filter:brightness(1.08)}
+  .world-card:hover,.stop.done>a:hover,.stop.gold>a:hover,.checkup-card:hover{transform:translateY(-2px)}
+  .budbtn:hover .bud{animation:hop .55s ease-out}
+  .linkbtn:hover{color:var(--ink)}
+}
+.pillbtn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.chip:active:not(:disabled),.ncard:active:not(.used){transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.line:active,.sitem:active,.slot:active,.topbar .back:active,.stop>a:active,.checkup-card:active,.budbtn:active,.ansbox.small:active,.iconbtn:active,.linkbtn:active,.fr-sl:active{transform:scale(.97)}
+.stop.open>a:active{animation:none}
+.pillbtn:disabled{opacity:.6;cursor:default;box-shadow:none}
+.locked .key,.qcard.right .key,.qcard.wrong .key{pointer-events:none}
+
+/* a right answer on tap-to-choose questions turns green, not "selected" orange */
+.qcard.right .line.sel{border-color:var(--good);background:var(--soft-green)}
+.qcard.right .chip.placed,.qcard.right .slot.filled{border-color:var(--good);background:var(--soft-green)}
+.qcard.wrong .line.sel{border-color:var(--bad)}
+
+/* answered questions shrink so the new one is close at hand */
+.qcard.done{padding:12px 16px}
+.qcard.done .visual svg{max-height:84px;width:auto}
+.qcard.done .prompt{font-size:17px}
+.qcard.done .ansbox{min-height:44px;font-size:24px}
+.qcard.done .fbrow .bud{width:36px;height:36px}
+.qcard.done .fb.show .worked,.qcard.done .fb.no{display:none}
+.qcard.right .pad,.qcard.wrong .pad{display:none}

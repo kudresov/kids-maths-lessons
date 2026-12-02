@@ -257,6 +257,7 @@
   var activeKey = null;
   document.addEventListener('keydown', function (e) { if (/^([0-9]|Tab|Enter|Backspace|Arrow\w+)$/.test(e.key)) document.body.classList.add('kbd'); });
   document.addEventListener('pointerdown', function () { document.body.classList.remove('kbd'); });
+  document.addEventListener('touchstart', function () {}, { passive: true }); // iOS Safari only shows :active press states with a touch listener
   document.addEventListener('keydown', function (e) { if (activeKey && !e.metaKey && !e.ctrlKey && !e.altKey) { if (activeKey(e)) e.preventDefault(); } });
 
   function ask(host, q, opts) {
@@ -278,7 +279,12 @@
       var checkBtn = el('button', { type: 'button', class: 'primary big', onclick: submit }, 'Check ✔');
       function build() {
         if (input) input.node.remove();
-        input = null; input = INPUTS[q.kind || 'number'](q, function () { if (input) checkBtn.disabled = !input.ready(); });
+        var wasReady = false;
+        input = null; input = INPUTS[q.kind || 'number'](q, function () {
+          if (!input) return; var r = input.ready(); checkBtn.disabled = !r;
+          if (r && !wasReady && checkBtn.isConnected) checkBtn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          wasReady = r;
+        });
         card.insertBefore(input.node, fb);
         checkBtn.disabled = !input.ready();
       }
@@ -287,12 +293,15 @@
       card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       activeKey = function (e) { if (e.key === 'Enter') { var b = actions.querySelector('button:not([disabled])'); if (b) b.click(); return true; } return input && input.keyHandler ? input.keyHandler(e) : false; };
 
+      function tried(v) { return TYPED[q.kind || 'number'] ? '<div class="tried">You tried <b>' + esc(valueText(q, v)) + '</b>. Have another go:</div>' : ''; }
       function finish(ok) {
         activeKey = function (e) { if (e.key === 'Enter') { next.click(); return true; } return false; };
         actions.innerHTML = ''; var next = el('button', { type: 'button', class: 'primary big', onclick: function () { activeKey = null; card.classList.add('done'); resolve({ ok: ok, firstTry: firstTry === true, hinted: hinted, tag: lastTag }); } }, 'Next ➜');
         actions.appendChild(next); next.focus({ preventScroll: true });
       }
       var lastTag = null;
+      var TYPED = { number: 1, text: 1, roman: 1, fraction: 1 };
+      function reveal() { requestAnimationFrame(function () { (actions.firstChild || fb).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); }
       function submit() {
         if (!input.ready()) return;
         var v = input.get(), r = evaluate(q, v); attempts++;
@@ -305,19 +314,21 @@
           if (clean && streak % 5 === 0) got += earn(REWARD.streak);
           var msg = redoing ? rand(AFTER_REDO) : (clean && STREAK[streak]) || q.right || praise();
           fb.className = 'fb yes'; fb.innerHTML = fbLine(clean && STREAK[streak] ? 'wow' : 'cheer', '✅ ' + msg + coinPop(got), true);
-          return finish(clean);
+          finish(clean); reveal(); return;
         }
         streak = 0;
         lastTag = lastTag || r.tag || q.tag || null;
         if (attempts === 1 && !redoing) logMistake(q, v, r.tag);
         NA.sound.try();
         if (cue && attempts === 1 && !redoing) {
-          fb.className = 'fb no'; fb.innerHTML = fbLine('think', '🔎 ' + (q.cue || 'Not quite. Look again carefully and try once more.'));
+          fb.className = 'fb no'; fb.innerHTML = fbLine('think', '🔎 ' + (q.cue || 'Not quite. Look again carefully and try once more.')) + tried(v);
+          if (TYPED[q.kind || 'number']) input.clear(); reveal();
           return;
         }
         if (hints && attempts === 1 && !redoing) {
           hinted = true; fb.className = 'fb no';
-          fb.innerHTML = fbLine('think', '<span class="nudge">' + rand(NUDGE) + '</span> ' + (r.say ? r.say + ' ' : '') + (q.hint || 'Have another careful look.'));
+          fb.innerHTML = fbLine('think', '<span class="nudge">' + rand(NUDGE) + '</span> ' + (r.say ? r.say + ' ' : '') + (q.hint || 'Have another careful look.')) + tried(v);
+          if (TYPED[q.kind || 'number']) input.clear(); reveal();
           return;
         }
         // show the worked solution, then (if redo) hide it and ask again from scratch
@@ -325,10 +336,11 @@
         fb.className = 'fb show';
         fb.innerHTML = fbLine('think', '<b>That one was tricky. Let\'s see how it works together.</b>') + '<div class="cmp"><span>Your answer: <b>' + esc(valueText(q, v)) + '</b></span><span>Correct: <b>' + esc(answerText(q)) + '</b></span></div>' + (r.say ? '<p>' + r.say + '</p>' : '') + '<div class="worked">' + (q.worked || '') + '</div>';
         if (input.showAnswer) input.showAnswer();
+        reveal();
         actions.innerHTML = '';
         if (redo && !redoing) {
           var again = el('button', { type: 'button', class: 'primary big', onclick: function () { redoing = true; attempts = 0; var t = regen(q); if (t) { q = t; drawHead(); NA._q = q; } card.classList.remove('wrong'); fb.className = 'fb'; fb.innerHTML = t ? '🙈 Hidden! Here is a twin with new numbers. Do it <b>on your own</b>, the same way.' : '🙈 The answer is hidden. Now do it again <b>on your own</b>.'; actions.innerHTML = ''; actions.appendChild(checkBtn); build(); } }, 'I get it! Hide it and give me one to do');
-          actions.appendChild(again); again.focus({ preventScroll: true });
+          actions.appendChild(again); again.focus({ preventScroll: true }); reveal();
           activeKey = function (e) { if (e.key === 'Enter') { again.click(); return true; } return false; };
         } else finish(false);
       }

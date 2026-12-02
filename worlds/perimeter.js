@@ -8,7 +8,8 @@
   function rectSvg(l, w, o) {
     o = o || {};
     var max = o.max || 260, s = Math.min(max / l, 160 / w, 40), W = l * s, H = w * s, pad = 34;
-    var svg = '<svg viewBox="0 0 ' + (W + pad * 2) + ' ' + (H + pad * 2) + '" width="' + (W + pad * 2) + '" role="img" aria-label="Rectangle ' + l + ' by ' + w + '">';
+    var padR = 70; // room for the side label ("12 cm")
+    var svg = '<svg viewBox="0 0 ' + (W + pad + padR) + ' ' + (H + pad * 2) + '" width="' + (W + pad + padR) + '" role="img" aria-label="Rectangle ' + l + ' by ' + w + '">';
     svg += '<rect x="' + pad + '" y="' + pad + '" width="' + W + '" height="' + H + '" fill="var(--soft-green)" stroke="var(--ink)" stroke-width="3"/>';
     if (o.grid) { for (var i = 1; i < l; i++) svg += '<line x1="' + (pad + i * s) + '" y1="' + pad + '" x2="' + (pad + i * s) + '" y2="' + (pad + H) + '" stroke="var(--line)" stroke-width="1.5"/>'; for (var j = 1; j < w; j++) svg += '<line x1="' + pad + '" y1="' + (pad + j * s) + '" x2="' + (pad + W) + '" y2="' + (pad + j * s) + '" stroke="var(--line)" stroke-width="1.5"/>'; }
     if (o.labels !== false && !o.grid) {
@@ -50,7 +51,8 @@
   // Tap every outside edge of a grid rectangle; counter grows.
   function edgeWalker(host, l, w) {
     var s = Math.min(36, 280 / l), pad = 16, W = l * s, H = w * s, total = 2 * (l + w), done = {};
-    var svg = '<svg viewBox="0 0 ' + (W + pad * 2) + ' ' + (H + pad * 2) + '" width="' + (W + pad * 2) + '" role="img" aria-label="Tap each outside edge">';
+    var padR = 70; // room for the side label ("12 cm")
+    var svg = '<svg viewBox="0 0 ' + (W + pad + padR) + ' ' + (H + pad * 2) + '" width="' + (W + pad + padR) + '" role="img" aria-label="Tap each outside edge">';
     for (var i = 0; i < l; i++) for (var j = 0; j < w; j++) svg += '<rect x="' + (pad + i * s) + '" y="' + (pad + j * s) + '" width="' + s + '" height="' + s + '" fill="var(--soft-green)" stroke="var(--line)"/>';
     var segs = [];
     for (i = 0; i < l; i++) { segs.push([pad + i * s, pad, pad + (i + 1) * s, pad]); segs.push([pad + i * s, pad + H, pad + (i + 1) * s, pad + H]); }
