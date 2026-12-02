@@ -120,6 +120,7 @@
   /* ---------------- coins + levels ---------------- */
   function level(n) { return Math.floor((n == null ? S.earned : n) / LEVEL) + 1; }
   function earn(n) {
+    if (NA.sandbox) return 0;
     if (!n) return 0;
     var before = level(); S.coins += n; S.earned += n; save(); refreshCoins();
     if (level() > before) setTimeout(function () { toast(mochi('wow') + '<div><b>Level ' + level() + '!</b><br>Mochi is so proud of you.</div>'); confetti(['⭐', '🌟', '✨']); NA.sound.win(); }, 600);
@@ -155,6 +156,7 @@
     save(); return S.quests;
   }
   function quest(id, val) {
+    if (NA.sandbox) return;
     var qs = quests(), it = qs.list.filter(function (x) { return x.id === id; })[0], def = QUESTS[id];
     if (!it || it.done) return;
     it.n = id === 'streak' ? Math.max(it.n, val || 0) : it.n + (val || 1);
@@ -194,10 +196,11 @@
     if (q.answerText) return q.answerText;
     if (q.kind === 'fraction') return q.answer[0] + '/' + q.answer[1];
     if (q.kind === 'spot') return 'step ' + (q.answer + 1);
+    if (q.kind === 'choice') return strip(q.options[q.answer]);
     if (Array.isArray(q.answer)) return q.answer.join(', ');
     return String(q.answer) + (q.unit ? ' ' + q.unit : '');
   }
-  function valueText(q, v) { if (q.kind === 'fraction') return v[0] + '/' + v[1]; if (q.kind === 'spot') return 'step ' + (v + 1); if (Array.isArray(v)) return v.join(', '); return String(v) + (q.unit && v !== '' ? ' ' + q.unit : ''); }
+  function valueText(q, v) { if (q.kind === 'fraction') return v[0] + '/' + v[1]; if (q.kind === 'spot') return 'step ' + (v + 1); if (q.kind === 'choice') return strip(q.options[v] || ''); if (Array.isArray(v)) return v.join(', '); return String(v) + (q.unit && v !== '' ? ' ' + q.unit : ''); }
 
   /* ---------------- input widgets ---------------- */
   // Each returns {node, get(), ready(), clear(), lock()}
@@ -278,12 +281,13 @@
     return { node: wrap, get: function () { return slots.map(function (i) { return i == null ? null : q.cards[i]; }); }, ready: function () { return slots.indexOf(null) < 0; }, clear: function () { slots = slots.map(function () { return null; }); filled = []; draw(); }, lock: function () { wrap.locked = true; }, keyHandler: kh };
   }
   function spotInput(q, onChange) {
-    var sel = null, wrap = el('div', { class: 'spotin' });
-    var head = el('div', { class: 'spothead' }, '📝 The working, step by step:');
+    var choice = q.kind === 'choice', lines = choice ? q.options : q.lines;
+    var sel = null, wrap = el('div', { class: choice ? 'spotin choicein' : 'spotin' });
+    var head = choice ? null : el('div', { class: 'spothead' }, '📝 The working, step by step:');
     function choose(i) { if (wrap.locked) return; sel = i; [].forEach.call(wrap.querySelectorAll('.line'), function (c, j) { c.classList.toggle('sel', j === i); }); onChange(); }
-    q.lines.forEach(function (ln, i) { wrap.appendChild(el('button', { type: 'button', class: 'line', onclick: function () { choose(i); } }, '<span class="ln">' + (i + 1) + '</span> ' + ln)); });
-    wrap.insertBefore(head, wrap.firstChild);
-    var kh = function (e) { var n = digit(e); if (n && n <= q.lines.length) { choose(n - 1); return true; } if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { choose(sel == null ? 0 : (sel + (e.key === 'ArrowDown' ? 1 : q.lines.length - 1)) % q.lines.length); return true; } return false; };
+    lines.forEach(function (ln, i) { wrap.appendChild(el('button', { type: 'button', class: 'line', onclick: function () { choose(i); } }, '<span class="ln">' + (i + 1) + '</span> ' + ln)); });
+    if (head) wrap.insertBefore(head, wrap.firstChild);
+    var kh = function (e) { var n = digit(e); if (n && n <= lines.length) { choose(n - 1); return true; } if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { choose(sel == null ? 0 : (sel + (e.key === 'ArrowDown' ? 1 : lines.length - 1)) % lines.length); return true; } return false; };
     return { node: wrap, get: function () { return sel; }, ready: function () { return sel !== null; }, clear: function () { sel = null; [].forEach.call(wrap.querySelectorAll('.line'), function (c) { c.classList.remove('sel'); }); onChange(); }, lock: function () { wrap.locked = true; }, keyHandler: kh };
   }
   function customInput(q, onChange) {
@@ -292,7 +296,7 @@
     var inst = q.mount(wrap, api) || {};
     return { node: wrap, get: function () { return val; }, ready: function () { return isReady; }, clear: function () { if (inst.reset) inst.reset(); isReady = false; onChange(); }, lock: function () { wrap.locked = true; if (inst.lock) inst.lock(); }, showAnswer: inst.showAnswer };
   }
-  var INPUTS = { number: numberInput, text: textInput, roman: textInput, fraction: fractionInput, order: orderInput, cards: cardsInput, spot: spotInput, custom: customInput };
+  var INPUTS = { number: numberInput, text: textInput, roman: textInput, fraction: fractionInput, order: orderInput, cards: cardsInput, spot: spotInput, choice: spotInput, custom: customInput };
 
   /* ---------------- question card ---------------- */
   // opts: {hints:bool (default true), redo:bool (default true), label}
@@ -348,7 +352,7 @@
         actions.appendChild(next); next.focus({ preventScroll: true });
       }
       var lastTag = null;
-      var TYPED = { number: 1, text: 1, roman: 1, fraction: 1, spot: 1 }; // a retry starts from a clean answer
+      var TYPED = { number: 1, text: 1, roman: 1, fraction: 1, spot: 1, choice: 1 }; // a retry starts from a clean answer
       function reveal() { requestAnimationFrame(function () { (actions.firstChild || fb).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); }
       function submit() {
         if (!input.ready()) return;
@@ -399,6 +403,7 @@
   NA.ask = ask;
 
   function logMistake(q, v, tag) {
+    if (NA.sandbox) return;
     var l = findLesson(q.lessonKey);
     S.mistakes.unshift({ at: today(), lesson: q.lessonKey || null, gen: q.genIndex, set: q.genSet, prompt: strip(q.prompt).slice(0, 160), given: valueText(q, v), correct: answerText(q), tag: tag || q.tag || null, why: (q.mistakes || []).filter(function (m) { return m.tag === tag; }).map(function (m) { return strip(m.say); })[0] || null, fixed: false, world: l ? l.world.id : null });
     if (S.mistakes.length > 200) S.mistakes.length = 200;
@@ -502,7 +507,7 @@
   /* ---------------- lesson runner ---------------- */
   function lessonScreen(key) {
     var l = findLesson(key); if (!l) return home();
-    if (!unlocked(l)) { location.hash = '#/w/' + l.world.id; return; }
+    if (!unlocked(l) && !NA.reviewing) { location.hash = '#/w/' + l.world.id; return; }
     var s = screen('lesson'); topbar(s, '#/w/' + l.world.id, esc(l.title));
     var hasVideo = !!(l.videos && l.videos.length);
     var stages = ['Warm-up', 'Learn'].concat(hasVideo ? ['Watch'] : [], ['Example', 'Practise', 'Show me']);
@@ -550,7 +555,9 @@
       var h = el('h2', {}, NA.icon('bulb', 'h') + '<span class="stepn">' + (i + 1) + '/' + steps.length + '</span> ' + st.title); card.appendChild(h);
       if (st.html) card.appendChild(el('div', { class: 'lhtml' }, st.html));
       var mount = el('div', { class: 'lmount' }); card.appendChild(mount); body.appendChild(card);
-      if (st.mount) { try { st.mount(mount); } catch (e) { console.error(e); } }
+      var played = null, playedP = st.wait && !mastered ? new Promise(function (r) { played = r; }) : null;
+      if (st.mount) { try { st.mount(mount, played || function () {}); } catch (e) { console.error(e); if (played) played(); } }
+      if (playedP) await playedP;
       if (st.try) {
         card.appendChild(el('h3', { class: 'trytitle' }, NA.icon('hand', 'h') + 'Your turn'));
         var ok = false;
@@ -754,7 +761,7 @@
     while (qs.length < count && guard++ < 60) {
       var l = pool[qs.length % pool.length], q = make(l, rint(rng, 0, 20), rng, 'check');
       if (q.kind === 'custom' && !q.paperPrompt) continue;
-      qs.push({ n: qs.length + 1, lesson: l.key, kind: q.kind || 'number', prompt: strip(q.paperPrompt || q.prompt).replace(/\bTap\b/g, 'Circle'), steps: q.kind === 'spot' ? q.lines.map(strip) : null, visual: typeof q.visual === 'function' ? q.visual() : (q.visual || ''), answer: answerText(q), unit: q.unit || '', worked: strip(q.worked || ''), hint: strip(q.hint || ''), mistakes: (q.mistakes || []).map(function (m) { return { tag: m.tag, say: strip(m.say || '') }; }) });
+      qs.push({ n: qs.length + 1, lesson: l.key, kind: q.kind || 'number', prompt: strip(q.paperPrompt || q.prompt).replace(/\bTap\b/g, 'Circle'), steps: q.kind === 'spot' ? q.lines.map(strip) : null, options: q.kind === 'choice' ? q.options.map(strip) : null, visual: typeof q.visual === 'function' ? q.visual() : (q.visual || ''), answer: answerText(q), unit: q.unit || '', worked: strip(q.worked || ''), hint: strip(q.hint || ''), mistakes: (q.mistakes || []).map(function (m) { return { tag: m.tag, say: strip(m.say || '') }; }) });
     }
     return { code: wid.slice(0, 3).toUpperCase() + '-' + seed.toString(36).toUpperCase() + '-' + mask.toString(36).toUpperCase(), world: wid, seed: seed, mask: mask, questions: qs };
   };
@@ -771,7 +778,7 @@
     var intro = el('div', { class: 'note noprint' }, buddy('Print this or copy it onto paper. Show <b>all</b> your working, then a grown-up takes a photo so Claude can look at your thinking.'));
     s.appendChild(intro);
     var sheet = el('div', { class: 'sheet' });
-    sheet.innerHTML = '<div class="sheethead"><h2>' + wIcon(w, 'h') + ' ' + esc(w.title) + ': paper practice</h2><div>Sheet <b class="code">' + sh.code + '</b> · Name: ________ · Date: ________</div></div>' + sh.questions.map(function (q) { return '<div class="pq"><div class="pn">' + q.n + '</div><div><p>' + esc(q.prompt) + '</p>' + (q.visual ? '<div class="visual">' + q.visual + '</div>' : '') + (q.steps ? '<ol class="psteps">' + q.steps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol><div class="pans">Wrong step: ______</div>' : '<div class="workspace">Working:</div><div class="pans">Answer: ______ ' + esc(q.unit) + '</div>') + '</div></div>'; }).join('');
+    sheet.innerHTML = '<div class="sheethead"><h2>' + wIcon(w, 'h') + ' ' + esc(w.title) + ': paper practice</h2><div>Sheet <b class="code">' + sh.code + '</b> · Name: ________ · Date: ________</div></div>' + sh.questions.map(function (q) { return '<div class="pq"><div class="pn">' + q.n + '</div><div><p>' + esc(q.prompt) + '</p>' + (q.visual ? '<div class="visual">' + q.visual + '</div>' : '') + (q.steps ? '<ol class="psteps">' + q.steps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol><div class="pans">Wrong step: ______</div>' : q.options ? '<ol class="psteps">' + q.options.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol><div class="pans">Circle one</div>' : '<div class="workspace">Working:</div><div class="pans">Answer: ______ ' + esc(q.unit) + '</div>') + '</div></div>'; }).join('');
     s.appendChild(sheet);
     var a = el('div', { class: 'actions noprint' });
     a.appendChild(el('button', { type: 'button', class: 'primary big', onclick: function () { window.print(); } }, '🖨️ Print'));
@@ -929,6 +936,7 @@
   /* ---------------- grown-ups ---------------- */
   function grownups() {
     var s = screen('grownups'); topbar(s, '#/', NA.icon('grownups', 't') + 'Grown-ups');
+    s.appendChild(el('div', { class: 'gsec' }, '<h2>Review the lessons</h2><p>Read every lesson in full, try any question, and leave notes on what to change.</p><div class="actions left"><a class="pillbtn" href="#/review">Open lesson review ➜</a></div>'));
     var nm = el('div', { class: 'gsec' }, '<h2>Child\'s name</h2>'); var inp = el('input', { type: 'text', value: S.name || '', 'aria-label': 'Name', class: 'txt' }); inp.oninput = function () { S.name = inp.value.slice(0, 20); save(); }; nm.appendChild(inp); s.appendChild(nm);
     var t = '<h2>Skills</h2><table class="gt"><tr><th>Skill</th><th>Status</th><th>Memory box</th><th>Next check-up</th><th>Explained aloud</th></tr>';
     worlds.forEach(function (w) { w.lessons.forEach(function (l) { var r = S.skills[l.skill] || {}, b = S.badges[l.skill]; t += '<tr><td>' + wIcon(w, 'inl') + ' ' + esc(l.title) + '</td><td>' + (b ? (b.gold ? '🏅 gold' : '✅ mastered') : (S.lessons[l.key] ? 'started' : '–')) + '</td><td>' + (r.box ? r.box + ' / 5' : '–') + '</td><td>' + (r.due != null ? dayLabel(r.due) : '–') + '</td><td>' + (S.explained[l.key] ? '👏' : '–') + '</td></tr>'; }); });
@@ -951,6 +959,7 @@
   /* ---------------- router ---------------- */
   function route() {
     var h = location.hash.replace(/^#\/?/, '').split('/');
+    NA.sandbox = false; NA.reviewing = false;
     try {
       if (!h[0]) home();
       else if (h[0] === 'w') worldScreen(h[1]);
@@ -963,9 +972,13 @@
       else if (h[0] === 'garden') gardenScreen();
       else if (h[0] === 'grownups') grownups();
       else if (h[0] === 'shop') shop();
+      else if (h[0] === 'review' && NA.reviewScreen) NA.reviewScreen(h.slice(1));
+      else if (h[0] === 'play') { NA.reviewing = true; lessonScreen(h[1] + '/' + h[2]); }
       else home();
     } catch (e) { console.error(e); app.innerHTML = '<div class="screen">' + buddy('Oops, something broke. <a href="#/">Go home</a>') + '</div>'; }
   }
+  // the lesson review portal (review.js) builds on these
+  NA._x = { el: el, esc: esc, strip: strip, screen: screen, topbar: topbar, findLesson: findLesson, answerText: answerText, buddy: buddy, mulberry32: mulberry32 };
   NA.start = function () { app = document.getElementById('app'); window.addEventListener('hashchange', route); route(); loadFeedback().then(function () { if (!location.hash || location.hash === '#/') route(); }); };
 
   /* ---------------- self-test: every generator's answer passes its own checker ---------------- */

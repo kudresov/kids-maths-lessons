@@ -40,7 +40,21 @@
       '.fr-piece{min-height:44px;padding:4px 12px}',
       '.fr-seg{height:40px;display:flex;border:3px solid var(--ink);border-radius:8px;overflow:hidden;margin:10px 0;background:var(--surface)}',
       '.fr-seg i{flex:1;border-right:1px solid var(--line)}',
-      '.fr-seg i.on{background:var(--pink)}'
+      '.fr-seg i.on{background:var(--pink)}',
+      '.fr-cut{stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:90;stroke-dashoffset:90;animation:frcut .25s ease-out forwards}',
+      '@keyframes frcut{to{stroke-dashoffset:0}}',
+      '.fr-wd{transition:transform .45s cubic-bezier(.3,1.5,.5,1)}',
+      '.fr-wp{stroke-opacity:0;transition:stroke-opacity .2s}',
+      '.apart .fr-wd{transform:translate(var(--dx),var(--dy))}',
+      '.apart .fr-wp{stroke-opacity:1}',
+      '.apart .fr-cut,.apart .fr-crust{opacity:0;transition:opacity .2s}',
+      '.fr-friends{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;min-height:8px}',
+      '.fr-friend{display:flex;flex-direction:column;align-items:center;gap:2px;animation:frpop .35s cubic-bezier(.3,1.6,.5,1) both}',
+      '.fr-friend .fr-f{font-size:16px}',
+      '@keyframes frpop{from{transform:scale(.3);opacity:0}}',
+      '.pick .pillbtn.on,.jb .pillbtn.on{border-color:var(--accent);background:var(--soft-red)}',
+      '.center{text-align:center}',
+      '@media (prefers-reduced-motion:reduce){.fr-cut{animation:none;stroke-dashoffset:0}.fr-wd,.fr-friend{transition:none;animation:none}}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -109,8 +123,8 @@
   // A pizza with unequal slices (weights), slice `sh` shaded
   function unfairSvg(weights, sh) {
     var tot = weights.reduce(function (a, b) { return a + b; }, 0), a = -Math.PI / 2, svg = '', cx = 80, cy = 80, r = 74;
-    weights.forEach(function (w, i) { var b = a + 2 * Math.PI * w / tot; svg += wedge(cx, cy, r, a, b, i === sh ? PEPPER : PIZZA) + (i === sh ? dot(cx, cy, r, a, b) : ''); a = b; });
-    return '<svg viewBox="0 0 160 160" width="160" role="img" aria-label="A pizza cut into ' + weights.length + ' pieces of different sizes">' + svg + '</svg>';
+    weights.forEach(function (w, i) { var b = a + 2 * Math.PI * w / tot; svg += wedge(cx, cy, r, a, b, i === sh ? PEPPER : PIZZA) + (i === sh || sh < 0 ? dot(cx, cy, r, a, b) : ''); a = b; });
+    return '<svg viewBox="0 0 160 160" width="160" role="img" aria-label="A pizza cut into ' + weights.length + (weights.every(function (w) { return w === weights[0]; }) ? ' equal pieces' : ' pieces of different sizes') + '">' + svg + '</svg>';
   }
   // Stacked bars of the same length: list of {n, d, label}
   function barsRow(list) {
@@ -125,17 +139,75 @@
   function vis(svg) { return '<div class="visual">' + svg + '</div>'; }
 
   /* ---------- interactive widgets (learn-step mounts) ---------- */
-  // Cut a pizza fairly or unfairly
-  function fairCut(host) {
-    var fair = true;
-    host.innerHTML = '<div class="visual fc"></div><p class="fr-msg" aria-live="polite"></p><div class="actions"><button type="button" class="pillbtn f">Cut fairly</button><button type="button" class="pillbtn u">Cut unfairly</button></div>';
-    var box = host.querySelector('.fc'), msg = host.querySelector('.fr-msg');
-    function draw() {
-      box.innerHTML = fair ? piesSvg(4, 1, 'pizza') : unfairSvg([5, 1, 2, 1], 0);
-      msg.innerHTML = fair ? '4 equal slices. The shaded slice is one of four: ' + fr(1, 4) + ' of the pizza. 👍' : 'Still 4 slices, but they are all different sizes. The shaded slice is <b>not</b> a quarter. 👎';
+  // Share one pizza between friends: the cuts are drawn in, the slices slide apart, each friend gets one.
+  var FRIEND = ['#FF9EB8', '#8FD3F4', '#FFD166', '#9ADE8A', '#C3A6FF', '#FFB38A'];
+  function friendSvg(c) {
+    return '<svg viewBox="0 0 44 44" width="44" aria-hidden="true"><circle cx="22" cy="23" r="19" fill="' + c + '" stroke="var(--ink)" stroke-width="2.5"/><circle cx="15" cy="21" r="2.6" fill="#2B2340"/><circle cx="29" cy="21" r="2.6" fill="#2B2340"/><path d="M17 28 Q22 32 27 28" fill="none" stroke="#2B2340" stroke-width="2.2" stroke-linecap="round"/><circle cx="11" cy="27" r="3" fill="#FF6F91" opacity=".45"/><circle cx="33" cy="27" r="3" fill="#FF6F91" opacity=".45"/></svg>';
+  }
+  function cutPizzaSvg(k) {
+    var cx = 100, cy = 100, r = 82, svg = '', cuts = '', t;
+    for (t = 0; t < Math.max(k, 1); t++) {
+      var a0 = -Math.PI / 2 + t * 2 * Math.PI / Math.max(k, 1), a1 = a0 + 2 * Math.PI / Math.max(k, 1), mid = (a0 + a1) / 2;
+      var body = k > 1 ? '<path class="fr-wp" d="' + wedgeD(cx, cy, r, a0, a1) + '" fill="' + PIZZA + '" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>' : '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + PIZZA + '"/>';
+      svg += '<g class="fr-wd" style="--dx:' + f1(Math.cos(mid) * 9) + 'px;--dy:' + f1(Math.sin(mid) * 9) + 'px">' + body + (k > 1 ? dot(cx, cy, r, a0, a1) : '') + '</g>';
+      if (k > 1) cuts += '<line class="fr-cut" x1="' + cx + '" y1="' + cy + '" x2="' + f1(cx + r * Math.cos(a0)) + '" y2="' + f1(cy + r * Math.sin(a0)) + '" style="animation-delay:' + (t * 0.22).toFixed(2) + 's"/>';
     }
-    host.querySelector('.f').onclick = function () { fair = true; draw(); good(); };
-    host.querySelector('.u').onclick = function () { fair = false; draw(); };
+    if (k <= 1) [[-30, -20], [25, -30], [-15, 30], [35, 20], [0, 0], [-45, 10]].forEach(function (p) { svg += '<circle cx="' + (cx + p[0]) + '" cy="' + (cy + p[1]) + '" r="10" fill="' + PEPPER + '"/>'; });
+    return '<svg viewBox="0 0 200 200" width="200" role="img" aria-label="' + (k > 1 ? 'A pizza cut into ' + k + ' equal slices' : 'One whole pizza') + '">' + svg + '<circle class="fr-crust" cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="var(--ink)" stroke-width="3"/>' + cuts + '</svg>';
+  }
+  function shareWidget(host, played) {
+    var seen = {}, timer = null;
+    host.innerHTML = '<div class="visual fr-share"></div><div class="fr-friends" aria-hidden="true"></div><p class="fr-msg big" aria-live="polite"></p><div class="actions pick"></div><div class="fr-after"></div>';
+    var box = host.querySelector('.fr-share'), friends = host.querySelector('.fr-friends'), msg = host.querySelector('.fr-msg'), pickBox = host.querySelector('.pick'), after = host.querySelector('.fr-after');
+    box.innerHTML = cutPizzaSvg(1); msg.innerHTML = 'One whole pizza. How many friends are sharing it?';
+    [2, 3, 4, 6].forEach(function (k) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pillbtn'; b.setAttribute('data-try', ''); b.textContent = k + ' friends';
+      b.onclick = function () { go(k); [].forEach.call(pickBox.children, function (x) { x.classList.toggle('on', x === b); }); };
+      pickBox.appendChild(b);
+    });
+    function go(k) {
+      clearTimeout(timer); seen[k] = 1;
+      box.classList.remove('apart'); box.innerHTML = cutPizzaSvg(k); friends.innerHTML = ''; msg.innerHTML = 'Cutting it into ' + k + ' equal slices…';
+      var wait = reduced() ? 0 : k * 220 + 350;
+      timer = setTimeout(function () {
+        box.classList.add('apart');
+        var html = ''; for (var i = 0; i < k; i++) html += '<div class="fr-friend" style="animation-delay:' + (i * 0.08).toFixed(2) + 's">' + friendSvg(FRIEND[i % FRIEND.length]) + fr(1, k) + '</div>';
+        friends.innerHTML = html; good();
+        msg.innerHTML = k + ' friends, so ' + k + ' slices, all the <b>same size</b>. Everyone gets one <b>' + PART[k] + '</b>. We write it ' + fr(1, k) + '.';
+        var n = Object.keys(seen).length;
+        if (n >= 2) { after.innerHTML = NA.buddy('That is a <b>fraction</b>: one part of something that was shared out <b>equally</b>. More friends means smaller slices!', 'cheer'); played(); }
+        else after.innerHTML = '<p class="muted center">Now try a different number of friends!</p>';
+      }, wait);
+    }
+  }
+  function reduced() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  // Judge four pizzas: are the slices equal?
+  function judgeWidget(host, played) {
+    var ROUNDS = [
+      { w: [1, 1, 1, 1], fair: true, yes: 'Yes! 4 slices, all the same size. Each slice is a <b>quarter</b>.' },
+      { w: [5, 1, 3, 1], fair: false, yes: 'Good eye! One slice is huge and one is tiny. Someone would go home hungry. 😬 These are <b>not</b> quarters.' },
+      { w: [1, 1, 1], fair: true, yes: 'Yes! 3 slices, all the same size. Each slice is a <b>third</b>.' },
+      { w: [2, 1, 1], fair: false, yes: 'Tricky one! There are 3 slices, but the big one is half the pizza. So they are <b>not</b> thirds.' }
+    ], at = 0;
+    host.innerHTML = '<p class="fr-count muted center"></p><div class="visual fr-judge"></div><div class="actions jb"><button type="button" class="pillbtn" data-a="1">👍 Fair</button><button type="button" class="pillbtn" data-a="0">👎 Not fair</button></div><div class="fr-say" aria-live="polite"></div><div class="actions nx"></div>';
+    var cnt = host.querySelector('.fr-count'), box = host.querySelector('.fr-judge'), say = host.querySelector('.fr-say'), nx = host.querySelector('.nx'), btns = host.querySelectorAll('.jb button');
+    function draw() {
+      var r = ROUNDS[at]; cnt.textContent = 'Pizza ' + (at + 1) + ' of ' + ROUNDS.length;
+      box.innerHTML = unfairSvg(r.w, -1); say.innerHTML = ''; nx.innerHTML = '';
+      [].forEach.call(btns, function (b) { b.disabled = false; b.classList.remove('on'); b.toggleAttribute('data-try', b.getAttribute('data-a') === (r.fair ? '1' : '0')); });
+    }
+    [].forEach.call(btns, function (b) {
+      b.onclick = function () {
+        var r = ROUNDS[at], ok = (b.getAttribute('data-a') === '1') === r.fair;
+        if (!ok) { say.innerHTML = NA.buddy(r.fair ? 'Look again. Put your finger on each slice: are any bigger than the others?' : 'Look again. Is the biggest slice the same size as the smallest one?', 'think'); return; }
+        good(); [].forEach.call(btns, function (x) { x.disabled = true; }); b.classList.add('on');
+        say.innerHTML = NA.buddy(r.yes, 'cheer');
+        if (at < ROUNDS.length - 1) {
+          var n = document.createElement('button'); n.type = 'button'; n.className = 'pillbtn'; n.setAttribute('data-try', ''); n.textContent = 'Next pizza ➜';
+          n.onclick = function () { at++; draw(); }; nx.appendChild(n);
+        } else { say.innerHTML += NA.buddy('You are a great pizza judge! Remember: it is only a fraction when every piece is the <b>same size</b>.', 'wow'); played(); }
+      };
+    });
     draw();
   }
   // Pizza with a slice slider and tappable slices
@@ -147,7 +219,7 @@
       var k = 0; Object.keys(on).forEach(function (i) { if (on[i] && +i < n) k++; });
       box.innerHTML = piesSvg(n, 0, 'pizza', { click: true, set: on });
       fb.innerHTML = fr(k, n, 'xl'); wd.textContent = words(k, n); nn.textContent = n;
-      ex.textContent = 'The pizza is cut into ' + n + ' equal ' + s(n, 'slice', 'slices') + '. You have pepperoni on ' + k + '.';
+      ex.innerHTML = k === 0 ? 'Tap a slice to add pepperoni!' : 'Pepperoni on <b>' + k + '</b> of the <b>' + n + '</b> ' + s(n, 'slice', 'slices') + '.';
       [].forEach.call(box.querySelectorAll('[data-i]'), function (g) {
         function tog() { var i = g.getAttribute('data-i'); on[i] = !on[i]; good(); draw(); }
         g.addEventListener('click', tog); g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } });
@@ -337,16 +409,15 @@
   }
 
   /* spot-the-mistake */
-  function spotUnequal(rng) {
-    var who = pick(rng, NAMES), d = rint(rng, 3, 5), wts = [], i, allSame = true;
-    for (i = 0; i < d; i++) wts.push(rint(rng, 1, 5)); for (i = 1; i < d; i++) if (wts[i] !== wts[0]) allSame = false;
-    if (allSame) wts[0] += 3;
-    wts[0] = Math.max(wts[0], 1);
-    var part = PART[d] || d + 'th';
-    return { kind: 'spot', prompt: who + ' cut a pizza into ' + d + ' pieces and put pepperoni on one. Look at the picture. Tap the step where ' + who + ' <b>first</b> goes wrong.', visual: unfairSvg(wts, 0),
-      lines: ['The pizza is cut into ' + d + ' pieces.', 'So every piece is one ' + part + ' (1/' + d + ') of the pizza.', 'One piece has pepperoni, so 1/' + d + ' of the pizza has pepperoni.'], answer: 1,
-      hint: 'Look at the picture. Are all the pieces really the same size?', cue: 'Are the pieces equal?', answerText: 'step 2', tag: 'unequal parts',
-      worked: 'Line 2 is wrong. Look at the picture: the pieces are <b>not the same size</b>, so they are not ' + part + 's. Fractions only work when the pieces are <b>equal</b>. The pepperoni piece is bigger than 1/' + d + '.' };
+  var UNFAIR = { 3: [[2, 1, 1], [3, 2, 1], [4, 1, 1]], 4: [[5, 1, 2, 2], [3, 1, 3, 1], [4, 2, 1, 1], [1, 3, 1, 1]], 5: [[3, 1, 1, 2, 1], [2, 2, 1, 4, 1]], 6: [[3, 1, 1, 2, 1, 1], [2, 1, 2, 1, 3, 1]] };
+  function fairOrNot(rng) {
+    var who = pick(rng, NAMES), d = rint(rng, 3, 6), fair = rng() < 0.5, part = PART[d], i, w = [];
+    if (fair) for (i = 0; i < d; i++) w.push(1); else w = pick(rng, UNFAIR[d]).slice();
+    var sh = rint(rng, 0, d - 1);
+    return fin({ kind: 'choice', prompt: who + ' cut this pizza into ' + d + ' slices and put pepperoni on one. Is the pepperoni slice <b>one ' + part + '</b> of the pizza?', paperPrompt: who + ' cut a pizza into ' + d + ' slices. Is each slice one ' + part + ' (1/' + d + ')?', visual: unfairSvg(w, sh),
+      options: ['Yes, all the slices are the same size', 'No, the slices are different sizes'], answer: fair ? 0 : 1,
+      hint: 'Compare the slices with each other. Are they all the same size?', cue: 'Are all the slices the same size?', tag: fair ? 'thought equal parts were unequal' : 'missed unequal parts',
+      worked: fair ? 'All ' + d + ' slices are the same size, so each one is one ' + part + ': ' + fr(1, d) + '.' : 'The slices are <b>not</b> the same size. A slice is only one ' + part + ' when all ' + d + ' slices are equal, so this one is not ' + fr(1, d) + '.' });
   }
   function spotSwapped(rng) {
     var who = pick(rng, NAMES), d = rint(rng, 4, 10), n = rint(rng, 2, d - 1);
@@ -503,13 +574,14 @@
       { id: 'what', title: 'What is a fraction?', icon: '🍕', goal: 'Know what a fraction is', can: 'say what a fraction is and name one from a picture', badge: { icon: '🍕', name: 'Pizza Cutter' },
         explain: 'why every slice has to be the same size for the pizza to be shared in fractions.',
         learn: [
-          { title: 'Cut it fairly', html: '<p>Imagine a whole pizza. 🍕 If you cut it into pieces that are <b>all the same size</b>, each piece is a <b>fraction</b> of the pizza.</p><p>A fraction is a way of saying <b>"part of a whole thing"</b>.</p>' + NA.buddy('The pieces must be the <b>same size</b>! If one slice is giant and one is tiny, that is not fair, and it is not a proper fraction.') + '<p>Press the buttons to cut the pizza two ways.</p>', mount: fairCut, try: spotUnequal },
-          { title: 'Make your own pizza fraction', html: '<p>Slide to choose how many slices to cut. Then <b>tap slices</b> to put pepperoni on them!</p><p>Watch the fraction change as you play.</p>', mount: pizzaPlay, try: fracShaded },
-          { title: 'Fractions of other things', html: '<p>It works for anything cut into equal parts: a chocolate bar 🍫, a cake 🍰, an orange 🍊.</p><p>Count <b>all</b> the equal pieces. Then count the pieces you are talking about.</p>' + NA.buddy('When a question asks what is <b>left</b>, count the pieces that are <b>not</b> eaten. The whole is still all the pieces.'), try: fracEaten }
+          { title: 'Share a pizza', html: '<p>Here is one whole pizza and a few hungry friends. 🍕</p><p>How can you share it so nobody grumbles? Pick how many friends are eating, and watch the pizza get cut.</p>', mount: shareWidget, wait: true },
+          { title: 'Be the pizza judge', html: '<p>Not everyone is careful with the pizza cutter! 😬</p><p>Look at each pizza. Are all the slices the <b>same size</b>?</p>', mount: judgeWidget, wait: true },
+          { title: 'Make your own fraction', html: '<p>Your turn to be the chef! Slide to cut the pizza into slices, then <b>tap slices</b> to add pepperoni.</p><div class="rule">bottom number = slices in the whole pizza<br>top number = slices with pepperoni</div>', mount: pizzaPlay, try: fracShaded },
+          { title: 'Not just pizza', html: '<p>Fractions work for anything you can cut into equal parts: a chocolate bar 🍫, a cake 🍰, an orange 🍊.</p>' + NA.buddy('If someone eats a few squares, the bar was still cut into the same number of pieces. The bottom number stays the same. Count what is <b>left</b> for the top.'), try: fracEaten }
         ],
         realWorld: '<p>🍕 Sharing a pizza, 🍫 breaking a chocolate bar into squares, 🍰 cutting a cake for a party, 🍎 half an apple. Every time you share fairly, you are using fractions!</p>',
         worked: { problem: '<p>A pizza is cut into 6 equal slices. 2 slices have pepperoni. What fraction has pepperoni?</p>', visual: piesSvg(6, 2, 'pizza'), steps: ['Count all the equal slices: <b>6</b>.', 'Count the slices with pepperoni: <b>2</b>.', 'That is <b>2 out of 6</b>. We write it as ' + fr(2, 6) + ' and say "two sixths".'], why: { prompt: 'Why must the slices be equal?', options: ['So each slice is the same fraction of the pizza', 'So the pizza looks pretty', 'Because 6 is an even number'], answer: 0, explain: 'Yes! A fraction only works when the pieces are all the same size.' } },
-        practice: [fracShaded, spotUnequal, fracEaten, fracShaded, spotUnequal], check: [fracShaded, fracEaten, spotUnequal] },
+        practice: [fracShaded, fairOrNot, fracEaten, fracShaded, fairOrNot], check: [fracShaded, fracEaten, fairOrNot] },
 
       { id: 'topbottom', title: 'Top and bottom numbers', icon: '🔢', goal: 'Read and write fractions with a top and a bottom', can: 'say what the top and bottom numbers mean, and shade a fraction', badge: { icon: '🔢', name: 'Numerator Navigator' },
         explain: 'what the top number and the bottom number of 3/8 each tell you.',

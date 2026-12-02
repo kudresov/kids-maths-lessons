@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const port = +(process.env.PORT || 8799);
 const only = process.env.WORLD; // limit the lesson-1 run and selfTest to one world
-const srv = spawn('python3', ['-m', 'http.server', String(port)], { cwd: new URL('..', import.meta.url).pathname, stdio: 'ignore' });
+const srv = spawn('node', ['tools/serve.mjs'], { cwd: new URL('..', import.meta.url).pathname, stdio: 'ignore', env: { ...process.env, PORT: String(port) } });
 await new Promise(r => setTimeout(r, 800));
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 400, height: 860 } });
@@ -19,7 +19,8 @@ await page.goto(base); await page.evaluate(() => localStorage.clear()); await pa
 const fails = (await page.evaluate(() => NA.selfTest(40))).filter(f => !only || f.startsWith(only + '/'));
 console.log('selfTest failures:', fails.length); fails.slice(0, 20).forEach(f => console.log('  ' + f));
 const worlds = await page.evaluate(() => NA.worlds.map(w => ({ id: w.id, lessons: w.lessons.map(l => l.key), bonus: w.bonus.map(b => b.id), ws: !!w.worksheet })));
-for (const r of ['#/', '#/garden', '#/notebook', '#/grownups', '#/checkup', '#/shop']) { await page.goto(base + r); await page.waitForTimeout(150); }
+for (const r of ['#/', '#/garden', '#/notebook', '#/grownups', '#/checkup', '#/shop', '#/review']) { await page.goto(base + r); await page.waitForTimeout(150); }
+for (const w of worlds) for (const l of w.lessons) { await page.goto(base + '#/review/' + l); await page.waitForTimeout(120); }
 for (const w of worlds) {
   await page.goto(base + '#/w/' + w.id); await page.waitForTimeout(100);
   await page.goto(base + '#/paper/' + w.id); await page.waitForTimeout(100);
@@ -35,6 +36,7 @@ async function answer() {
     if (kind === 'number' || kind === 'text' || kind === 'roman') { String([].concat(q.answer)[0]).split('').forEach(press); }
     else if (kind === 'fraction') { String(q.answer[0]).split('').forEach(press); press('↕'); String(q.answer[1]).split('').forEach(press); }
     else if (kind === 'spot') card.querySelectorAll('.spotin .line')[q.answer].click();
+    else if (kind === 'choice') card.querySelectorAll('.spotin .line')[q.answer].click();
     else if (kind === 'order') { q.answer.forEach(a => { const b = [...card.querySelectorAll('.chips .chip')].find(x => x.innerHTML === String(a) && !x.classList.contains('gone')); b && b.click(); }); }
     else if (kind === 'cards') { q.answer.forEach(a => { const b = [...card.querySelectorAll('.tray .ncard')].find(x => x.textContent === String(a) && !x.classList.contains('used')); b && b.click(); }); }
     else if (kind === 'custom') { if (q.selfTestValue === undefined && q.answer === undefined) return 'custom-skip'; return 'custom'; }
@@ -50,6 +52,8 @@ for (const w of worlds) {
     const why = await page.$('.whyopts');
     if (why && !(await page.$('.whyopts .line.right'))) { const ok = await page.evaluate(() => { const L = NA.worlds.flatMap(w => w.lessons).find(l => location.hash.includes(l.key)); return L.worked.why.answer; }); await page.click(`.whyopts .line:nth-child(${ok + 1})`); continue; }
     const skipVid = await page.$('.watch .linkbtn'); if (skipVid) { await skipVid.click(); continue; }
+    // learn steps that wait for play: press the buttons marked data-try
+    const play = await page.$('.lmount [data-try]:not([disabled]):not(.on)'); if (play && !(await page.$('.qcard:not(.done)'))) { const vis = await page.evaluate(() => !document.querySelector('.actions button.primary:not([disabled])')); if (vis) { await play.click(); await page.waitForTimeout(1700); continue; } }
     const r = await answer(); last = r;
     if (r === 'custom' || r === 'custom-skip') { errors.push(w.id + ': custom question met in lesson 1 run; drive it manually'); break; }
     if (r.startsWith('stuck')) { errors.push(w.id + ' lesson 1 stuck: ' + r); break; }
