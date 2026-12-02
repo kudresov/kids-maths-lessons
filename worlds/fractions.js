@@ -4,6 +4,8 @@
   var U = NA.util, rint = U.rint, pick = U.pick, shuffle = U.shuffle;
   var NAMES = ['Dinah', 'Sam', 'Priya', 'Leo', 'Amara', 'Finn', 'Isla', 'Kai'];
   var PIZZA = '#F6D58E', PEPPER = '#D9533B', PEPDOT = '#8E2A1A';
+  // Fixed colours (not theme tokens) so shaded stays the strong colour in dark mode too.
+  var BAR_ON = '#E0457B', BAR_OFF = '#FFF3F7', CHOC = '#7B4A2E', CHOC_HI = '#9A6240';
 
   /* ---------- styles (scoped with fr-) ---------- */
   if (!document.getElementById('fr-style')) {
@@ -61,12 +63,18 @@
 
   /* ---------- drawing ---------- */
   function f1(x) { return Math.round(x * 10) / 10; }
-  function wedge(cx, cy, r, a0, a1, fill, extra) {
+  function wedgeD(cx, cy, r, a0, a1) {
     var x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0), x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1), big = a1 - a0 > Math.PI + 1e-9 ? 1 : 0;
-    return '<path d="M' + f1(cx) + ' ' + f1(cy) + ' L' + f1(x0) + ' ' + f1(y0) + ' A' + r + ' ' + r + ' 0 ' + big + ' 1 ' + f1(x1) + ' ' + f1(y1) + ' Z" fill="' + fill + '" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" ' + (extra || '') + '/>';
+    return 'M' + f1(cx) + ' ' + f1(cy) + ' L' + f1(x0) + ' ' + f1(y0) + ' A' + r + ' ' + r + ' 0 ' + big + ' 1 ' + f1(x1) + ' ' + f1(y1) + ' Z';
+  }
+  function wedge(cx, cy, r, a0, a1, fill, extra) {
+    return '<path d="' + wedgeD(cx, cy, r, a0, a1) + '" fill="' + fill + '" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" ' + (extra || '') + '/>';
   }
   function dot(cx, cy, r, a0, a1) { var m = (a0 + a1) / 2; return '<circle cx="' + f1(cx + r * 0.58 * Math.cos(m)) + '" cy="' + f1(cy + r * 0.58 * Math.sin(m)) + '" r="' + f1(r * 0.13) + '" fill="' + PEPDOT + '" pointer-events="none"/>'; }
   // d pieces per whole; the first n pieces are shaded (or the ones in o.set). o: shape, pies, click, set
+  function crumbs(x, y, k) { var c = ''; [[-6, 3], [5, -4], [1, 7]].forEach(function (p) { c += '<circle cx="' + f1(x + p[0] * k) + '" cy="' + f1(y + p[1] * k) + '" r="' + f1(2.2 * k) + '" fill="var(--muted)" pointer-events="none"/>'; }); return c; }
+  var GONE = 'fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-dasharray="6 5"';
+  // o.eaten: the n "on" pieces are drawn as eaten (dashed and empty, with crumbs) and the rest as the food itself.
   function piesSvg(d, n, shape, o) {
     o = o || {}; shape = shape || 'pizza';
     var w = o.pies || Math.max(1, Math.ceil(n / d)), svg = '', i, t, j, shaded;
@@ -82,18 +90,21 @@
           i = j * d + t; shaded = isOn(i);
           if (d === 1) { svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (shaded ? PEPPER : PIZZA) + '" stroke="var(--ink)" stroke-width="3"' + cls(i) + '/>' + (shaded ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + f1(r * 0.13) + '" fill="' + PEPDOT + '" pointer-events="none"/>' : ''); continue; }
           var a0 = -Math.PI / 2 + t * 2 * Math.PI / d, a1 = a0 + 2 * Math.PI / d;
-          svg += '<g' + cls(i) + '>' + wedge(cx, cy, r, a0, a1, shaded ? PEPPER : PIZZA) + (shaded ? dot(cx, cy, r, a0, a1) : '') + '</g>';
+          if (o.eaten && shaded) { var mid = (a0 + a1) / 2; svg += '<path d="' + wedgeD(cx, cy, r, a0, a1) + '" ' + GONE + '/>' + crumbs(cx + r * 0.6 * Math.cos(mid), cy + r * 0.6 * Math.sin(mid), r / 60); continue; }
+          svg += '<g' + cls(i) + '>' + wedge(cx, cy, r, a0, a1, shaded && !o.eaten ? PEPPER : PIZZA) + (shaded && !o.eaten ? dot(cx, cy, r, a0, a1) : '') + '</g>';
         }
       }
     } else {
       var BW = 300, BH = 44, bg = 10; W = BW + 8; H = w * BH + (w - 1) * bg + 8;
       for (j = 0; j < w; j++) for (t = 0; t < d; t++) {
         i = j * d + t; shaded = isOn(i);
-        svg += '<rect x="' + f1(4 + t * BW / d) + '" y="' + (4 + j * (BH + bg)) + '" width="' + f1(BW / d) + '" height="' + BH + '" fill="' + (shaded ? 'var(--pink)' : 'var(--soft-pink)') + '" stroke="var(--ink)" stroke-width="3"' + cls(i) + '/>';
+        var bx = 4 + t * BW / d, by = 4 + j * (BH + bg), bw = BW / d;
+        if (o.eaten) { svg += shaded ? '<rect x="' + f1(bx + 2) + '" y="' + (by + 2) + '" width="' + f1(bw - 4) + '" height="' + (BH - 4) + '" rx="3" ' + GONE + '/>' + crumbs(bx + bw / 2, by + BH / 2, 0.9) : '<rect x="' + f1(bx) + '" y="' + by + '" width="' + f1(bw) + '" height="' + BH + '" fill="' + CHOC + '" stroke="var(--ink)" stroke-width="3"/><rect x="' + f1(bx + 6) + '" y="' + (by + 6) + '" width="' + f1(Math.max(4, bw - 12)) + '" height="' + (BH - 12) + '" rx="3" fill="' + CHOC_HI + '"/>'; continue; }
+        svg += '<rect x="' + f1(bx) + '" y="' + by + '" width="' + f1(bw) + '" height="' + BH + '" fill="' + (shaded ? BAR_ON : BAR_OFF) + '" stroke="var(--ink)" stroke-width="3"' + cls(i) + '/>';
       }
     }
     var cnt = 0; for (i = 0; i < w * d; i++) if (isOn(i)) cnt++;
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" role="img" aria-label="' + cnt + ' of ' + d + ' equal pieces shaded' + (w > 1 ? ', across ' + w + ' wholes' : '') + '">' + svg + '</svg>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" role="img" aria-label="' + cnt + ' of ' + d + ' equal pieces ' + (o.eaten ? 'eaten' : 'shaded') + (w > 1 ? ', across ' + w + ' wholes' : '') + '">' + svg + '</svg>';
   }
   // A pizza with unequal slices (weights), slice `sh` shaded
   function unfairSvg(weights, sh) {
@@ -267,8 +278,8 @@
   }
   function fracEaten(rng) {
     var shape = pick(rng, ['pizza', 'bar']), d = rint(rng, 4, 10), n = rint(rng, 1, d - 1), who = pick(rng, NAMES), thing = shape === 'pizza' ? 'pizza' : 'chocolate bar', left = d - n;
-    return fin({ kind: 'fraction', prompt: who + ' ate the shaded ' + (shape === 'pizza' ? 'slices' : 'pieces') + ' of the ' + thing + '. What fraction of the ' + thing + ' is <b>left</b>?', paperPrompt: who + ' ate the shaded pieces of the ' + thing + ' (' + n + ' out of ' + d + ' equal pieces). What fraction is left?', visual: piesSvg(d, n, shape), answer: [left, d],
-      hint: 'The pieces that are not shaded are the ones left. The bottom number is still all the pieces.', cue: 'How many pieces are not shaded?',
+    return fin({ kind: 'fraction', prompt: who + ' ate some of the ' + thing + '. The dashed ' + (shape === 'pizza' ? 'slices' : 'pieces') + ' with crumbs are gone. What fraction of the ' + thing + ' is <b>left</b>?', paperPrompt: who + ' ate ' + n + ' out of ' + d + ' equal pieces of the ' + thing + '. What fraction is left?', visual: piesSvg(d, n, shape, { eaten: true }), answer: [left, d],
+      hint: 'Count the pieces that are still there. The bottom number is still all the pieces, the eaten ones too.', cue: 'How many pieces are still there?',
       worked: 'There are ' + d + ' equal pieces. ' + n + ' were eaten, so ' + d + ' − ' + n + ' = ' + left + ' are left: ' + fr(left, d) + '.',
       mistakes: [
         { test: function (v) { return +v[0] === n && +v[1] === d; }, tag: 'gave the eaten part', say: 'That is the fraction that was <b>eaten</b>. The question asks what is left.' },
