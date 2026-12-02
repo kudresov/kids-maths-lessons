@@ -19,7 +19,7 @@ await page.goto(base); await page.evaluate(() => localStorage.clear()); await pa
 const fails = (await page.evaluate(() => NA.selfTest(40))).filter(f => !only || f.startsWith(only + '/'));
 console.log('selfTest failures:', fails.length); fails.slice(0, 20).forEach(f => console.log('  ' + f));
 const worlds = await page.evaluate(() => NA.worlds.map(w => ({ id: w.id, lessons: w.lessons.map(l => l.key), bonus: w.bonus.map(b => b.id), ws: !!w.worksheet })));
-for (const r of ['#/', '#/garden', '#/notebook', '#/grownups', '#/checkup']) { await page.goto(base + r); await page.waitForTimeout(150); }
+for (const r of ['#/', '#/garden', '#/notebook', '#/grownups', '#/checkup', '#/shop']) { await page.goto(base + r); await page.waitForTimeout(150); }
 for (const w of worlds) {
   await page.goto(base + '#/w/' + w.id); await page.waitForTimeout(100);
   await page.goto(base + '#/paper/' + w.id); await page.waitForTimeout(100);
@@ -49,6 +49,7 @@ for (const w of worlds) {
     if (await page.$('.closecard')) break;
     const why = await page.$('.whyopts');
     if (why && !(await page.$('.whyopts .line.right'))) { const ok = await page.evaluate(() => { const L = NA.worlds.flatMap(w => w.lessons).find(l => location.hash.includes(l.key)); return L.worked.why.answer; }); await page.click(`.whyopts .line:nth-child(${ok + 1})`); continue; }
+    const skipVid = await page.$('.watch .linkbtn'); if (skipVid) { await skipVid.click(); continue; }
     const r = await answer(); last = r;
     if (r === 'custom' || r === 'custom-skip') { errors.push(w.id + ': custom question met in lesson 1 run; drive it manually'); break; }
     if (r.startsWith('stuck')) { errors.push(w.id + ' lesson 1 stuck: ' + r); break; }

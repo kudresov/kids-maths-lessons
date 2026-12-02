@@ -35,9 +35,21 @@
   NA.today = today;
 
   /* ---------------- state ---------------- */
-  function fresh() { return { v: 1, skills: {}, lessons: {}, badges: {}, stickers: [], bonus: {}, mistakes: [], sheets: {}, feedback: {}, explained: {}, muted: false, name: '' }; }
+  function fresh() { return { v: 1, skills: {}, lessons: {}, badges: {}, stickers: [], bonus: {}, mistakes: [], sheets: {}, feedback: {}, explained: {}, muted: false, name: '', watched: {}, coins: 0, earned: 0, outfit: { colour: 'cream' }, owned: ['cream'] }; }
+  // Progress saved before coins existed: pay out what its badges, gold and bonus stars would have earned.
+  function load(p) {
+    var s = Object.assign(fresh(), p);
+    if (p.earned == null) {
+      var back = 0; for (var k in s.badges) back += REWARD.badge + (s.badges[k].gold ? REWARD.gold : 0);
+      back += Object.keys(s.bonus).length * REWARD.bonus;
+      s.coins = s.earned = back;
+    }
+    return s;
+  }
+  var REWARD = { watched: 10, first: 10, hinted: 5, redo: 3, streak: 5, fixed: 15, badge: 50, polish: 20, gold: 100, bonus: 30, worksheet: 50, explained: 20, paper: 10 };
+  var LEVEL = 200; // lifetime coins per level
   var S = fresh();
-  try { var raw = localStorage.getItem(KEY); if (raw) { var p = JSON.parse(raw); if (p && p.v === 1) S = Object.assign(fresh(), p); } } catch (e) {}
+  try { var raw = localStorage.getItem(KEY); if (raw) { var p = JSON.parse(raw); if (p && p.v === 1) S = load(p); } } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   NA.state = function () { return S; };
   NA.save = save;
@@ -63,7 +75,7 @@
     r.box = ok ? Math.min(5, r.box + 1) : Math.max(1, r.box - 1);
     r.due = today() + INTERVALS[r.box];
     r.hist.push([today(), ok ? 1 : 0]); if (r.hist.length > 30) r.hist.shift();
-    if (ok && r.box >= 3) { var b = S.badges[skill]; if (b && !b.gold) { b.gold = today(); NA._newGold = (NA._newGold || []).concat(skill); } }
+    if (ok && r.box >= 3) { var b = S.badges[skill]; if (b && !b.gold) { b.gold = today(); earn(REWARD.gold); NA._newGold = (NA._newGold || []).concat(skill); } }
     save();
   }
   function dueSkills() { var t = today(), out = []; for (var k in S.skills) { var r = S.skills[k]; if (r.box && r.due != null && r.due <= t && findLesson(k)) out.push(k); } out.sort(function (a, b) { return S.skills[a].due - S.skills[b].due; }); return out; }
@@ -78,11 +90,6 @@
     } catch (e) {}
   }
   NA.sound = { good: function () { tone([660, 880]); }, try: function () { tone([440]); }, win: function () { tone([523, 659, 784, 1047]); } };
-  function speak(text) {
-    try { var u = new SpeechSynthesisUtterance(strip(text)); u.lang = 'en-GB'; u.rate = 0.9; var v = speechSynthesis.getVoices().filter(function (v) { return /en-GB/i.test(v.lang); })[0]; if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
-  }
-  NA.speak = speak;
-  function speakBtn(text) { return el('button', { class: 'say', type: 'button', 'aria-label': 'Read aloud', onclick: function () { speak(text); } }, '🔊'); }
   function confetti(symbols) {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     symbols = symbols || ['⭐', '🎉', '✨', '💜', '🌟'];
@@ -91,9 +98,39 @@
   NA.confetti = confetti;
   var PRAISE = ['You worked that out yourself!', 'Great checking!', 'Spot on, nice careful working.', 'Yes! You used the rule.', 'Brilliant, you kept going.', 'That is exactly right.'];
   function praise() { return PRAISE[Math.floor(Math.random() * PRAISE.length)]; }
+  // Mochi's lines praise effort and method, never speed or "being clever".
+  var NUDGE = ['Good try! Mistakes help your brain grow.', 'Ooh, close! Let\'s look again.', 'Tricky one! You can do this.', 'Take your time. I\'m right here.', 'Every try makes you stronger!'];
+  var AFTER_REDO = ['You didn\'t give up. That\'s what real mathematicians do!', 'Look at you, fixing it yourself!', 'Yes! You learned that one just now.'];
+  var STREAK = { 3: 'Three in a row! 🔥', 5: 'Five in a row! You\'re on fire! 🔥🔥', 8: 'Eight in a row! Wow wow wow! 🌟', 12: 'Twelve in a row! Superstar! 🏆' };
+  var TAPS = ['Hehe, that tickles!', 'Let\'s learn something fun today!', 'I love doing maths with you!', 'You can dress me up with your coins! 👗', 'Badges turn gold when you remember them later. 🏅'];
+  function rand(a) { return a[Math.floor(Math.random() * a.length)]; }
 
-  function ollie(html) { return '<div class="ollie"><span class="owl" aria-hidden="true">🦉</span><div>' + html + '</div></div>'; }
-  NA.ollie = ollie;
+  /* ---------------- Mochi (the study buddy) ---------------- */
+  function mochi(mood, cls, outfit) { return NA.mochi.draw(outfit || S.outfit, mood, { cls: cls }); }
+  // A tip or message from Mochi; worlds call it as NA.buddy(html).
+  function buddy(html, mood) { return '<div class="buddy">' + mochi(mood || 'happy') + '<div>' + html + '</div></div>'; }
+  NA.buddy = buddy;
+  NA.ollie = buddy; // older worlds and lesson-builder prompts still call it this
+  function fbLine(mood, html, hop) { return '<div class="fbrow">' + mochi(mood, hop ? 'hop' : '') + '<div>' + html + '</div></div>'; }
+
+  /* ---------------- coins + levels ---------------- */
+  function level(n) { return Math.floor((n == null ? S.earned : n) / LEVEL) + 1; }
+  function earn(n) {
+    if (!n) return 0;
+    var before = level(); S.coins += n; S.earned += n; save(); refreshCoins();
+    if (level() > before) setTimeout(function () { toast(mochi('wow') + '<div><b>Level ' + level() + '!</b><br>Mochi is so proud of you.</div>'); confetti(['⭐', '🌟', '✨']); NA.sound.win(); }, 600);
+    return n;
+  }
+  NA.earn = earn;
+  function coinPill() { return '<span class="coins" aria-label="Coins">' + COIN + ' <b>' + S.coins + '</b></span>'; }
+  function refreshCoins() { [].forEach.call(document.querySelectorAll('.coins b'), function (b) { b.textContent = S.coins; }); }
+  function coinPop(n) { return n ? ' <span class="coinpop">+' + n + ' ' + COIN + '</span>' : ''; }
+  function toast(html) {
+    var t = el('div', { class: 'toast', role: 'status' }, html); document.body.appendChild(t);
+    setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 400); }, 2600);
+  }
+  var streak = 0;
+  var COIN = '<i class="coin" aria-hidden="true"></i>'; // drawn, because the coin emoji is missing or grey on some devices
 
   /* ---------------- answer checking ---------------- */
   function num(v) { if (v == null) return NaN; v = String(v).replace(/[^0-9.\-]/g, ''); return v === '' || v === '.' ? NaN : parseFloat(v); }
@@ -123,6 +160,7 @@
 
   /* ---------------- input widgets ---------------- */
   // Each returns {node, get(), ready(), clear(), lock()}
+  function digit(e) { return /^[1-9]$/.test(e.key) ? +e.key : 0; }
   function keypad(keys, onKey) {
     var pad = el('div', { class: 'pad' });
     keys.forEach(function (k) { pad.appendChild(el('button', { type: 'button', class: 'key' + (k === '⌫' ? ' back' : ''), 'aria-label': k === '⌫' ? 'Delete' : k, onclick: function () { onKey(k); } }, k)); });
@@ -171,29 +209,39 @@
     var items = q.shuffled || shuffle(q.items);
     function draw() {
       tray.innerHTML = ''; line.innerHTML = '';
-      items.forEach(function (it, i) { var used = picked.indexOf(i) > -1; tray.appendChild(el('button', { type: 'button', class: 'chip' + (used ? ' gone' : ''), disabled: used ? 'disabled' : null, onclick: function () { if (!wrap.locked) { picked.push(i); draw(); } } }, it)); if (!used) tray.lastChild.removeAttribute('disabled'); });
+      items.forEach(function (it, i) { var used = picked.indexOf(i) > -1; tray.appendChild(el('button', { type: 'button', 'data-k': i + 1, class: 'chip' + (used ? ' gone' : ''), disabled: used ? 'disabled' : null, onclick: function () { if (!wrap.locked) { picked.push(i); draw(); } } }, it)); if (!used) tray.lastChild.removeAttribute('disabled'); });
       picked.forEach(function (i, n) { line.appendChild(el('button', { type: 'button', class: 'chip placed', onclick: function () { if (!wrap.locked) { picked.splice(n, 1); draw(); } } }, items[i])); if (n < picked.length - 1 && q.sep) line.appendChild(el('span', { class: 'sep' }, q.sep)); });
       if (!picked.length) line.innerHTML = '<span class="hintline">' + (q.placeholder || 'Tap them in order') + '</span>';
       onChange();
     }
     wrap.appendChild(line); wrap.appendChild(tray); draw();
-    return { node: wrap, get: function () { return picked.map(function (i) { return items[i]; }); }, ready: function () { return picked.length === items.length; }, clear: function () { picked = []; draw(); }, lock: function () { wrap.locked = true; } };
+    var kh = function (e) { if (wrap.locked) return false; var n = digit(e); if (n && n <= items.length && picked.indexOf(n - 1) < 0) { picked.push(n - 1); draw(); return true; } if (e.key === 'Backspace' && picked.length) { picked.pop(); draw(); return true; } return false; };
+    return { node: wrap, get: function () { return picked.map(function (i) { return items[i]; }); }, ready: function () { return picked.length === items.length; }, clear: function () { picked = []; draw(); }, lock: function () { wrap.locked = true; }, keyHandler: kh };
   }
   function cardsInput(q, onChange) {
     var slots = q.slots.map(function () { return null; }), wrap = el('div', { class: 'cardsin' }), tray = el('div', { class: 'tray' }), sl = el('div', { class: 'slots' });
     function draw() {
       tray.innerHTML = ''; sl.innerHTML = '';
-      q.cards.forEach(function (c, i) { var used = slots.indexOf(i) > -1; var b = el('button', { type: 'button', class: 'ncard' + (used ? ' used' : ''), onclick: function () { if (wrap.locked || used) return; var j = slots.indexOf(null); if (j > -1) { slots[j] = i; draw(); } } }, esc(c)); tray.appendChild(b); });
+      q.cards.forEach(function (c, i) { var used = slots.indexOf(i) > -1; var b = el('button', { type: 'button', 'data-k': i + 1, class: 'ncard' + (used ? ' used' : ''), onclick: function () { if (wrap.locked || used) return; var j = slots.indexOf(null); if (j > -1) { slots[j] = i; draw(); } } }, esc(c)); tray.appendChild(b); });
       q.slots.forEach(function (s, j) { if (s.before) sl.appendChild(el('span', { class: 'slotlab' }, s.before)); sl.appendChild(el('button', { type: 'button', class: 'slot' + (slots[j] != null ? ' filled' : ''), 'aria-label': s.label || 'Box ' + (j + 1), onclick: function () { if (!wrap.locked) { slots[j] = null; draw(); } } }, slots[j] != null ? esc(q.cards[slots[j]]) : '')); if (s.after) sl.appendChild(el('span', { class: 'slotlab' }, s.after)); });
       onChange();
     }
     wrap.appendChild(sl); wrap.appendChild(tray); draw();
-    return { node: wrap, get: function () { return slots.map(function (i) { return i == null ? null : q.cards[i]; }); }, ready: function () { return slots.indexOf(null) < 0; }, clear: function () { slots = slots.map(function () { return null; }); draw(); }, lock: function () { wrap.locked = true; } };
+    var filled = [];
+    var kh = function (e) {
+      if (wrap.locked) return false; var n = digit(e);
+      if (n && n <= q.cards.length && slots.indexOf(n - 1) < 0) { var j = slots.indexOf(null); if (j > -1) { slots[j] = n - 1; filled.push(j); draw(); } return true; }
+      if (e.key === 'Backspace') { while (filled.length && slots[filled[filled.length - 1]] == null) filled.pop(); if (filled.length) { slots[filled.pop()] = null; draw(); } return true; }
+      return false;
+    };
+    return { node: wrap, get: function () { return slots.map(function (i) { return i == null ? null : q.cards[i]; }); }, ready: function () { return slots.indexOf(null) < 0; }, clear: function () { slots = slots.map(function () { return null; }); filled = []; draw(); }, lock: function () { wrap.locked = true; }, keyHandler: kh };
   }
   function spotInput(q, onChange) {
     var sel = null, wrap = el('div', { class: 'spotin' });
-    q.lines.forEach(function (ln, i) { wrap.appendChild(el('button', { type: 'button', class: 'line', onclick: function () { if (wrap.locked) return; sel = i; [].forEach.call(wrap.children, function (c, j) { c.classList.toggle('sel', j === i); }); onChange(); } }, '<span class="ln">' + (i + 1) + '</span> ' + ln)); });
-    return { node: wrap, get: function () { return sel; }, ready: function () { return sel !== null; }, clear: function () { sel = null; [].forEach.call(wrap.children, function (c) { c.classList.remove('sel'); }); onChange(); }, lock: function () { wrap.locked = true; } };
+    function choose(i) { if (wrap.locked) return; sel = i; [].forEach.call(wrap.children, function (c, j) { c.classList.toggle('sel', j === i); }); onChange(); }
+    q.lines.forEach(function (ln, i) { wrap.appendChild(el('button', { type: 'button', class: 'line', onclick: function () { choose(i); } }, '<span class="ln">' + (i + 1) + '</span> ' + ln)); });
+    var kh = function (e) { var n = digit(e); if (n && n <= q.lines.length) { choose(n - 1); return true; } if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { choose(sel == null ? 0 : (sel + (e.key === 'ArrowDown' ? 1 : q.lines.length - 1)) % q.lines.length); return true; } return false; };
+    return { node: wrap, get: function () { return sel; }, ready: function () { return sel !== null; }, clear: function () { sel = null; [].forEach.call(wrap.children, function (c) { c.classList.remove('sel'); }); onChange(); }, lock: function () { wrap.locked = true; }, keyHandler: kh };
   }
   function customInput(q, onChange) {
     var val = null, isReady = false, wrap = el('div', { class: 'customin' });
@@ -207,6 +255,8 @@
   // opts: {hints:bool (default true), redo:bool (default true), label}
   // resolves {ok, firstTry, hinted, tag}
   var activeKey = null;
+  document.addEventListener('keydown', function (e) { if (/^([0-9]|Tab|Enter|Backspace|Arrow\w+)$/.test(e.key)) document.body.classList.add('kbd'); });
+  document.addEventListener('pointerdown', function () { document.body.classList.remove('kbd'); });
   document.addEventListener('keydown', function (e) { if (activeKey && !e.metaKey && !e.ctrlKey && !e.altKey) { if (activeKey(e)) e.preventDefault(); } });
 
   function ask(host, q, opts) {
@@ -220,7 +270,7 @@
         head.innerHTML = '';
         var vis = typeof q.visual === 'function' ? q.visual() : q.visual;
         if (vis) head.appendChild(el('div', { class: 'visual' }, vis));
-        var pr = el('div', { class: 'prompt' }); pr.appendChild(el('div', { class: 'ptext' }, q.prompt)); pr.appendChild(speakBtn(q.say || q.prompt)); head.appendChild(pr);
+        var pr = el('div', { class: 'prompt' }); pr.appendChild(el('div', { class: 'ptext' }, q.prompt)); head.appendChild(pr);
       }
       drawHead(); NA._q = q;
       var attempts = 0, hinted = false, firstTry = null, redoing = false;
@@ -249,25 +299,31 @@
         if (firstTry === null) firstTry = r.ok;
         if (r.ok) {
           input.lock(); card.classList.add('right'); NA.sound.good();
-          fb.className = 'fb yes'; fb.innerHTML = '✅ ' + (q.right || praise()) + (redoing ? ' And this time all on your own!' : '');
-          return finish(!redoing && firstTry === true);
+          var clean = !redoing && firstTry === true;
+          streak = clean ? streak + 1 : 0;
+          var got = earn(redoing ? REWARD.redo : clean ? REWARD.first : REWARD.hinted);
+          if (clean && streak % 5 === 0) got += earn(REWARD.streak);
+          var msg = redoing ? rand(AFTER_REDO) : (clean && STREAK[streak]) || q.right || praise();
+          fb.className = 'fb yes'; fb.innerHTML = fbLine(clean && STREAK[streak] ? 'wow' : 'cheer', '✅ ' + msg + coinPop(got), true);
+          return finish(clean);
         }
+        streak = 0;
         lastTag = lastTag || r.tag || q.tag || null;
         if (attempts === 1 && !redoing) logMistake(q, v, r.tag);
         NA.sound.try();
         if (cue && attempts === 1 && !redoing) {
-          fb.className = 'fb no'; fb.innerHTML = '🔎 ' + (q.cue || 'Not quite. Look again carefully and try once more.');
+          fb.className = 'fb no'; fb.innerHTML = fbLine('think', '🔎 ' + (q.cue || 'Not quite. Look again carefully and try once more.'));
           return;
         }
         if (hints && attempts === 1 && !redoing) {
           hinted = true; fb.className = 'fb no';
-          fb.innerHTML = '🤔 Not yet. ' + (r.say ? r.say + ' ' : '') + (q.hint || 'Have another careful look.');
+          fb.innerHTML = fbLine('think', '<span class="nudge">' + rand(NUDGE) + '</span> ' + (r.say ? r.say + ' ' : '') + (q.hint || 'Have another careful look.'));
           return;
         }
         // show the worked solution, then (if redo) hide it and ask again from scratch
         input.lock(); card.classList.add('wrong');
         fb.className = 'fb show';
-        fb.innerHTML = '<div class="cmp"><span>Your answer: <b>' + esc(valueText(q, v)) + '</b></span><span>Correct: <b>' + esc(answerText(q)) + '</b></span></div>' + (r.say ? '<p>' + r.say + '</p>' : '') + '<div class="worked">' + (q.worked || '') + '</div>';
+        fb.innerHTML = fbLine('think', '<b>That one was tricky. Let\'s see how it works together.</b>') + '<div class="cmp"><span>Your answer: <b>' + esc(valueText(q, v)) + '</b></span><span>Correct: <b>' + esc(answerText(q)) + '</b></span></div>' + (r.say ? '<p>' + r.say + '</p>' : '') + '<div class="worked">' + (q.worked || '') + '</div>';
         if (input.showAnswer) input.showAnswer();
         actions.innerHTML = '';
         if (redo && !redoing) {
@@ -295,13 +351,27 @@
     b.appendChild(el('a', { href: back || '#/', class: 'back', 'aria-label': 'Back' }, '←'));
     b.appendChild(el('div', { class: 'tt' }, title || ''));
     var mute = el('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Sound on or off', onclick: function () { S.muted = !S.muted; save(); mute.textContent = S.muted ? '🔇' : '🔈'; } }, S.muted ? '🔇' : '🔈');
+    b.appendChild(el('span', {}, coinPill()).firstChild);
     b.appendChild(mute); s.appendChild(b); return b;
+  }
+  function levelBar() {
+    var into = S.earned % LEVEL;
+    return '<div class="lvl"><b>Level ' + level() + '</b><span class="meter" style="--wc:var(--sun)"><i style="width:' + Math.round(100 * into / LEVEL) + '%"></i></span><small>' + (LEVEL - into) + ' ' + COIN + ' to level ' + (level() + 1) + '</small></div>';
   }
 
   function home() {
     var s = screen('home');
     var head = el('header', { class: 'hero' });
-    head.innerHTML = '<h1>🎒 Number Adventures</h1>' + ollie((S.name ? 'Hello ' + esc(S.name) + '! ' : 'Hello! ') + 'Pick an adventure. Every badge means you can <b>really</b> do it.');
+    head.innerHTML = '<h1>🎒 Number Adventures</h1>';
+    var hb = el('div', { class: 'homebuddy' });
+    var bub = el('div', { class: 'bubble' }, (S.name ? 'Hello ' + esc(S.name) + '! ' : 'Hello! ') + 'I\'m Mochi. Pick an adventure. Every badge means you can <b>really</b> do it.');
+    var pet = el('button', { type: 'button', class: 'budbtn', 'aria-label': 'Mochi, your study buddy' }, mochi('happy'));
+    pet.onclick = function () { pet.innerHTML = mochi('cheer', 'hop'); bub.innerHTML = rand(TAPS); setTimeout(function () { pet.innerHTML = mochi('happy'); }, 900); };
+    hb.appendChild(pet);
+    var side = el('div', { class: 'hbside' }); side.appendChild(bub);
+    side.appendChild(el('div', {}, levelBar()).firstChild);
+    side.appendChild(el('div', { class: 'hbrow' }, coinPill() + '<a href="#/shop" class="pillbtn">👗 Dress up Mochi</a>'));
+    hb.appendChild(side); head.appendChild(hb);
     s.appendChild(head);
     var due = dueSkills();
     if (due.length) s.appendChild(el('a', { href: '#/checkup', class: 'checkup-card' }, '<span class="big-emoji">🩺</span><div><b>Check-up time!</b><br>' + Math.min(5, due.length) + ' quick questions to keep your skills strong.</div><span class="go">Go ➜</span>'));
@@ -325,7 +395,7 @@
   function worldScreen(id) {
     var w = findWorld(id); if (!w) return home();
     var s = screen('world'); topbar(s, '#/', w.emoji + ' ' + esc(w.title));
-    if (w.intro) s.appendChild(el('div', { class: 'intro' }, ollie(w.intro)));
+    if (w.intro) s.appendChild(el('div', { class: 'intro' }, buddy(w.intro)));
     var map = el('ol', { class: 'map' });
     w.lessons.forEach(function (l, i) {
       var st = S.lessons[l.key] || {}, open = unlocked(l), gold = (S.badges[l.skill] || {}).gold;
@@ -356,7 +426,9 @@
     var l = findLesson(key); if (!l) return home();
     if (!unlocked(l)) { location.hash = '#/w/' + l.world.id; return; }
     var s = screen('lesson'); topbar(s, '#/w/' + l.world.id, esc(l.title));
-    var stages = ['Warm-up', 'Learn', 'Example', 'Practise', 'Show me'];
+    var hasVideo = !!(l.videos && l.videos.length);
+    var stages = ['Warm-up', 'Learn'].concat(hasVideo ? ['Watch'] : [], ['Example', 'Practise', 'Show me']);
+    var at = function (name) { return stages.indexOf(name); };
     var prog = el('ol', { class: 'stages' }); stages.forEach(function (t) { prog.appendChild(el('li', {}, t)); }); s.appendChild(prog);
     var body = el('div', { class: 'lbody' }); s.appendChild(body);
     function stage(i) { [].forEach.call(prog.children, function (c, j) { c.className = j < i ? 'past' : j === i ? 'now' : ''; }); body.innerHTML = ''; window.scrollTo(0, 0); }
@@ -370,16 +442,18 @@
         for (var i = 0; i < due.length; i++) { var dl = findLesson(due[i]); var q = make(dl, Math.floor(Math.random() * 99), null, 'check'); var r = await ask(body, q, { hints: true, label: dl.world.emoji + ' ' + esc(dl.title) }); review(dl.skill, r.firstTry); }
       }
       // 2. learn steps (each may carry a quick try that must be solved)
-      stage(1);
+      stage(at('Learn'));
       await learn(body, l, mastered);
-      // 3. worked example
-      if (l.worked) { stage(2); await worked(body, l.worked); }
+      // 3. a short video explains the same idea another way, before any practice
+      if (hasVideo) { stage(at('Watch')); await watch(body, l, mastered); }
+      // 4. worked example
+      if (l.worked) { stage(at('Example')); await worked(body, l.worked); }
       // 4. practise until enough right, with drop-back
       var passed = false;
       while (!passed) {
-        stage(3); await practise(body, l);
-        stage(4); passed = await showMe(body, l);
-        if (!passed) { body.innerHTML = ''; body.appendChild(el('div', { class: 'note' }, ollie('Nearly! A little more practice and you will have it. Let\'s go again with new numbers.'))); await nextBtn(body, 'Practise again'); }
+        stage(at('Practise')); await practise(body, l);
+        stage(at('Show me')); passed = await showMe(body, l);
+        if (!passed) { body.innerHTML = ''; body.appendChild(el('div', { class: 'note' }, buddy('Nearly! A little more practice and you will have it. Let\'s go again with new numbers.'))); await nextBtn(body, 'Practise again'); }
       }
       // 5. close
       close(body, l);
@@ -395,7 +469,7 @@
     for (var i = 0; i < steps.length; i++) {
       var st = steps[i]; body.innerHTML = ''; window.scrollTo(0, 0);
       var card = el('div', { class: 'learn' });
-      var h = el('h2', {}, '<span class="stepn">' + (i + 1) + '/' + steps.length + '</span> ' + st.title); h.appendChild(speakBtn(st.title + '. ' + strip(st.html || ''))); card.appendChild(h);
+      var h = el('h2', {}, '<span class="stepn">' + (i + 1) + '/' + steps.length + '</span> ' + st.title); card.appendChild(h);
       if (st.html) card.appendChild(el('div', { class: 'lhtml' }, st.html));
       var mount = el('div', { class: 'lmount' }); card.appendChild(mount); body.appendChild(card);
       if (st.mount) { try { st.mount(mount); } catch (e) { console.error(e); } }
@@ -407,6 +481,57 @@
       }
       await nextBtn(body, i === steps.length - 1 ? 'Got it ➜' : 'Next ➜');
     }
+  }
+
+  // YouTube's player API tells us when the video ends; without it (offline, blocked) the plain embed still plays.
+  var ytApi = null;
+  function loadYT() {
+    if (ytApi) return ytApi;
+    ytApi = new Promise(function (res) {
+      if (window.YT && window.YT.Player) return res(window.YT);
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () { if (prev) prev(); res(window.YT); };
+      var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.onerror = function () { ytApi = null; res(null); };
+      document.head.appendChild(sc); setTimeout(function () { res(window.YT && window.YT.Player ? window.YT : null); }, 6000);
+    });
+    return ytApi;
+  }
+  function watch(body, l, mastered) {
+    var vids = l.videos, v = vids[0], seen = !!S.watched[v.id];
+    body.innerHTML = ''; window.scrollTo(0, 0);
+    var card = el('div', { class: 'learn watch' });
+    card.appendChild(el('h2', {}, '📺 Watch and learn'));
+    var say = el('div', {}, buddy(seen || mastered ? 'You have seen this one. Watch it again if you like, it helps it stick!' : 'Watch this short video (about ' + v.minutes + ' minutes). It explains the same idea in a new way. When it finishes, we\'ll do one together!'));
+    card.appendChild(say);
+    var frame = el('div', { class: 'vframe' }), slot = el('div'); frame.appendChild(slot); card.appendChild(frame);
+    card.appendChild(el('p', { class: 'vcredit muted' }, esc(v.title) + ' · ' + esc(v.channel)));
+    if (vids.length > 1) { var more = el('details', { class: 'videos' }); more.innerHTML = '<summary>📺 Want another video about this?</summary>' + videoList(vids.slice(1)); card.appendChild(more); }
+    body.appendChild(card);
+    return new Promise(function (res) {
+      var actions = el('div', { class: 'actions' }), go = el('button', { type: 'button', class: 'primary big' }, seen || mastered ? 'Next ➜' : 'I watched it ➜');
+      var skip = el('button', { type: 'button', class: 'linkbtn' }, 'Video not working? Skip it');
+      var player = null;
+      function leave() { activeKey = null; try { if (player && player.destroy) player.destroy(); } catch (e) {} res(); }
+      go.onclick = leave; skip.onclick = leave;
+      go.disabled = !(seen || mastered);
+      actions.appendChild(go); card.appendChild(actions); if (go.disabled) card.appendChild(el('div', { class: 'actions' })).appendChild(skip);
+      activeKey = function (e) { if (e.key === 'Enter' && !go.disabled) { go.click(); return true; } return false; };
+      function ended() {
+        var first = !S.watched[v.id]; S.watched[v.id] = today();
+        var got = first ? earn(REWARD.watched) : 0; save();
+        go.disabled = false; go.textContent = 'Next ➜'; skip.remove();
+        say.innerHTML = buddy('You watched it all the way through! Now let\'s use it.' + coinPop(got), 'cheer');
+        go.focus({ preventScroll: true });
+      }
+      function plain() { slot.outerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0&playsinline=1" title="' + esc(v.title) + '" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'; go.disabled = false; }
+      loadYT().then(function (YT) {
+        if (!slot.isConnected) return;
+        if (!YT) return plain();
+        try {
+          player = new YT.Player(slot, { videoId: v.id, host: 'https://www.youtube-nocookie.com', playerVars: { rel: 0, playsinline: 1, modestbranding: 1 }, events: { onStateChange: function (e) { if (e.data === 0) ended(); } } });
+        } catch (e) { plain(); }
+      });
+    });
   }
 
   async function worked(body, w) {
@@ -422,7 +547,8 @@
       card.appendChild(el('h3', {}, '🤔 ' + w.why.prompt));
       var ok = false, wrap = el('div', { class: 'whyopts' }), fb = el('div', { class: 'fb' }); card.appendChild(wrap); card.appendChild(fb);
       await new Promise(function (res) {
-        w.why.options.forEach(function (o, i) { wrap.appendChild(el('button', { type: 'button', class: 'line', onclick: function () { if (ok) return; if (i === w.why.answer) { ok = true; this.classList.add('right'); fb.className = 'fb yes'; fb.innerHTML = '✅ ' + (w.why.explain || 'Yes, that is the key step.'); NA.sound.good(); res(); } else { this.classList.add('nope'); fb.className = 'fb no'; fb.innerHTML = 'Look again: which step uses the rule?'; } } }, o)); });
+        activeKey = function (e) { var n = digit(e); if (n && n <= wrap.children.length) { wrap.children[n - 1].click(); return true; } return false; };
+        w.why.options.forEach(function (o, i) { wrap.appendChild(el('button', { type: 'button', class: 'line', onclick: function () { if (ok) return; if (i === w.why.answer) { ok = true; activeKey = null; this.classList.add('right'); fb.className = 'fb yes'; fb.innerHTML = '✅ ' + (w.why.explain || 'Yes, that is the key step.'); NA.sound.good(); res(); } else { this.classList.add('nope'); fb.className = 'fb no'; fb.innerHTML = 'Look again: which step uses the rule?'; } } }, '<span class="ln">' + (i + 1) + '</span> ' + o)); });
       });
     }
     await nextBtn(card, 'Now I try ➜');
@@ -430,7 +556,7 @@
 
   async function practise(body, l) {
     body.innerHTML = ''; body.appendChild(el('h2', {}, '✏️ Practise'));
-    body.appendChild(el('p', { class: 'muted' }, 'Work it out yourself. Use paper if it helps!'));
+    body.appendChild(el('div', { class: 'note' }, buddy('Work it out yourself. Use paper if it helps! Every right answer earns coins. ' + COIN)));
     var need = l.need || 4, right = 0, wrong = 0, n = 0, retest = [], dropped = false, gi = 0;
     while (right < need && n < 12) {
       var q;
@@ -440,7 +566,7 @@
       n++; if (r.firstTry) right++; else { wrong++; retest.push({ q: q, at: n }); }
       if (!dropped && n >= 3 && wrong / n > 0.4) {
         dropped = true; body.innerHTML = '';
-        body.appendChild(el('div', { class: 'note' }, ollie('Let\'s look at the idea again together. Going back a step is what good mathematicians do.')));
+        body.appendChild(el('div', { class: 'note' }, buddy('Let\'s look at the idea again together. Going back a step is what good mathematicians do.')));
         var lastLearn = (l.learn || []).filter(function (x) { return !x.try; }).slice(-1)[0];
         if (lastLearn) { var c = el('div', { class: 'learn' }); c.appendChild(el('h2', {}, lastLearn.title)); c.appendChild(el('div', { class: 'lhtml' }, lastLearn.html || '')); var mnt = el('div'); c.appendChild(mnt); body.appendChild(c); if (lastLearn.mount) try { lastLearn.mount(mnt); } catch (e) {} }
         await nextBtn(body, 'Back to practice');
@@ -452,7 +578,7 @@
 
   async function showMe(body, l) {
     body.innerHTML = ''; body.appendChild(el('h2', {}, '🎯 Show me you can do it'));
-    body.appendChild(el('p', {}, 'Three questions from memory. Take your time, there is no clock.'));
+    body.appendChild(el('div', { class: 'note' }, buddy('Three questions from memory. Take your time, there is no clock. I believe in you!')));
     var own = 0, items = [0, 1, 2].map(function (i) { return make(l, i + Math.floor(Math.random() * 5), null, 'check'); });
     var earlier = l.world.lessons.filter(function (x) { return x !== l && (S.lessons[x.key] || {}).mastered; });
     for (var i = 0; i < items.length; i++) { var r = await ask(body, items[i], { hints: 'cue', redo: true, label: 'Question ' + (i + 1) + ' of ' + (items.length + (earlier.length ? 1 : 0)) }); if (r.firstTry) own++; }
@@ -467,12 +593,13 @@
     S.lessons[l.key] = Object.assign(S.lessons[l.key] || {}, { mastered: (S.lessons[l.key] || {}).mastered || today(), last: today() });
     var rec = skillRec(l.skill); if (!rec.box) { rec.box = 1; rec.due = today() + INTERVALS[1]; }
     if (!S.badges[l.skill]) S.badges[l.skill] = { at: today(), gold: false };
+    var got = earn(first ? REWARD.badge : REWARD.polish);
     save(); NA.sound.win(); confetti();
     var c = el('div', { class: 'closecard' });
     var b = l.badge || { icon: '🏅', name: l.title };
-    c.innerHTML = '<div class="badge-big">' + b.icon + '</div><h2>' + (first ? 'New badge: ' : 'Badge polished: ') + esc(b.name) + '</h2><p class="can">You can now ' + esc(l.can || l.goal || l.title) + '!</p><p class="muted">Ollie will check it again ' + dayLabel(rec.due) + '. Pass the check-ups and your badge turns gold. 🏅</p>';
-    if (l.explain) c.appendChild(el('div', { class: 'explain' }, ollie('<b>Tell a grown-up:</b> ' + l.explain)));
-    if (l.explain) { var ex = el('button', { type: 'button', class: 'pillbtn', onclick: function () { S.explained[l.key] = today(); save(); ex.textContent = '👏 Explained!'; ex.disabled = true; } }, '👪 Grown-up: tap when they have explained it'); c.appendChild(ex); }
+    c.innerHTML = '<div class="badge-big">' + b.icon + '</div><h2>' + (first ? 'New badge: ' : 'Badge polished: ') + esc(b.name) + '</h2><p class="can">You can now ' + esc(l.can || l.goal || l.title) + '!</p><p class="earned">' + coinPop(got) + ' for your badge</p>' + buddy('I\'ll check it with you again ' + dayLabel(rec.due) + '. Pass the check-ups and your badge turns gold. 🏅', 'wow');
+    if (l.explain) c.appendChild(el('div', { class: 'explain' }, buddy('<b>Tell a grown-up:</b> ' + l.explain)));
+    if (l.explain) { var ex = el('button', { type: 'button', class: 'pillbtn', onclick: function () { var paid = !S.explained[l.key]; S.explained[l.key] = today(); if (paid) earn(REWARD.explained); save(); ex.textContent = '👏 Explained!' + (paid ? ' +' + REWARD.explained + ' coins' : ''); ex.disabled = true; } }, '👪 Grown-up: tap when they have explained it'); c.appendChild(ex); }
     body.appendChild(c);
     if (first && Math.random() < 0.3) chest(body);
     var a = el('div', { class: 'actions' });
@@ -494,9 +621,9 @@
     var s = screen('checkup'); topbar(s, '#/', '🩺 Check-up');
     var body = el('div', { class: 'lbody' }); s.appendChild(body);
     var due = dueSkills().slice(0, 5);
-    if (!due.length) { body.innerHTML = ollie('Nothing to check today. Your skills are fresh! 🌱'); return; }
+    if (!due.length) { body.innerHTML = buddy('Nothing to check today. Your skills are fresh! 🌱'); return; }
     var t0 = today();
-    body.appendChild(el('div', { class: 'note' }, ollie(due.some(function (k) { return S.skills[k].due < t0 - 2; }) ? 'Welcome back! Let\'s wake up your skills.' : 'A few quick questions from memory.')));
+    body.appendChild(el('div', { class: 'note' }, buddy(due.some(function (k) { return S.skills[k].due < t0 - 2; }) ? 'Welcome back! Let\'s wake up your skills.' : 'A few quick questions from memory.')));
     NA._newGold = [];
     var qs = shuffle(due).map(function (k) { return findLesson(k); });
     var good = 0;
@@ -513,23 +640,24 @@
     var w = findWorld(wid); if (!w || !w.worksheet) return home();
     var s = screen('lesson'); topbar(s, '#/w/' + wid, '📝 ' + esc(w.worksheet.title || 'Worksheet'));
     var body = el('div', { class: 'lbody' }); s.appendChild(body);
-    if (w.worksheet.intro) body.appendChild(el('div', { class: 'note' }, ollie(w.worksheet.intro)));
+    if (w.worksheet.intro) body.appendChild(el('div', { class: 'note' }, buddy(w.worksheet.intro)));
     var items = w.worksheet.items, own = 0;
     for (var i = 0; i < items.length; i++) {
       var it = items[i], q = typeof it === 'function' ? it(Math.random) : it; q.lessonKey = q.lessonKey || null;
       if (q.remind) body.appendChild(el('div', { class: 'remind' }, '💡 ' + q.remind));
       var r = await ask(body, q, { hints: true, label: q.label || 'Question ' + (i + 1) }); if (r.firstTry) own++;
     }
+    var wsGot = S.bonus[wid + ':ws'] ? 0 : earn(REWARD.worksheet);
     S.bonus[wid + ':ws'] = today(); save(); confetti();
-    body.appendChild(el('div', { class: 'closecard' }, '<div class="badge-big">🌟</div><h2>Worksheet champion!</h2><p>' + own + ' of ' + items.length + ' right first time. Now try it on the real paper.</p>'));
+    body.appendChild(el('div', { class: 'closecard' }, '<div class="badge-big">🌟</div><h2>Worksheet champion!</h2><p>' + own + ' of ' + items.length + ' right first time. Now try it on the real paper.' + coinPop(wsGot) + '</p>'));
   }
   function bonusScreen(wid, bid) {
     var w = findWorld(wid); var b = w && w.bonus.filter(function (x) { return x.id === bid; })[0]; if (!b) return home();
     var s = screen('lesson'); topbar(s, '#/w/' + wid, '⭐ ' + esc(b.title));
     var body = el('div', { class: 'lbody' }); s.appendChild(body);
-    if (b.intro) body.appendChild(el('div', { class: 'note' }, ollie(b.intro)));
+    if (b.intro) body.appendChild(el('div', { class: 'note' }, buddy(b.intro)));
     var host = el('div', { class: 'learn' }); body.appendChild(host);
-    var fin = function (msg) { if (!S.bonus[wid + ':' + bid]) { S.bonus[wid + ':' + bid] = today(); save(); confetti(['⭐', '🌟']); NA.sound.win(); } host.appendChild(el('div', { class: 'fb yes' }, '🌟 ' + (msg || 'Bonus star earned!'))); };
+    var fin = function (msg) { var got = 0; if (!S.bonus[wid + ':' + bid]) { S.bonus[wid + ':' + bid] = today(); got = earn(REWARD.bonus); save(); confetti(['⭐', '🌟']); NA.sound.win(); } host.appendChild(el('div', { class: 'fb yes' }, fbLine('wow', '🌟 ' + (msg || 'Bonus star earned!') + coinPop(got), true))); };
     b.mount(host, fin);
   }
 
@@ -558,7 +686,7 @@
     var s = screen('paper'); topbar(s, '#/w/' + wid, '✏️ Paper practice');
     var seed = Math.floor(Math.random() * 1e6) + 1, sh = NA.makeSheet(wid, seed, 6);
     S.sheets[sh.code] = { world: wid, made: today() }; save();
-    var intro = el('div', { class: 'note noprint' }, ollie('Print this or copy it onto paper. Show <b>all</b> your working, then a grown-up takes a photo so Claude can look at your thinking.'));
+    var intro = el('div', { class: 'note noprint' }, buddy('Print this or copy it onto paper. Show <b>all</b> your working, then a grown-up takes a photo so Claude can look at your thinking.'));
     s.appendChild(intro);
     var sheet = el('div', { class: 'sheet' });
     sheet.innerHTML = '<div class="sheethead"><h2>' + w.emoji + ' ' + esc(w.title) + ': paper practice</h2><div>Sheet <b class="code">' + sh.code + '</b> · Name: ________ · Date: ________</div></div>' + sh.questions.map(function (q) { return '<div class="pq"><div class="pn">' + q.n + '</div><div><p>' + esc(q.prompt) + '</p>' + (q.visual ? '<div class="visual">' + q.visual + '</div>' : '') + '<div class="workspace">Working:</div><div class="pans">Answer: ______ ' + esc(q.unit) + '</div></div></div>'; }).join('');
@@ -583,6 +711,7 @@
     (fbk.items || []).forEach(function (it) {
       var l = it.lesson && findLesson(it.lesson);
       if (l && typeof it.correct === 'boolean') review(l.skill, it.correct && !it.methodIssue);
+      if (it.correct === true) earn(REWARD.paper);
       if (it.correct === false || it.methodIssue) S.mistakes.unshift({ at: today(), lesson: it.lesson || null, gen: 0, set: 'check', prompt: 'Paper ' + fbk.code + ' Q' + it.n, given: it.childAnswer || '', correct: it.answer || '', tag: it.tag || 'paper', why: it.feedback || '', fixed: false, paper: true, world: l ? l.world.id : null });
     });
     save();
@@ -592,7 +721,7 @@
   /* ---------------- mistake notebook ---------------- */
   function notebook() {
     var s = screen('notebook'); topbar(s, '#/', '📒 My mistake notebook');
-    s.appendChild(el('div', { class: 'note' }, ollie('Mistakes are how brains grow. Each one here can be fixed: try a fresh one just like it.')));
+    s.appendChild(el('div', { class: 'note' }, buddy('Mistakes are how brains grow. Each one here can be fixed: try a fresh one just like it.')));
     var fbs = Object.keys(S.feedback);
     fbs.slice(-3).reverse().forEach(function (code) { var f = S.feedback[code]; s.appendChild(el('div', { class: 'paperfb' }, '<b>✏️ Feedback on sheet ' + esc(code) + '</b>' + (f.praise ? '<p>🌟 ' + esc(f.praise) + '</p>' : '') + (f.summary ? '<p>' + esc(f.summary) + '</p>' : ''))); });
     var list = el('div', { class: 'mlist' }); s.appendChild(list);
@@ -602,7 +731,7 @@
       var l = m.lesson && findLesson(m.lesson);
       var row = el('div', { class: 'mrow' + (m.fixed ? ' fixed' : '') });
       row.innerHTML = '<div class="mhead">' + (m.fixed ? '✅' : (l ? l.world.emoji : '✏️')) + ' <b>' + esc(l ? l.title : 'Paper practice') + '</b> <small>' + dayAgo(m.at) + '</small></div><div class="mq">' + esc(m.prompt) + '</div><div class="mcmp">You wrote <b>' + esc(m.given) + '</b> · answer <b>' + esc(m.correct) + '</b></div>' + (m.why ? '<div class="mwhy">Why it happened: ' + esc(m.why) + '</div>' : '');
-      if (!m.fixed && l && !m.paper) { var b = el('button', { type: 'button', class: 'pillbtn', onclick: async function () { b.remove(); var q = make(l, m.gen || 0, null, m.set || 'practice'); var r = await ask(row, q, { hints: true }); if (r.ok) { m.fixed = true; save(); row.classList.add('fixed'); } } }, '💪 Beat it: try one like it'); row.appendChild(b); }
+      if (!m.fixed && l && !m.paper) { var b = el('button', { type: 'button', class: 'pillbtn', onclick: async function () { b.remove(); var q = make(l, m.gen || 0, null, m.set || 'practice'); var r = await ask(row, q, { hints: true }); if (r.ok) { m.fixed = true; earn(REWARD.fixed); save(); row.classList.add('fixed'); row.appendChild(el('div', { class: 'fb yes' }, fbLine('wow', 'You beat it! Mistake fixed.' + coinPop(REWARD.fixed), true))); } } }, '💪 Beat it: try one like it'); row.appendChild(b); }
       else if (!m.fixed && m.paper) { var b2 = el('button', { type: 'button', class: 'pillbtn', onclick: function () { m.fixed = true; save(); notebook(); } }, '✅ I fixed it on paper'); row.appendChild(b2); }
       list.appendChild(row);
     });
@@ -636,6 +765,68 @@
     if (S.stickers.length) s.appendChild(el('section', { class: 'badges' }, '<h2>🎁 Surprise stickers</h2><div class="stickers">' + S.stickers.join(' ') + '</div>'));
   }
 
+  /* ---------------- Mochi's wardrobe (shop) ---------------- */
+  function shop() {
+    var s = screen('shop'); topbar(s, '#/', '👗 Mochi\'s wardrobe');
+    var M = NA.mochi, t = today(), sel = null;
+    function owned(it) { return it.price === 0 || S.owned.indexOf(it.id) > -1; }
+    function wearing(it) { return S.outfit[it.slot] === it.id || (it.slot === 'colour' && !S.outfit.colour && it.price === 0); }
+    function status(it) {
+      if (wearing(it)) return { cls: 'on', txt: '✓ Wearing', say: 'wearing' };
+      if (owned(it)) return { cls: 'own', txt: 'Yours', say: 'yours' };
+      if (!M.inSeason(it, t)) return { cls: 'away', txt: '🔒 Back in ' + M.backIn(it, t), say: 'back in ' + M.backIn(it, t) };
+      return { cls: S.coins >= it.price ? 'buy' : 'save', txt: it.price + ' ' + COIN + '', say: it.price + ' coins' };
+    }
+    var stage = el('div', { class: 'stage' }); s.appendChild(stage);
+    function drawStage(msg, mood) {
+      var o = Object.assign({}, S.outfit); if (sel) o[sel.slot] = sel.id;
+      stage.innerHTML = '';
+      stage.appendChild(el('div', { class: 'stagefig' }, mochi(mood || 'happy', mood === 'cheer' || mood === 'wow' ? 'hop' : '', o)));
+      var side = el('div', { class: 'stageside' });
+      side.appendChild(el('div', { class: 'bubble' }, msg || (sel ? 'Trying on: <b>' + esc(sel.name) + '</b>' : 'Tap something to try it on!')));
+      side.appendChild(el('div', {}, coinPill()).firstChild);
+      if (sel) {
+        var st = status(sel), act = el('div', { class: 'stageact' });
+        if (wearing(sel)) { if (sel.slot !== 'colour') act.appendChild(el('button', { type: 'button', class: 'pillbtn', onclick: function () { delete S.outfit[sel.slot]; save(); sel = null; redraw('Back to normal!'); } }, 'Take it off')); }
+        else if (owned(sel)) act.appendChild(el('button', { type: 'button', class: 'primary', onclick: function () { S.outfit[sel.slot] = sel.id; save(); redraw('Looking good! 💖', 'cheer'); } }, 'Wear it'));
+        else if (st.cls === 'away') act.appendChild(el('span', { class: 'muted' }, 'This one comes back in ' + M.backIn(sel, t) + '.'));
+        else if (st.cls === 'save') act.appendChild(el('span', { class: 'muted' }, 'Earn ' + (sel.price - S.coins) + ' more ' + COIN + ' by practising!'));
+        else act.appendChild(el('button', { type: 'button', class: 'primary', onclick: function () {
+          if (S.coins < sel.price || owned(sel)) return;
+          S.coins -= sel.price; S.owned.push(sel.id); S.outfit[sel.slot] = sel.id; save(); refreshCoins();
+          confetti(['💖', '✨', '⭐']); NA.sound.win(); redraw('Yay! I love my ' + esc(sel.name.toLowerCase()) + '! Thank you! 💖', 'wow');
+        } }, 'Buy for ' + sel.price + ' ' + COIN + ''));
+        side.appendChild(act);
+      }
+      stage.appendChild(side);
+    }
+    var live = M.items.filter(function (it) { return it.season && M.inSeason(it, t); }).map(function (it) { return it.season; });
+    var labels = live.filter(function (x, i) { return live.indexOf(x) === i; }).map(function (k) { return M.seasons[k].label; });
+    if (labels.length) s.appendChild(el('div', { class: 'seasonbar' }, '✨ In the shop now: <b>' + labels.join(' · ') + '</b> things. They go away when the season ends, but anything you buy is yours forever!'));
+    var shelves = el('div'); s.appendChild(shelves);
+    function drawShelves() {
+      shelves.innerHTML = '';
+      M.slots.forEach(function (slot) {
+        var list = M.items.filter(function (it) { return it.slot === slot.id; });
+        var rank = function (it) { return owned(it) ? 0 : M.inSeason(it, t) ? 1 : 2; };
+        list.sort(function (a, b) { return rank(a) - rank(b) || a.price - b.price; });
+        var sec = el('section', { class: 'shelf' }); sec.appendChild(el('h2', {}, slot.title));
+        var grid = el('div', { class: 'sgrid' });
+        list.forEach(function (it) {
+          var st = status(it), o = { colour: S.outfit.colour }; o[it.slot] = it.id;
+          var b = el('button', { type: 'button', class: 'sitem ' + st.cls + (sel === it ? ' sel' : ''), 'aria-label': it.name + ', ' + st.say },
+            (it.season ? '<span class="stag">' + M.seasons[it.season].label.split(' ')[0] + '</span>' : '') + mochi('happy', 'mini', o) + '<b>' + esc(it.name) + '</b><small>' + st.txt + '</small>');
+          b.onclick = function () { sel = it; redraw(); stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+          grid.appendChild(b);
+        });
+        sec.appendChild(grid); shelves.appendChild(sec);
+      });
+    }
+    function redraw(msg, mood) { drawStage(msg, mood); drawShelves(); }
+    redraw();
+    s.appendChild(el('details', { class: 'grown' }, '<summary>' + COIN + ' How do I earn coins?</summary><ul><li>Right first time: ' + REWARD.first + ' ' + COIN + ' (after a hint: ' + REWARD.hinted + ')</li><li>Fixing it yourself after seeing the answer: ' + REWARD.redo + ' ' + COIN + '</li><li>Every 5 in a row: +' + REWARD.streak + ' ' + COIN + '</li><li>New badge: ' + REWARD.badge + ' ' + COIN + ' · gold badge: ' + REWARD.gold + ' ' + COIN + '</li><li>Beating a mistake in your notebook: ' + REWARD.fixed + ' ' + COIN + '</li><li>Bonus puzzle: ' + REWARD.bonus + ' ' + COIN + ' · worksheet: ' + REWARD.worksheet + ' ' + COIN + '</li><li>Explaining to a grown-up: ' + REWARD.explained + ' ' + COIN + '</li></ul>'));
+  }
+
   /* ---------------- grown-ups ---------------- */
   function grownups() {
     var s = screen('grownups'); topbar(s, '#/', '👪 Grown-ups');
@@ -643,12 +834,14 @@
     var t = '<h2>Skills</h2><table class="gt"><tr><th>Skill</th><th>Status</th><th>Memory box</th><th>Next check-up</th><th>Explained aloud</th></tr>';
     worlds.forEach(function (w) { w.lessons.forEach(function (l) { var r = S.skills[l.skill] || {}, b = S.badges[l.skill]; t += '<tr><td>' + w.emoji + ' ' + esc(l.title) + '</td><td>' + (b ? (b.gold ? '🏅 gold' : '✅ mastered') : (S.lessons[l.key] ? 'started' : '–')) + '</td><td>' + (r.box ? r.box + ' / 5' : '–') + '</td><td>' + (r.due != null ? dayLabel(r.due) : '–') + '</td><td>' + (S.explained[l.key] ? '👏' : '–') + '</td></tr>'; }); });
     s.appendChild(el('div', { class: 'gsec' }, t + '</table><p class="muted">Memory box: each check-up passed from memory moves a skill up a box, and the gap before the next check-up grows (1, 3, 7, 14, 30 days). A miss moves it down one box. Box 3 turns the badge gold.</p>'));
+    var spent = S.earned - S.coins;
+    s.appendChild(el('div', { class: 'gsec' }, '<h2>Coins and levels</h2><p>Level <b>' + level() + '</b> · earned <b>' + S.earned + '</b> ' + COIN + ' in total · spent <b>' + spent + '</b> on ' + Math.max(0, S.owned.length - 1) + ' wardrobe items · <b>' + S.coins + '</b> left.</p><p class="muted">Coins reward effort, not speed: 10 for right first time, 5 after a hint, 3 for doing a twin question on their own after seeing the answer, plus badges, gold badges, fixed mistakes and explaining aloud. Levels go up every ' + LEVEL + ' coins earned and never go down when coins are spent. Seasonal clothes (Christmas, Halloween, summer…) are only in the shop in their months.</p>'));
     var tags = {}; S.mistakes.forEach(function (m) { if (m.tag) tags[m.tag] = (tags[m.tag] || 0) + 1; });
     var tk = Object.keys(tags).sort(function (a, b) { return tags[b] - tags[a]; });
     s.appendChild(el('div', { class: 'gsec' }, '<h2>Patterns in mistakes</h2>' + (tk.length ? '<ul>' + tk.map(function (k) { return '<li><b>' + esc(k) + '</b>: ' + tags[k] + '×</li>'; }).join('') + '</ul>' : '<p class="muted">None yet.</p>')));
     var ex = el('div', { class: 'gsec' }, '<h2>Move progress to another device</h2><p class="muted">Progress lives only in this browser. Copy this code, paste it on the other device.</p>');
     var ta = el('textarea', { class: 'txt', rows: '3', 'aria-label': 'Progress code' }); ta.value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); ex.appendChild(ta);
-    var imp = el('button', { type: 'button', class: 'pillbtn', onclick: function () { try { var p = JSON.parse(decodeURIComponent(escape(atob(ta.value.trim())))); if (p.v === 1) { S = Object.assign(fresh(), p); save(); imp.textContent = 'Loaded ✅'; } } catch (e) { imp.textContent = 'That code did not work'; } } }, 'Load a pasted code'); ex.appendChild(imp);
+    var imp = el('button', { type: 'button', class: 'pillbtn', onclick: function () { try { var p = JSON.parse(decodeURIComponent(escape(atob(ta.value.trim())))); if (p.v === 1) { S = load(p); save(); imp.textContent = 'Loaded ✅'; } } catch (e) { imp.textContent = 'That code did not work'; } } }, 'Load a pasted code'); ex.appendChild(imp);
     var fbta = el('textarea', { class: 'txt', rows: '2', placeholder: 'Or paste feedback JSON from Claude here', 'aria-label': 'Feedback JSON' }); ex.appendChild(fbta);
     ex.appendChild(el('button', { type: 'button', class: 'pillbtn', onclick: function () { try { applyFeedback(JSON.parse(fbta.value)); this.textContent = 'Feedback added ✅'; } catch (e) { this.textContent = 'Not valid feedback'; } } }, 'Add feedback'));
     s.appendChild(ex);
@@ -670,8 +863,9 @@
       else if (h[0] === 'notebook') notebook();
       else if (h[0] === 'garden') gardenScreen();
       else if (h[0] === 'grownups') grownups();
+      else if (h[0] === 'shop') shop();
       else home();
-    } catch (e) { console.error(e); app.innerHTML = '<div class="screen">' + ollie('Oops, something broke. <a href="#/">Go home</a>') + '</div>'; }
+    } catch (e) { console.error(e); app.innerHTML = '<div class="screen">' + buddy('Oops, something broke. <a href="#/">Go home</a>') + '</div>'; }
   }
   NA.start = function () { app = document.getElementById('app'); window.addEventListener('hashchange', route); route(); loadFeedback().then(function () { if (!location.hash || location.hash === '#/') route(); }); };
 

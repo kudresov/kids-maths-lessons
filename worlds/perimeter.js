@@ -165,7 +165,7 @@
         explain: 'why a 5 by 3 rectangle has a perimeter of 16 cm, not 8 cm and not 15.',
         learn: [
           { title: 'What is perimeter?', html: '<p>Perimeter is how far it is <b>all the way round the outside</b> of a shape.</p><p>Help the ant walk round this field. Tap every edge. Each edge is 1 cm.</p>', mount: function (h) { edgeWalker(h, 5, 3); } },
-          { title: 'Edges, not squares', html: '<p>Count the <b>edges</b> on the outside, not the squares. A corner square has <b>two</b> outside edges.</p>' + NA.ollie('A rectangle has 4 sides. The two long sides match and the two short sides match.'), try: rectGrid },
+          { title: 'Edges, not squares', html: '<p>Count the <b>edges</b> on the outside, not the squares. A corner square has <b>two</b> outside edges.</p>' + NA.buddy('A rectangle has 4 sides. The two long sides match and the two short sides match.'), try: rectGrid },
           { title: 'Add all four sides', html: '<p>When the sides are labelled, you do not need to count. Add all four sides:</p><div class="rule">length + width + length + width</div><p>Opposite sides are the same, so you only need two numbers.</p>', try: rectLabelled }
         ],
         realWorld: '<p>🏡 A fence round a garden, 🎀 ribbon round a cake, ⚽ the white line round a football pitch, 🖼️ the frame round a picture. All of these are perimeters!</p>',
@@ -184,7 +184,7 @@
         explain: 'why breaking a chocolate bar in half makes the total perimeter bigger.',
         learn: [
           { title: 'Joining hides edges', html: '<p>Push two tiles together. The edges that touch go <b>inside</b>. Inside edges are not perimeter.</p>', mount: joinSplit },
-          { title: 'A block of tiles', html: '<p>For a block of tiles, look at the <b>outside shape</b>. It is just a rectangle!</p>' + NA.ollie('8 tiles together do <b>not</b> have 8 times the perimeter of one tile. Most of the edges are hidden inside.'), try: joinedBlock },
+          { title: 'A block of tiles', html: '<p>For a block of tiles, look at the <b>outside shape</b>. It is just a rectangle!</p>' + NA.buddy('8 tiles together do <b>not</b> have 8 times the perimeter of one tile. Most of the edges are hidden inside.'), try: joinedBlock },
           { title: 'Breaking makes new edges', html: '<p>Break a chocolate bar in half and each piece gets a <b>new edge</b> where it broke. So the two halves together have <b>more</b> perimeter than the whole bar.</p>', mount: function (h) { var on = false; h.innerHTML = '<div class="visual bar"></div><div class="actions"><button type="button" class="pillbtn">Snap it! 🍫</button></div><p class="msg" style="text-align:center;font-weight:700"></p>'; var v = h.querySelector('.bar'), m = h.querySelector('.msg'); function d() { v.innerHTML = barSvg(18, 8, on); m.innerHTML = on ? 'Whole bar: 52 cm. Two halves (9 by 8 each): 34 + 34 = <b>68 cm</b>. The two new 8 cm edges add 16 cm.' : 'Whole bar: 18 + 8 + 18 + 8 = <b>52 cm</b>.'; } h.querySelector('button').onclick = function () { on = !on; d(); NA.sound.good(); }; d(); }, try: splitBar }
         ],
         realWorld: '<p>🧩 When you join paving slabs, only the outside edge needs a border. ✂️ When you cut a sheet of paper, each piece gets a new edge.</p>',

@@ -57,10 +57,57 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:4px solid 
 .topbar .back{font-size:26px;text-decoration:none;color:var(--ink);min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--surface);border:2px solid var(--line)}
 .topbar .tt{flex:1;font-size:22px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* Ollie */
-.ollie{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:12px 16px;margin:10px 0}
-.ollie .owl{font-size:40px;line-height:1}
-.ollie>div{padding-top:4px}
+/* Mochi, the study buddy */
+.bud{display:block;overflow:visible;animation:bob 3.2s ease-in-out infinite;transform-origin:50% 90%}
+.bud.hop{animation:hop .55s ease-out}
+.bud.mini{animation:none}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes hop{30%{transform:translateY(-10px) scale(1.04,.96)}60%{transform:translateY(0) scale(.97,1.03)}}
+.buddy{display:flex;gap:12px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:10px 16px 10px 10px;margin:10px 0}
+.buddy .bud{width:68px;height:68px;flex:none}
+.note>.buddy,.explain>.buddy,.intro>.buddy{border:0;padding:0;margin:0;background:transparent}
+.fbrow{display:flex;gap:10px;align-items:center}
+.fbrow .bud{width:54px;height:54px;flex:none}
+.fb.show .fbrow{margin-bottom:8px}
+.nudge{color:var(--ink)}
+.coinpop{display:inline-block;margin-left:4px;padding:0 9px;border-radius:99px;background:var(--soft-sun);border:2px solid var(--sun);color:var(--ink);font-family:"Fredoka",sans-serif;font-weight:600;white-space:nowrap;animation:coinup .7s ease-out}
+@keyframes coinup{from{opacity:0;transform:translateY(8px) scale(.8)}}
+.coins{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:99px;background:var(--soft-sun);border:2px solid var(--sun);font-family:"Fredoka",sans-serif;font-size:19px;white-space:nowrap}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:70;display:flex;gap:10px;align-items:center;background:var(--surface);border:3px solid var(--sun);border-radius:20px;padding:8px 18px 8px 8px;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:pop .4s;transition:opacity .4s}
+.toast .bud{width:60px;height:60px}.toast.out{opacity:0}
+.bubble{position:relative;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:10px 14px}
+.homebuddy{display:flex;gap:14px;align-items:center;margin:8px 0}
+.budbtn{flex:none;width:clamp(120px,32vw,160px);border:0;background:transparent;padding:0;cursor:pointer;border-radius:24px}
+.budbtn .bud{width:100%;height:auto}
+.hbside{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.hbrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lvl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.lvl b{font-family:"Fredoka",sans-serif;font-size:20px}
+.lvl .meter{flex:1;min-width:90px;--wc:var(--sun)}
+.lvl small{color:var(--muted);font-size:15px;width:100%}
+.closecard .buddy{text-align:left;background:transparent;border:0;padding:0}
+.earned{margin:0 0 4px}
+
+/* wardrobe */
+.stage{position:sticky;top:68px;z-index:4;display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,var(--soft-pink),var(--soft-violet));border:2px solid var(--line);border-radius:22px;padding:10px 14px;margin:6px 0 12px}
+.stagefig{flex:none;width:clamp(110px,30vw,150px)}.stagefig .bud{width:100%;height:auto}
+.stageside{flex:1;display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}
+.stageact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stageact .primary{min-height:48px}
+.seasonbar{background:var(--soft-green);border:2px solid var(--green);border-radius:16px;padding:10px 14px;margin:0 0 6px}
+.shelf h2{font-size:22px;margin:18px 0 8px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.sitem{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 10px;border-radius:16px;border:2px solid var(--line);background:var(--surface);cursor:pointer;text-align:center;line-height:1.2}
+.sitem .bud{width:84px;height:84px}
+.sitem b{font-size:15px}
+.sitem small{font-size:14px;font-weight:700;color:var(--muted)}
+.sitem.on{border-color:var(--teal);background:var(--soft-teal)}.sitem.on small{color:var(--teal)}
+.sitem.own small{color:var(--teal)}
+.sitem.buy small{color:var(--ink)}
+.sitem.save{opacity:.75}
+.sitem.away{opacity:.5;border-style:dashed}
+.sitem.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.stag{position:absolute;top:4px;left:6px;font-size:18px}
 
 /* home */
 .hero{padding:26px 0 6px}
@@ -206,15 +253,26 @@ code{background:var(--soft-violet);padding:1px 6px;border-radius:6px;font-size:.
 .pans{font-weight:700}
 @media print{
   body{background:#fff;color:#000;font-size:14pt}
-  .noprint,.topbar,.ollie{display:none!important}
+  .noprint,.topbar,.buddy{display:none!important}
   .sheet{border:0;padding:0;margin:0}
   #app{max-width:none;padding:0}
 }
 @media (max-width:480px){
   body{font-size:18px}
+  .topbar .coins{font-size:16px;padding:3px 8px}
+  .stage{top:64px}
   .stop>a,.stop>div{width:92%}
   .map::before{left:24px}
   .stop,.stop.right{justify-content:flex-end}
   .pad{grid-template-columns:repeat(3,minmax(60px,1fr))}
 }
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.coin{display:inline-block;width:1em;height:1em;vertical-align:-.15em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3B0 0 18%,#FFD45E 19% 58%,#E0A100 59%);box-shadow:inset 0 0 0 .09em #B07F00;flex:none}
+.vframe{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;border:3px solid var(--ink);margin:10px 0 4px}
+.vframe iframe,.vframe>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vcredit{font-size:15px;margin:0 0 6px}
+.linkbtn{border:0;background:transparent;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:16px;min-height:44px}
+.watch .videos{margin:10px 0}
+/* keyboard: number badges on tap-only choices, shown once keys are used */
+.chip[data-k],.ncard[data-k]{position:relative}
+.kbd .chip[data-k]:not(.gone)::before,.kbd .ncard[data-k]:not(.used)::before{content:attr(data-k);position:absolute;top:-9px;left:-9px;min-width:22px;height:22px;border-radius:99px;background:var(--violet);color:#fff;font:700 13px/22px "Atkinson Hyperlegible",sans-serif;text-align:center}

@@ -6,7 +6,7 @@ A world is one topic (Fractions, Perimeter…). It lives in `worlds/<id>.js`, is
 ```js
 NA.world({
   id, order, title, emoji, colour,        // colour: teal | sun | violet | pink | green | blue | red (CSS tokens)
-  summary, intro,                         // card subtitle; Ollie's map intro (HTML)
+  summary, intro,                         // card subtitle; Mochi's map intro (HTML)
   garden: ['🌳', ...],                    // one item grows in the garden per badge
   lessons: [lesson, ...],                 // the map stops, unlocked in order
   worksheet: { title, intro, items: [() => question, ...] },  // optional: the real school questions, final stop
@@ -27,6 +27,13 @@ NA.world({
   check: [gen, ...],                     // used for "Show me", check-ups and paper sheets (defaults to practice)
   need: 4 }                              // right-first-time answers needed in practice
 ```
+
+Tips from the study buddy: `NA.buddy(html, mood?)` (mood: `happy`, `cheer`, `think`, `wow`). `NA.ollie` still works.
+
+**Videos** go in `videos.js`, keyed `world/lesson`. The first one plays inside the lesson as the **Watch** step (after
+Learn, before the worked example), and its Next button unlocks when the video ends. Pick a short one (under ~8 min) that
+allows embedding: `curl -s -o /dev/null -w "%{http_code}" "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=<id>"` must print 200.
+A lesson with no video skips the Watch step.
 
 ## Question (returned by a generator `gen(rng)`)
 

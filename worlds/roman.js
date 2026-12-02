@@ -197,7 +197,7 @@
         else { total += v; lis.push(rr(c) + ' (' + v + ') is not smaller than the next letter, so <span class="rn-good">add ' + v + '</span>. Total so far: <b>' + total + '</b>'); }
       }
       var html = '<ol class="rn-steps">' + lis.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ol><p style="text-align:center;font-size:24px">So ' + rr(rd) + ' = <b>' + total + '</b></p>';
-      if (total >= 1 && total <= 3999 && toRoman(total) !== rd) html += NA.ollie('Hmm! A Roman would write ' + total + ' as ' + rr(toRoman(total)) + '. Remember: big to small, only the six take-away pairs, and no more than three of the same letter in a row.');
+      if (total >= 1 && total <= 3999 && toRoman(total) !== rd) html += NA.buddy('Hmm! A Roman would write ' + total + ' as ' + rr(toRoman(total)) + '. Remember: big to small, only the six take-away pairs, and no more than three of the same letter in a row.');
       else if (total >= 1 && total <= 3999) html += '<p class="rn-good" style="text-align:center">✅ Written exactly the way the Romans would write it!</p>';
       steps.innerHTML = html;
     }
@@ -530,7 +530,7 @@
       host.querySelector('.chk').onclick = function () {
         if (written === toRoman(t.n)) {
           NA.sound.good(); ti++; written = ''; misses = 0;
-          if (ti >= tasks.length) { stage = 'done'; host.innerHTML = '<p class="rn-msg">🎉 You wrote three numbers and solved a sum in your own number system!</p><div class="rn-space">' + space(12) + ' + ' + space(7) + ' = ' + space(19) + '</div>' + NA.ollie('Adding with symbols is tricky. That is why our numbers have <b>place value</b> and a <b>zero</b>. Could you invent a symbol for zero on your planet?'); done('You invented a number system for a whole planet!'); return; }
+          if (ti >= tasks.length) { stage = 'done'; host.innerHTML = '<p class="rn-msg">🎉 You wrote three numbers and solved a sum in your own number system!</p><div class="rn-space">' + space(12) + ' + ' + space(7) + ' = ' + space(19) + '</div>' + NA.buddy('Adding with symbols is tricky. That is why our numbers have <b>place value</b> and a <b>zero</b>. Could you invent a symbol for zero on your planet?'); done('You invented a number system for a whole planet!'); return; }
           draw();
         } else {
           misses++; var m = host.querySelector('.rn-msg');
@@ -549,7 +549,7 @@
       { id: 'letters', title: 'The seven letters', icon: '🏺', goal: 'Know what the seven Roman letters are worth', can: 'say what all seven Roman letters are worth', badge: { icon: '🏺', name: 'Letter Keeper' },
         explain: 'what I, V, X, L, C, D and M are worth, and the silly sentence that helps you remember them.',
         learn: [
-          { title: 'Numbers made of letters', html: '<p>The Romans did not write 1, 2, 3. They used <b>letters</b>. We call them <b>Roman numerals</b>.</p><p>They had <b>no zero</b>, and no place value like ours. Just <b>7 letters</b>, added and taken away to make every number.</p>' + NA.ollie('You have seen them on clocks! Many clockmakers write 4 as IIII. Look at this one.'), mount: clock },
+          { title: 'Numbers made of letters', html: '<p>The Romans did not write 1, 2, 3. They used <b>letters</b>. We call them <b>Roman numerals</b>.</p><p>They had <b>no zero</b>, and no place value like ours. Just <b>7 letters</b>, added and taken away to make every number.</p>' + NA.buddy('You have seen them on clocks! Many clockmakers write 4 as IIII. Look at this one.'), mount: clock },
           { title: 'Meet the 7 letters', html: '<p><b>Tap each card</b> to turn it over and see what the letter is worth.</p>', mount: flipCards },
           { title: 'A silly sentence', html: '<p>The letters go from smallest to biggest in this order:</p><div class="rule" style="text-align:center"><b>I V X L C D M</b></div><p>Remember it with: <b>I V</b>alue <b>X</b>ylophones <b>L</b>ike <b>C</b>ows <b>D</b>o <b>M</b>ilk.</p>', try: orderLetters },
           { title: 'Letter to number', html: '<p>Each letter is worth one number. <b>I</b> is 1, <b>V</b> is 5, <b>X</b> is 10, <b>L</b> is 50, <b>C</b> is 100, <b>D</b> is 500 and <b>M</b> is 1000.</p>', try: letterValue }
@@ -563,7 +563,7 @@
         learn: [
           { title: 'Rule 1: big then small? Add!', html: '<p>When the letters go from <b>biggest to smallest</b>, left to right, <b>add them all up</b>. Tap an example.</p>', mount: addDemo, try: readAdd },
           { title: 'Writing by adding', html: '<p>To write a number, <b>split it</b> into tens and ones (and hundreds). Write each part, biggest first.</p><div class="rule">27 = 20 + 7 → <span class="rn-r">XX</span> + <span class="rn-r">VII</span> = <span class="rn-r">XXVII</span></div>', try: writeAdd },
-          { title: 'Rule 3: never more than three', html: '<p>You can repeat <b>I, X, C and M</b> up to <b>three times</b>: <span class="rn-r">III</span> = 3, <span class="rn-r">XXX</span> = 30, <span class="rn-r">CCC</span> = 300.</p><p><b>V, L and D</b> are <b>never</b> repeated. <span class="rn-r">VV</span> would just be <span class="rn-r">X</span>!</p>' + NA.ollie('So how do we write 4? Four I\'s is too many. The next lesson has a clever trick.'), try: spotRepeat }
+          { title: 'Rule 3: never more than three', html: '<p>You can repeat <b>I, X, C and M</b> up to <b>three times</b>: <span class="rn-r">III</span> = 3, <span class="rn-r">XXX</span> = 30, <span class="rn-r">CCC</span> = 300.</p><p><b>V, L and D</b> are <b>never</b> repeated. <span class="rn-r">VV</span> would just be <span class="rn-r">X</span>!</p>' + NA.buddy('So how do we write 4? Four I\'s is too many. The next lesson has a clever trick.'), try: spotRepeat }
         ],
         realWorld: '<p>🎬 A film made in <span class="rn-r">MMXV</span>? Add: 1000 + 1000 + 10 + 5 = 2015. 📖 Chapter <span class="rn-r">XXVII</span> in a book is chapter 27.</p>',
         worked: { problem: '<p>Write <b>27</b> in Roman numerals.</p>', steps: ['Split: 27 = 20 + 7.', '20 is <span class="rn-r">XX</span> and 7 is <span class="rn-r">VII</span>.', 'Join, biggest first: <span class="rn-r">XXVII</span>.', 'Check: 10 + 10 + 5 + 1 + 1 = 27 ✔'], why: { prompt: 'Why is 7 written VII and not VVII?', options: ['7 is 5 + 1 + 1, so V then two I\'s', 'V can be repeated twice', 'Because 7 is odd'], answer: 0 } },

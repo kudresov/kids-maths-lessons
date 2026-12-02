@@ -11,6 +11,11 @@ An interactive maths app for an 8-year-old (UK KS2). Each topic is a "world" of 
 | 🏛️ Roman numerals | 6 | worksheet page 15, bonus |
 | 🌳 Perimeter Park | 4 | worksheet pages 44–45, 2 bonus puzzles |
 
+- **Mochi**, a kawaii study buddy, gives tips and reacts to every answer: cheers, gentle nudges after a miss, streaks.
+- **Watch step:** most lessons play a short curated video (`videos.js`) after Learn and before practice.
+- **Coins and levels:** coins reward effort (right first time, fixing it after seeing the answer, badges, gold, beating mistakes). Levels follow lifetime coins.
+- **Mochi's wardrobe:** spend coins on hats, glasses, neckwear, things to hold and colours. Seasonal items (Christmas, Halloween, Easter, summer…) are only in the shop in their months; bought items stay forever.
+- **Keyboard:** digits and letters type answers, Enter checks and moves on, Backspace undoes. On tap-only questions, number keys pick a line, chip or card (small number badges appear once the keyboard is used).
 - **Mistake notebook:** every first-try miss, why it happened, and a "beat it" twin question.
 - **Grown-ups:** memory boxes and the next check-up for each skill, mistake patterns, and moving progress between devices.
 - Progress stays in the viewer's browser (`localStorage`, key `na:v1`). `?days=N` pretends it is N days later (for testing).
