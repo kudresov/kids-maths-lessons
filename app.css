@@ -313,3 +313,25 @@ code{background:var(--soft-violet);padding:1px 6px;border-radius:6px;font-size:.
 .spothead{font-size:16px;font-weight:700;color:var(--muted)}
 .qcard.done .spothead{display:none}
 .psteps{margin:6px 0 10px;padding-left:28px}.psteps li{margin:4px 0}
+
+/* daily quests */
+.quests{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);padding:12px 16px;margin:12px 0}
+.quests h2{font-size:21px;margin:0 0 6px}
+.quests ul{list-style:none;padding:0;margin:0 0 6px}
+.quests li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.quests li:last-child{border-bottom:0}
+.quests .qi{font-size:24px;width:30px;text-align:center}
+.quests .qt{flex:1}.quests .qt small{color:var(--muted);font-weight:700;margin-left:4px}
+.quests .qr{font-family:"Fredoka",sans-serif;white-space:nowrap;font-size:16px}
+.quests li.done .qt{text-decoration:line-through;color:var(--muted)}
+.quests>small{color:var(--muted);font-size:15px}
+
+/* wardrobe tiers */
+.tchip{position:absolute;top:5px;right:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:99px;background:var(--line);color:var(--ink)}
+.sitem.t-rare{border-color:var(--blue)}.t-rare .tchip{background:var(--blue);color:var(--surface)}
+.sitem.t-epic{border-color:var(--violet)}.t-epic .tchip{background:var(--violet);color:var(--surface)}
+.sitem.t-legendary{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent),0 0 14px color-mix(in srgb,var(--gold) 45%,transparent)}
+.t-legendary .tchip{background:var(--gold);color:#1A1020}
+.sitem.need{opacity:.8}
+.sitem.need small{color:var(--muted)}
+.sitem.on.t-rare,.sitem.on.t-epic,.sitem.on.t-legendary{border-color:var(--teal)}

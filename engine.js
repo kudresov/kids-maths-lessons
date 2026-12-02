@@ -35,7 +35,7 @@
   NA.today = today;
 
   /* ---------------- state ---------------- */
-  function fresh() { return { v: 1, skills: {}, lessons: {}, badges: {}, stickers: [], bonus: {}, mistakes: [], sheets: {}, feedback: {}, explained: {}, muted: false, name: '', watched: {}, coins: 0, earned: 0, outfit: { colour: 'cream' }, owned: ['cream'] }; }
+  function fresh() { return { v: 1, skills: {}, lessons: {}, badges: {}, stickers: [], bonus: {}, mistakes: [], sheets: {}, feedback: {}, explained: {}, muted: false, name: '', watched: {}, quests: null, worldsDone: {}, coins: 0, earned: 0, outfit: { colour: 'cream' }, owned: ['cream'] }; }
   // Progress saved before coins existed: pay out what its badges, gold and bonus stars would have earned.
   function load(p) {
     var s = Object.assign(fresh(), p);
@@ -46,7 +46,10 @@
     }
     return s;
   }
-  var REWARD = { watched: 10, first: 10, hinted: 5, redo: 3, streak: 5, fixed: 15, badge: 50, polish: 20, gold: 100, bonus: 30, worksheet: 50, explained: 20, paper: 10 };
+  // Coins follow learning, not clicking: remembering (check-ups, gold) pays most, new learning pays steadily,
+  // replaying a lesson already mastered pays almost nothing. Per-answer rates are [first try, after a hint, after seeing the answer].
+  var PAY = { learn: [4, 2, 1], memory: [8, 3, 0], replay: [1, 0, 0] };
+  var REWARD = { watched: 5, streak: 5, fixed: 15, badge: 40, polish: 5, gold: 100, world: 150, bonus: 40, worksheet: 40, explained: 15, paper: 5, quest: 15, quests: 15 };
   var LEVEL = 200; // lifetime coins per level
   var S = fresh();
   try { var raw = localStorage.getItem(KEY); if (raw) { var p = JSON.parse(raw); if (p && p.v === 1) S = load(p); } } catch (e) {}
@@ -130,6 +133,43 @@
     setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 400); }, 2600);
   }
   var streak = 0;
+
+  /* ---------------- daily quests ---------------- */
+  // Three a day, each pointing at a learning habit. Check-ups and fixing mistakes come first when there are any.
+  var QUESTS = {
+    checkup: { icon: '🩺', text: 'Do your check-up', goal: 1, when: function () { return dueSkills().length > 0; } },
+    fixed: { icon: '📒', text: 'Beat a mistake in your notebook', goal: 1, when: function () { return S.mistakes.some(function (m) { return !m.fixed && !m.paper && m.lesson && findLesson(m.lesson); }); } },
+    lesson: { icon: '🏅', text: 'Finish a lesson stop', goal: 1 },
+    streak: { icon: '🔥', text: 'Get 5 right in a row', goal: 5 },
+    first: { icon: '🎯', text: 'Get 10 right first time', goal: 10 },
+    video: { icon: '📺', text: 'Watch a lesson video to the end', goal: 1 },
+    explain: { icon: '👪', text: 'Explain a lesson to a grown-up', goal: 1 }
+  };
+  function quests() {
+    var t = today();
+    if (S.quests && S.quests.day === t) return S.quests;
+    var pickd = ['checkup', 'fixed'].filter(function (id) { return QUESTS[id].when(); });
+    var rest = shuffle(['lesson', 'streak', 'first', 'video', 'explain'], mulberry32(t));
+    S.quests = { day: t, bonus: false, list: pickd.concat(rest).slice(0, 3).map(function (id) { return { id: id, n: 0, done: false }; }) };
+    save(); return S.quests;
+  }
+  function quest(id, val) {
+    var qs = quests(), it = qs.list.filter(function (x) { return x.id === id; })[0], def = QUESTS[id];
+    if (!it || it.done) return;
+    it.n = id === 'streak' ? Math.max(it.n, val || 0) : it.n + (val || 1);
+    if (it.n < def.goal) { save(); return; }
+    it.n = def.goal; it.done = true; earn(REWARD.quest);
+    var all = qs.list.every(function (x) { return x.done; });
+    if (all && !qs.bonus) { qs.bonus = true; earn(REWARD.quests); }
+    save();
+    setTimeout(function () { toast(mochi('cheer') + '<div><b>' + (all ? 'All quests done! 🎉' : 'Quest done!') + '</b><br>' + def.icon + ' ' + def.text + ' +' + (REWARD.quest + (all ? REWARD.quests : 0)) + ' ' + COIN + '</div>'); NA.sound.win(); }, 900);
+  }
+  NA.quest = quest;
+  function questCard() {
+    var qs = quests();
+    var rows = qs.list.map(function (x) { var d = QUESTS[x.id]; return '<li class="' + (x.done ? 'done' : '') + '"><span class="qi">' + (x.done ? '✅' : d.icon) + '</span><span class="qt">' + d.text + (d.goal > 1 && !x.done ? ' <small>' + x.n + '/' + d.goal + '</small>' : '') + '</span><span class="qr">+' + REWARD.quest + ' ' + COIN + '</span></li>'; }).join('');
+    return '<section class="quests"><h2>🗺️ Today\'s quests</h2><ul>' + rows + '</ul><small>' + (qs.bonus ? 'All done today! New quests tomorrow. 🌙' : 'Finish all three for a bonus +' + REWARD.quests + ' ' + COIN) + '</small></section>';
+  }
   var COIN = '<i class="coin" aria-hidden="true"></i>'; // drawn, because the coin emoji is missing or grey on some devices
 
   /* ---------------- answer checking ---------------- */
@@ -262,6 +302,11 @@
   document.addEventListener('touchstart', function () {}, { passive: true }); // iOS Safari only shows :active press states with a touch listener
   document.addEventListener('keydown', function (e) { if (activeKey && !e.metaKey && !e.ctrlKey && !e.altKey) { if (activeKey(e)) e.preventDefault(); } });
 
+  function payKind(q, opts) {
+    if (opts.pay) return opts.pay;
+    var l = q.lessonKey && findLesson(q.lessonKey);
+    return l && (S.lessons[l.key] || {}).mastered ? 'replay' : 'learn';
+  }
   function ask(host, q, opts) {
     opts = opts || {};
     var hints = opts.hints !== false, cue = opts.hints === 'cue', redo = opts.redo !== false; if (cue) hints = false;
@@ -312,8 +357,10 @@
           input.lock(); card.classList.add('right'); NA.sound.good();
           var clean = !redoing && firstTry === true;
           streak = clean ? streak + 1 : 0;
-          var got = earn(redoing ? REWARD.redo : clean ? REWARD.first : REWARD.hinted);
-          if (clean && streak % 5 === 0) got += earn(REWARD.streak);
+          var kind = payKind(q, opts), rate = PAY[kind];
+          var got = earn(redoing ? rate[2] : clean ? rate[0] : rate[1]);
+          if (clean && streak % 5 === 0 && kind !== 'replay') got += earn(REWARD.streak);
+          if (clean && kind !== 'replay') { quest('first'); quest('streak', streak); }
           var msg = redoing ? rand(AFTER_REDO) : (clean && STREAK[streak]) || q.right || praise();
           fb.className = 'fb yes'; fb.innerHTML = fbLine(clean && STREAK[streak] ? 'wow' : 'cheer', '✅ ' + msg + coinPop(got), true);
           finish(clean); reveal(); return;
@@ -387,8 +434,9 @@
     side.appendChild(el('div', { class: 'hbrow' }, coinPill() + '<a href="#/shop" class="pillbtn">👗 Dress up Mochi</a>'));
     hb.appendChild(side); head.appendChild(hb);
     s.appendChild(head);
+    s.appendChild(el('div', {}, questCard()).firstChild);
     var due = dueSkills();
-    if (due.length) s.appendChild(el('a', { href: '#/checkup', class: 'checkup-card' }, '<span class="big-emoji">🩺</span><div><b>Check-up time!</b><br>' + Math.min(5, due.length) + ' quick questions to keep your skills strong.</div><span class="go">Go ➜</span>'));
+    if (due.length) s.appendChild(el('a', { href: '#/checkup', class: 'checkup-card' }, '<span class="big-emoji">🩺</span><div><b>Check-up time!</b><br>' + Math.min(5, due.length) + (Math.min(5, due.length) === 1 ? ' quick question' : ' quick questions') + ' to keep your skills strong.</div><span class="go">Go ➜</span>'));
     var redoable = S.mistakes.filter(function (m) { return !m.fixed && m.lesson && findLesson(m.lesson); });
     var grid = el('div', { class: 'worlds' });
     worlds.forEach(function (w) {
@@ -453,7 +501,7 @@
       var due = dueSkills().filter(function (k) { return k !== l.skill; }).slice(0, 3);
       if (due.length) {
         stage(0); body.appendChild(el('h2', {}, '🔥 Warm-up')); body.appendChild(el('p', {}, 'Some things you learned before. Answer from memory!'));
-        for (var i = 0; i < due.length; i++) { var dl = findLesson(due[i]); var q = make(dl, Math.floor(Math.random() * 99), null, 'check'); var r = await ask(body, q, { hints: true, label: dl.world.emoji + ' ' + esc(dl.title) }); review(dl.skill, r.firstTry); }
+        for (var i = 0; i < due.length; i++) { var dl = findLesson(due[i]); var q = make(dl, Math.floor(Math.random() * 99), null, 'check'); var r = await ask(body, q, { hints: true, pay: 'memory', label: dl.world.emoji + ' ' + esc(dl.title) }); review(dl.skill, r.firstTry); }
       }
       // 2. learn steps (each may carry a quick try that must be solved)
       stage(at('Learn'));
@@ -532,7 +580,7 @@
       activeKey = function (e) { if (e.key === 'Enter' && !go.disabled) { go.click(); return true; } return false; };
       function ended() {
         var first = !S.watched[v.id]; S.watched[v.id] = today();
-        var got = first ? earn(REWARD.watched) : 0; save();
+        var got = first ? earn(REWARD.watched) : 0; if (first) quest('video'); save();
         go.disabled = false; go.textContent = 'Next ➜'; skip.remove();
         say.innerHTML = buddy('You watched it all the way through! Now let\'s use it.' + coinPop(got), 'cheer');
         go.focus({ preventScroll: true });
@@ -596,7 +644,7 @@
     var own = 0, items = [0, 1, 2].map(function (i) { return make(l, i + Math.floor(Math.random() * 5), null, 'check'); });
     var earlier = l.world.lessons.filter(function (x) { return x !== l && (S.lessons[x.key] || {}).mastered; });
     for (var i = 0; i < items.length; i++) { var r = await ask(body, items[i], { hints: 'cue', redo: true, label: 'Question ' + (i + 1) + ' of ' + (items.length + (earlier.length ? 1 : 0)) }); if (r.firstTry) own++; }
-    if (earlier.length) { var el2 = pick(Math.random, earlier); var r2 = await ask(body, make(el2, Math.floor(Math.random() * 9), null, 'check'), { hints: 'cue', label: 'A bonus one from earlier: ' + esc(el2.title) }); review(el2.skill, r2.firstTry); }
+    if (earlier.length) { var el2 = pick(Math.random, earlier); var r2 = await ask(body, make(el2, Math.floor(Math.random() * 9), null, 'check'), { hints: 'cue', pay: 'memory', label: 'A bonus one from earlier: ' + esc(el2.title) }); review(el2.skill, r2.firstTry); }
     return own >= 2;
   }
 
@@ -608,12 +656,15 @@
     var rec = skillRec(l.skill); if (!rec.box) { rec.box = 1; rec.due = today() + INTERVALS[1]; }
     if (!S.badges[l.skill]) S.badges[l.skill] = { at: today(), gold: false };
     var got = earn(first ? REWARD.badge : REWARD.polish);
+    var wholeWorld = worldDone(l.world) && !S.worldsDone[l.world.id];
+    if (wholeWorld) { S.worldsDone[l.world.id] = today(); got += earn(REWARD.world); }
+    quest('lesson');
     save(); NA.sound.win(); confetti();
     var c = el('div', { class: 'closecard' });
     var b = l.badge || { icon: '🏅', name: l.title };
-    c.innerHTML = '<div class="badge-big">' + b.icon + '</div><h2>' + (first ? 'New badge: ' : 'Badge polished: ') + esc(b.name) + '</h2><p class="can">You can now ' + esc(l.can || l.goal || l.title) + '!</p><p class="earned">' + coinPop(got) + ' for your badge</p>' + buddy('I\'ll check it with you again ' + dayLabel(rec.due) + '. Pass the check-ups and your badge turns gold. 🏅', 'wow');
+    c.innerHTML = '<div class="badge-big">' + b.icon + '</div><h2>' + (first ? 'New badge: ' : 'Badge polished: ') + esc(b.name) + '</h2><p class="can">You can now ' + esc(l.can || l.goal || l.title) + '!</p>' + (wholeWorld ? '<p class="can">🌍 You finished the whole of ' + esc(l.world.title) + '!</p>' : '') + '<p class="earned">' + coinPop(got) + (wholeWorld ? ' for your badge and your world' : ' for your badge') + '</p>' + buddy('I\'ll check it with you again ' + dayLabel(rec.due) + '. Pass the check-ups and your badge turns gold. 🏅', 'wow');
     if (l.explain) c.appendChild(el('div', { class: 'explain' }, buddy('<b>Tell a grown-up:</b> ' + l.explain)));
-    if (l.explain) { var ex = el('button', { type: 'button', class: 'pillbtn', onclick: function () { var paid = !S.explained[l.key]; S.explained[l.key] = today(); if (paid) earn(REWARD.explained); save(); ex.textContent = '👏 Explained!' + (paid ? ' +' + REWARD.explained + ' coins' : ''); ex.disabled = true; } }, '👪 Grown-up: tap when they have explained it'); c.appendChild(ex); }
+    if (l.explain) { var ex = el('button', { type: 'button', class: 'pillbtn', onclick: function () { var paid = !S.explained[l.key]; S.explained[l.key] = today(); if (paid) { earn(REWARD.explained); quest('explain'); } save(); ex.textContent = '👏 Explained!' + (paid ? ' +' + REWARD.explained + ' coins' : ''); ex.disabled = true; } }, '👪 Grown-up: tap when they have explained it'); c.appendChild(ex); }
     body.appendChild(c);
     if (first && Math.random() < 0.3) chest(body);
     var a = el('div', { class: 'actions' });
@@ -641,7 +692,8 @@
     NA._newGold = [];
     var qs = shuffle(due).map(function (k) { return findLesson(k); });
     var good = 0;
-    for (var i = 0; i < qs.length; i++) { var r = await ask(body, make(qs[i], Math.floor(Math.random() * 9), null, 'check'), { hints: true, label: qs[i].world.emoji + ' ' + esc(qs[i].title) }); review(qs[i].skill, r.firstTry); if (r.firstTry) good++; }
+    for (var i = 0; i < qs.length; i++) { var r = await ask(body, make(qs[i], Math.floor(Math.random() * 9), null, 'check'), { hints: true, pay: 'memory', label: qs[i].world.emoji + ' ' + esc(qs[i].title) }); review(qs[i].skill, r.firstTry); if (r.firstTry) good++; }
+    quest('checkup');
     body.innerHTML = '';
     var c = el('div', { class: 'closecard' });
     c.innerHTML = '<div class="badge-big">' + (NA._newGold.length ? '🏅' : '💪') + '</div><h2>' + good + ' of ' + qs.length + ' from memory</h2>' + (NA._newGold.length ? '<p class="can">Gold badge' + (NA._newGold.length > 1 ? 's' : '') + ': ' + NA._newGold.map(function (k) { return esc(findLesson(k).title); }).join(', ') + '. That learning has stuck!</p>' : '<p>Every check-up makes the memory stronger, even the tricky ones.</p>');
@@ -745,7 +797,7 @@
       var l = m.lesson && findLesson(m.lesson);
       var row = el('div', { class: 'mrow' + (m.fixed ? ' fixed' : '') });
       row.innerHTML = '<div class="mhead">' + (m.fixed ? '✅' : (l ? l.world.emoji : '✏️')) + ' <b>' + esc(l ? l.title : 'Paper practice') + '</b> <small>' + dayAgo(m.at) + '</small></div><div class="mq">' + esc(m.prompt) + '</div><div class="mcmp">You wrote <b>' + esc(m.given) + '</b> · answer <b>' + esc(m.correct) + '</b></div>' + (m.why ? '<div class="mwhy">Why it happened: ' + esc(m.why) + '</div>' : '');
-      if (!m.fixed && l && !m.paper) { var b = el('button', { type: 'button', class: 'pillbtn', onclick: async function () { b.remove(); var q = make(l, m.gen || 0, null, m.set || 'practice'); var r = await ask(row, q, { hints: true }); if (r.ok) { m.fixed = true; earn(REWARD.fixed); save(); row.classList.add('fixed'); row.appendChild(el('div', { class: 'fb yes' }, fbLine('wow', 'You beat it! Mistake fixed.' + coinPop(REWARD.fixed), true))); } } }, '💪 Beat it: try one like it'); row.appendChild(b); }
+      if (!m.fixed && l && !m.paper) { var b = el('button', { type: 'button', class: 'pillbtn', onclick: async function () { b.remove(); var q = make(l, m.gen || 0, null, m.set || 'practice'); var r = await ask(row, q, { hints: true }); if (r.ok) { m.fixed = true; earn(REWARD.fixed); quest('fixed'); save(); row.classList.add('fixed'); row.appendChild(el('div', { class: 'fb yes' }, fbLine('wow', 'You beat it! Mistake fixed.' + coinPop(REWARD.fixed), true))); } } }, '💪 Beat it: try one like it'); row.appendChild(b); }
       else if (!m.fixed && m.paper) { var b2 = el('button', { type: 'button', class: 'pillbtn', onclick: function () { m.fixed = true; save(); notebook(); } }, '✅ I fixed it on paper'); row.appendChild(b2); }
       list.appendChild(row);
     });
@@ -784,11 +836,19 @@
     var s = screen('shop'); topbar(s, '#/', '👗 Mochi\'s wardrobe');
     var M = NA.mochi, t = today(), sel = null;
     function owned(it) { return it.price === 0 || S.owned.indexOf(it.id) > -1; }
+    var have = { badges: Object.keys(S.badges).length, gold: Object.keys(S.badges).filter(function (k) { return S.badges[k].gold; }).length, world: worlds.filter(worldDone).length };
+    var NEED = { badges: ['badge', 'badges'], gold: ['gold badge', 'gold badges'], world: ['whole world finished', 'whole worlds finished'] };
+    function need(it) {
+      if (!it.needs) return null;
+      for (var k in it.needs) if (have[k] < it.needs[k]) { var n = it.needs[k], w = NEED[k][n === 1 ? 0 : 1]; return { short: '🔒 Needs ' + (k === 'world' && n === 1 ? 'a' : n) + ' ' + w, long: 'Unlock it with ' + (k === 'world' && n === 1 ? 'a' : n) + ' ' + w + ' (you have ' + have[k] + ')' + (k === 'gold' ? '. Badges turn gold when you pass their check-ups!' : '.') }; }
+      return null;
+    }
     function wearing(it) { return S.outfit[it.slot] === it.id || (it.slot === 'colour' && !S.outfit.colour && it.price === 0); }
     function status(it) {
       if (wearing(it)) return { cls: 'on', txt: '✓ Wearing', say: 'wearing' };
       if (owned(it)) return { cls: 'own', txt: 'Yours', say: 'yours' };
       if (!M.inSeason(it, t)) return { cls: 'away', txt: '🔒 Back in ' + M.backIn(it, t), say: 'back in ' + M.backIn(it, t) };
+      var nd = need(it); if (nd) return { cls: 'need', txt: nd.short + '<br>' + it.price + ' ' + COIN, say: nd.long };
       return { cls: S.coins >= it.price ? 'buy' : 'save', txt: it.price + ' ' + COIN + '', say: it.price + ' coins' };
     }
     var stage = el('div', { class: 'stage' }); s.appendChild(stage);
@@ -804,9 +864,10 @@
         if (wearing(sel)) { if (sel.slot !== 'colour') act.appendChild(el('button', { type: 'button', class: 'pillbtn', onclick: function () { delete S.outfit[sel.slot]; save(); sel = null; redraw('Back to normal!'); } }, 'Take it off')); }
         else if (owned(sel)) act.appendChild(el('button', { type: 'button', class: 'primary', onclick: function () { S.outfit[sel.slot] = sel.id; save(); redraw('Looking good! 💖', 'cheer'); } }, 'Wear it'));
         else if (st.cls === 'away') act.appendChild(el('span', { class: 'muted' }, 'This one comes back in ' + M.backIn(sel, t) + '.'));
+        else if (st.cls === 'need') act.appendChild(el('span', { class: 'muted' }, need(sel).long));
         else if (st.cls === 'save') act.appendChild(el('span', { class: 'muted' }, 'Earn ' + (sel.price - S.coins) + ' more ' + COIN + ' by practising!'));
         else act.appendChild(el('button', { type: 'button', class: 'primary', onclick: function () {
-          if (S.coins < sel.price || owned(sel)) return;
+          if (S.coins < sel.price || owned(sel) || need(sel)) return;
           S.coins -= sel.price; S.owned.push(sel.id); S.outfit[sel.slot] = sel.id; save(); refreshCoins();
           confetti(['💖', '✨', '⭐']); NA.sound.win(); redraw('Yay! I love my ' + esc(sel.name.toLowerCase()) + '! Thank you! 💖', 'wow');
         } }, 'Buy for ' + sel.price + ' ' + COIN + ''));
@@ -822,14 +883,15 @@
       shelves.innerHTML = '';
       M.slots.forEach(function (slot) {
         var list = M.items.filter(function (it) { return it.slot === slot.id; });
-        var rank = function (it) { return owned(it) ? 0 : M.inSeason(it, t) ? 1 : 2; };
+        var rank = function (it) { return owned(it) ? 0 : !M.inSeason(it, t) ? 3 : need(it) ? 2 : 1; };
         list.sort(function (a, b) { return rank(a) - rank(b) || a.price - b.price; });
         var sec = el('section', { class: 'shelf' }); sec.appendChild(el('h2', {}, slot.title));
         var grid = el('div', { class: 'sgrid' });
         list.forEach(function (it) {
           var st = status(it), o = { colour: S.outfit.colour }; o[it.slot] = it.id;
-          var b = el('button', { type: 'button', class: 'sitem ' + st.cls + (sel === it ? ' sel' : ''), 'aria-label': it.name + ', ' + st.say },
-            (it.season ? '<span class="stag">' + M.seasons[it.season].label.split(' ')[0] + '</span>' : '') + mochi('happy', 'mini', o) + '<b>' + esc(it.name) + '</b><small>' + st.txt + '</small>');
+          var tr = M.tier(it);
+          var b = el('button', { type: 'button', class: 'sitem ' + st.cls + ' t-' + tr.id + (sel === it ? ' sel' : ''), 'aria-label': it.name + ', ' + tr.label + ', ' + st.say },
+            (it.season ? '<span class="stag">' + M.seasons[it.season].label.split(' ')[0] + '</span>' : '') + (it.price ? '<span class="tchip">' + tr.label + '</span>' : '') + mochi('happy', 'mini', o) + '<b>' + esc(it.name) + '</b><small>' + st.txt + '</small>');
           b.onclick = function () { sel = it; redraw(); stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
           grid.appendChild(b);
         });
@@ -838,7 +900,14 @@
     }
     function redraw(msg, mood) { drawStage(msg, mood); drawShelves(); }
     redraw();
-    s.appendChild(el('details', { class: 'grown' }, '<summary>' + COIN + ' How do I earn coins?</summary><ul><li>Right first time: ' + REWARD.first + ' ' + COIN + ' (after a hint: ' + REWARD.hinted + ')</li><li>Fixing it yourself after seeing the answer: ' + REWARD.redo + ' ' + COIN + '</li><li>Every 5 in a row: +' + REWARD.streak + ' ' + COIN + '</li><li>New badge: ' + REWARD.badge + ' ' + COIN + ' · gold badge: ' + REWARD.gold + ' ' + COIN + '</li><li>Beating a mistake in your notebook: ' + REWARD.fixed + ' ' + COIN + '</li><li>Bonus puzzle: ' + REWARD.bonus + ' ' + COIN + ' · worksheet: ' + REWARD.worksheet + ' ' + COIN + '</li><li>Explaining to a grown-up: ' + REWARD.explained + ' ' + COIN + '</li></ul>'));
+    s.appendChild(el('details', { class: 'grown' }, '<summary>' + COIN + ' How do I earn coins?</summary><p>Coins come from <b>learning</b> and <b>remembering</b>. Doing a lesson you already know again only earns a tiny bit.</p><ul>' +
+      '<li>🩺 Check-up answer from memory: ' + PAY.memory[0] + ' ' + COIN + '</li>' +
+      '<li>✏️ New lesson, right first time: ' + PAY.learn[0] + ' ' + COIN + ' (after a hint: ' + PAY.learn[1] + ')</li>' +
+      '<li>🏅 New badge: ' + REWARD.badge + ' ' + COIN + ' · gold badge: ' + REWARD.gold + ' ' + COIN + ' · a whole world: ' + REWARD.world + ' ' + COIN + '</li>' +
+      '<li>🗺️ Each daily quest: ' + REWARD.quest + ' ' + COIN + ', all three: +' + REWARD.quests + ' ' + COIN + '</li>' +
+      '<li>📒 Beating a mistake: ' + REWARD.fixed + ' ' + COIN + ' · 🔥 every 5 in a row: +' + REWARD.streak + ' ' + COIN + '</li>' +
+      '<li>⭐ Bonus puzzle: ' + REWARD.bonus + ' ' + COIN + ' · 📝 worksheet: ' + REWARD.worksheet + ' ' + COIN + '</li></ul>' +
+      '<p>The best things need more than coins: some need badges, gold badges or a whole world finished.</p>'));
   }
 
   /* ---------------- grown-ups ---------------- */
@@ -849,7 +918,7 @@
     worlds.forEach(function (w) { w.lessons.forEach(function (l) { var r = S.skills[l.skill] || {}, b = S.badges[l.skill]; t += '<tr><td>' + w.emoji + ' ' + esc(l.title) + '</td><td>' + (b ? (b.gold ? '🏅 gold' : '✅ mastered') : (S.lessons[l.key] ? 'started' : '–')) + '</td><td>' + (r.box ? r.box + ' / 5' : '–') + '</td><td>' + (r.due != null ? dayLabel(r.due) : '–') + '</td><td>' + (S.explained[l.key] ? '👏' : '–') + '</td></tr>'; }); });
     s.appendChild(el('div', { class: 'gsec' }, t + '</table><p class="muted">Memory box: each check-up passed from memory moves a skill up a box, and the gap before the next check-up grows (1, 3, 7, 14, 30 days). A miss moves it down one box. Box 3 turns the badge gold.</p>'));
     var spent = S.earned - S.coins;
-    s.appendChild(el('div', { class: 'gsec' }, '<h2>Coins and levels</h2><p>Level <b>' + level() + '</b> · earned <b>' + S.earned + '</b> ' + COIN + ' in total · spent <b>' + spent + '</b> on ' + Math.max(0, S.owned.length - 1) + ' wardrobe items · <b>' + S.coins + '</b> left.</p><p class="muted">Coins reward effort, not speed: 10 for right first time, 5 after a hint, 3 for doing a twin question on their own after seeing the answer, plus badges, gold badges, fixed mistakes and explaining aloud. Levels go up every ' + LEVEL + ' coins earned and never go down when coins are spent. Seasonal clothes (Christmas, Halloween, summer…) are only in the shop in their months.</p>'));
+    s.appendChild(el('div', { class: 'gsec' }, '<h2>Coins and levels</h2><p>Level <b>' + level() + '</b> · earned <b>' + S.earned + '</b> ' + COIN + ' in total · spent <b>' + spent + '</b> on ' + Math.max(0, S.owned.length - 1) + ' wardrobe items · <b>' + S.coins + '</b> left.</p><p class="muted">Coins follow learning, not clicking. A check-up answer from memory pays ' + PAY.memory[0] + ', a first-try answer in a new lesson ' + PAY.learn[0] + ', and replaying a mastered lesson only ' + PAY.replay[0] + '. Big rewards are for things that show learning stuck: gold badges (' + REWARD.gold + '), finishing a world (' + REWARD.world + '), beating a logged mistake (' + REWARD.fixed + '). Three daily quests (' + REWARD.quest + ' each, +' + REWARD.quests + ' for all) point at habits: check-ups, fixing mistakes, finishing lessons. Wardrobe prices run from Common (under 120) to Legendary (1200+), and the top items also need badges, gold badges or a finished world. Levels go up every ' + LEVEL + ' coins earned and never go down when coins are spent.</p>'));
     var tags = {}; S.mistakes.forEach(function (m) { if (m.tag) tags[m.tag] = (tags[m.tag] || 0) + 1; });
     var tk = Object.keys(tags).sort(function (a, b) { return tags[b] - tags[a]; });
     s.appendChild(el('div', { class: 'gsec' }, '<h2>Patterns in mistakes</h2>' + (tk.length ? '<ul>' + tk.map(function (k) { return '<li><b>' + esc(k) + '</b>: ' + tags[k] + '×</li>'; }).join('') + '</ul>' : '<p class="muted">None yet.</p>')));
