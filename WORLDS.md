@@ -3,6 +3,13 @@
 A world is one topic (Fractions, Perimeter…). It lives in `worlds/<id>.js`, is loaded by a `<script>` tag in
 `index.html`, and registers itself with `NA.world({...})`. `worlds/perimeter.js` is the reference: copy its shape.
 
+Before writing, re-read the **Project goals** in `README.md`. Every lesson must:
+
+- **Curriculum:** match a statement in the KS2 national curriculum for the child's year, with UK words and school methods, and practise questions in the style of the school and the KS2 tests.
+- **Stick:** have practice, a "Show me" explanation and check-up questions that test from memory, not just recognition.
+- **Fun:** feel like a game. Something to play with, Mochi's reactions, quick wins, no dead ends.
+- **Learn by doing:** start Learn with a hands-on `mount` (move, cut, slide, build) where the child changes something and sees the result, before any question.
+
 ```js
 NA.world({
   id, order, title, icon, emoji, colour,  // icon: a name from icons.js (falls back to emoji); colour: teal | sun | violet | pink | green | blue | red

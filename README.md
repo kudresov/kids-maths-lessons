@@ -4,6 +4,15 @@ An interactive maths app for an 8-year-old (UK KS2). Each topic is a "world" of 
 
 **Live:** https://kudresov.github.io/kids-maths-lessons/
 
+## Project goals
+
+Every lesson, feature and change should serve these four goals. When they pull against each other, find a way to keep all four.
+
+1. **Follow the UK national curriculum and prepare for the tests.** Topics, order, vocabulary and methods follow the KS2 national curriculum programmes of study for the child's year group, using UK terms and the written methods schools teach. Questions should look like what the school and the KS2 tests ask, so practice here carries over.
+2. **Make the knowledge stick.** Mastery before moving on, retrieval from memory (warm-ups, spaced check-ups, paper practice), explaining in their own words, and finding and fixing mistakes. A lesson is done when the child can still do it days later.
+3. **Make it fun, so they want to come back.** It should feel like a game: Mochi, coins, quests, the wardrobe, surprises, quick wins, and never punishing a mistake. Wanting to come back tomorrow is what makes the spaced review work.
+4. **Learn by doing.** Every new idea starts with something to move, cut, slide or build on screen, so the child sees how changing it changes the answer. Text and video support this; they don't replace it. The picture gives a second way to understand the problem, beyond words and numbers.
+
 | World | Lessons | Extras |
 |---|---|---|
 | 🍕 Fractions | 5 | bonus puzzle |
