@@ -39,6 +39,10 @@ NA.world({
   need: 4 }                              // right-first-time answers needed in practice
 ```
 
+**Skip-ahead quiz:** each world's map offers a placement quiz built from the lessons' `check` generators (non-`custom` ones first),
+so a new lesson is covered as long as its `check` questions can be answered from memory without the lesson around them. Set
+`place: false` on a lesson the quiz must not skip (it stops before it).
+
 **Pictures:** `icons.js` holds hand-drawn SVG icons in Mochi's style. Anywhere a world or lesson takes an icon
 (`icon`, `badge.icon`), you can give an icon name or an emoji; emoji is the fallback. To add art for a new world, draw a
 64×64 icon in `icons.js` (thick `#3B2F4A` outline, flat colours, optional `face()`), then set the world's `icon`.

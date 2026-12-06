@@ -85,6 +85,45 @@ if (!only) {
   await page.goto(base + '#/notebook'); await page.waitForTimeout(150);
   await page.goto(base + '#/grownups'); await page.waitForTimeout(150);
 }
+// Skip-ahead quiz, from a fresh start. Perimeter: every answer right, so every stop is tested out for a few coins
+// (no badge coins). Decimals: stop 1 right, stop 2 wrong twice, so stop 2 is the gap and opens.
+async function placement(wid, wrongFrom) {
+  await page.goto(base); await page.evaluate(() => localStorage.clear()); await page.goto(base + '#/w/' + wid); await page.reload(); await page.waitForTimeout(150);
+  if (!(await page.$('.place-card'))) { errors.push(wid + ': no skip-ahead card on a fresh map'); return null; }
+  await page.click('.place-card'); let n = 0;
+  while (n++ < 80 && !(await page.$('.closecard'))) {
+    await page.waitForTimeout(40);
+    const stop = await page.evaluate(() => { const h = document.querySelector('.placehead .placenum'); return h ? +h.textContent.match(/\d+/)[0] : 0; });
+    if (wrongFrom && stop >= wrongFrom && await page.$('.qcard:not(.done):not(.wrong):not(.right)')) {
+      await page.evaluate(() => { const card = [...document.querySelectorAll('.qcard:not(.done)')].pop(); ['7', '7', '7'].forEach(k => { const b = [...card.querySelectorAll('.key')].find(x => x.textContent === k); b && b.click(); }); [...card.querySelectorAll('.actions button')].find(b => /Check/.test(b.textContent)).click(); });
+      continue;
+    }
+    const r = await answer();
+    if (r.startsWith('stuck') || r === 'custom') { errors.push(wid + ' placement stuck: ' + r); break; }
+    if (r === 'none') await page.evaluate(() => { const b = [...document.querySelectorAll('.actions .primary:not([disabled])')].filter(b => b.offsetParent).pop(); if (b) b.click(); });
+  }
+  return page.evaluate(() => { const S = NA.state(); return { lessons: S.lessons, badges: S.badges, coins: S.coins, placed: S.placed, start: !!document.querySelector('.actions .btnlink[href^="#/l/"]') }; });
+}
+if (!only) {
+  const a = await placement('perimeter');
+  if (a) {
+    const keys = await page.evaluate(() => NA.worlds.find(w => w.id === 'perimeter').lessons.map(l => l.key));
+    const all = keys.every(k => a.lessons[k] && a.lessons[k].placed && a.badges[k].placed);
+    console.log(`placement perimeter: ${Object.keys(a.lessons).length}/${keys.length} tested out, ${a.coins} coins`);
+    if (!all) errors.push('placement: perimeter stops not all tested out');
+    if (a.coins >= 40) errors.push('placement paid ' + a.coins + ' coins; tested-out stops must not pay badge coins');
+    await page.goto(base + '?days=1#/'); await page.waitForTimeout(100);
+    if (!(await page.$('.checkup-card'))) errors.push('placement: tested-out stops got no check-up the next day');
+  }
+  const b = await placement('decimals', 2);
+  if (b) {
+    const ok = b.lessons['decimals/tenths']?.placed && !b.lessons['decimals/hundredths'] && b.placed.decimals.gap === 'decimals/hundredths' && b.start;
+    console.log(`placement decimals: gap at ${b.placed.decimals && b.placed.decimals.gap} ${ok ? '✔' : '✘ ' + JSON.stringify([b.lessons, b.start])}`);
+    if (!ok) errors.push('placement: decimals did not stop at the stop 2 gap');
+    await page.goto(base + '#/w/decimals'); await page.waitForTimeout(100);
+    if (!(await page.$('a.node.open[href="#/l/decimals/hundredths"]'))) errors.push('placement: gap stop is not open on the map');
+  }
+}
 console.log('errors:', errors.length); errors.forEach(e => console.log('  ' + e));
 if (only) console.log('(limited to world ' + only + ')');
 await browser.close(); srv.kill();
