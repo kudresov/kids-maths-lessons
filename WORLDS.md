@@ -103,7 +103,7 @@ a wrong answer shows the right fact, comes back a few questions later, and is lo
   keyed `"7x8"` with the smaller number first). `target()` is the child's own pace: the median of recent right-answer times,
   starting at 8 s and never below 2.5 s.
 - **Mistakes:** `logFact()` records every answer and adds a wrong fact to `S.mistakes` under the hidden lesson `arcade/times`
-  (registered with `NA.extraLesson`, one generator per fact, `gen = small*13 + big`), so the notebook and warm-up re-ask it.
+  (registered with `NA.extraLesson`, one generator per fact, `gen = small*13 + big`), so the notebook and home check-up re-ask it.
 - **Rewards:** `finishRound(game, table, n, t)` keeps the personal best (`S.games.best["<game>:<table>"]`) and pays coins: the first
   3 rounds a day pay up to 4 each, and beating a best pays 5 once per game per day (and completes the "Beat your best" quest).
 - **Adding a game:** write `function mygame(screen, table)`, then add `{ id, title, art, blurb, play, note }` to `GAMES`. Call

@@ -92,18 +92,23 @@
   function roundsLeft() { var g = G(); return g.day.d === X.today() ? PAID_ROUNDS - g.day.paid : PAID_ROUNDS; }
 
   /* ---------- drawings (fixed outline colours so they read in light and dark) ---------- */
-  function wormSvg(cls) {
-    var seg = '';
-    [[18, 46], [34, 44], [50, 46]].forEach(function (p, i) { seg += '<g class="gw-seg s' + i + '"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="11" fill="#8BD96B" stroke="' + OUT + '" stroke-width="3"/></g>'; });
-    return '<svg class="gw-worm ' + (cls || '') + '" viewBox="0 0 110 70" aria-hidden="true">' +
-      '<path class="gw-cape" d="M64 30 Q40 18 16 30 Q26 38 30 50 Q46 40 66 44 Z" fill="#FF5A5F" stroke="' + OUT + '" stroke-width="3" stroke-linejoin="round"/>' + seg +
-      '<path d="M34 38 l2 4 4 .5 -3 3 1 4 -4-2 -4 2 1-4 -3-3 4-.5z" fill="#FFD45E" stroke="' + OUT + '" stroke-width="1.5" stroke-linejoin="round"/>' +
-      '<path d="M74 16 L70 4 M86 16 L92 5" stroke="' + OUT + '" stroke-width="3" stroke-linecap="round"/><circle cx="70" cy="4" r="3.5" fill="#FFD45E" stroke="' + OUT + '" stroke-width="2"/><circle cx="92" cy="5" r="3.5" fill="#FFD45E" stroke="' + OUT + '" stroke-width="2"/>' +
-      '<circle cx="80" cy="32" r="18" fill="#8BD96B" stroke="' + OUT + '" stroke-width="3"/>' +
-      '<path d="M62 27 Q80 19 98 27 L98 35 Q80 29 62 35 Z" fill="#6B4BD8" stroke="' + OUT + '" stroke-width="2.5" stroke-linejoin="round"/>' +
-      '<ellipse cx="73" cy="30" rx="4" ry="3.5" fill="#fff"/><ellipse cx="88" cy="30" rx="4" ry="3.5" fill="#fff"/><circle cx="74" cy="30.5" r="2" fill="' + OUT + '"/><circle cx="89" cy="30.5" r="2" fill="' + OUT + '"/>' +
-      '<circle cx="69" cy="40" r="3" fill="#FF8FB8" opacity=".7"/><circle cx="93" cy="40" r="3" fill="#FF8FB8" opacity=".7"/>' +
-      '<path d="M76 41 Q81 46 86 41" fill="none" stroke="' + OUT + '" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  function bunnySvg(cls) {
+    var o = '" stroke="' + OUT + '" stroke-width="3"';
+    var ear = function (cx, cy, rot) { return '<g transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"><ellipse cx="' + cx + '" cy="' + cy + '" rx="6.5" ry="12" fill="#FFF7F2' + o + '/><ellipse cx="' + cx + '" cy="' + (cy + 1) + '" rx="3" ry="8.5" fill="#FFB3C7"/></g>'; };
+    return '<svg class="gw-bunny ' + (cls || '') + '" viewBox="0 0 110 70" aria-hidden="true"><g class="gw-hop">' +
+      '<circle cx="24" cy="46" r="7" fill="#FFFFFF' + o + '/>' +
+      '<ellipse cx="46" cy="48" rx="22" ry="15.5" fill="#FFF7F2' + o + '/>' +
+      '<path class="gw-cape" d="M62 38 Q46 31 26 30 L32 36 L25 42 Q42 41 60 47 Z" fill="#FF5A5F" stroke="' + OUT + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<ellipse cx="36" cy="62.5" rx="10" ry="4.5" fill="#FFF7F2' + o + '/><ellipse cx="60" cy="62.5" rx="7" ry="4" fill="#FFF7F2' + o + '/>' +
+      '<g class="gw-ears">' + ear(60, 14, -40) + ear(71, 14, -18) + '</g>' +
+      '<circle cx="73" cy="37" r="18" fill="#FFF7F2' + o + '/>' +
+      '<path d="M56 27 Q73 19 90 27" fill="none" stroke="#6B4BD8" stroke-width="3"/>' +
+      '<circle cx="67" cy="24.5" r="4.6" fill="#9FE3FF" stroke="' + OUT + '" stroke-width="2.2"/><circle cx="79" cy="24.5" r="4.6" fill="#9FE3FF" stroke="' + OUT + '" stroke-width="2.2"/>' +
+      '<circle cx="68" cy="36" r="2.8" fill="' + OUT + '"/><circle cx="81" cy="36" r="2.8" fill="' + OUT + '"/><circle cx="69" cy="35" r="1" fill="#fff"/><circle cx="82" cy="35" r="1" fill="#fff"/>' +
+      '<ellipse cx="63" cy="42" rx="3.5" ry="2.2" fill="#FF8FB8" opacity=".7"/><ellipse cx="86" cy="42" rx="3.5" ry="2.2" fill="#FF8FB8" opacity=".7"/>' +
+      '<path d="M73 39.5 h4 l-2 2.4 z" fill="#FF8FB8" stroke="' + OUT + '" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M71.5 43.5 Q73.25 45.8 75 43.5 Q76.75 45.8 78.5 43.5" fill="none" stroke="' + OUT + '" stroke-width="1.8" stroke-linecap="round"/>' +
+      '</g></svg>';
   }
   function flagSvg() {
     var sq = ''; for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) sq += '<rect x="' + (14 + c * 7) + '" y="' + (6 + r * 6) + '" width="7" height="6" fill="' + ((r + c) % 2 ? '#fff' : OUT) + '"/>';
@@ -127,7 +132,8 @@
   }
 
   var GAMES = [
-    { id: 'worm', title: 'Super Worm Sprint', art: function () { return wormSvg(); }, blurb: 'Answer times tables to make Super Worm zoom! Quicker answers, faster worm. Race the ghost of your best run.', play: worm, note: '60 seconds' },
+    // The id stays 'worm' (the game's first character) so saved best runs keep working.
+    { id: 'worm', title: 'Bunny Hop Sprint', art: function () { return bunnySvg(); }, blurb: 'Answer times tables to make Rocket Bunny zoom! Quicker answers, faster bunny. Race the ghost of your best run.', play: worm, note: '60 seconds' },
     { id: 'bubbles', title: 'Bubble Pop', art: fishSvg, blurb: 'Bloop the fish blows answer bubbles. Pop the right one. No clock, take your time.', play: bubbles, note: BUBBLES + ' bubbles' },
     { id: 'waddles', title: 'Professor Waddles', art: penguinSvg, blurb: 'Find the missing numbers (7 × ? = 56) and divisions to slide the professor into the pool. Splash!', play: waddles, note: WADDLES + ' puzzles' }
   ];
@@ -137,7 +143,7 @@
   /* ---------- screens ---------- */
   NA.arcadeCard = function () {
     var a = el('a', { href: '#/arcade', class: 'arcade-card' });
-    a.innerHTML = '<span class="ac-art">' + wormSvg('idle') + '</span><span class="ac-txt"><b>' + NA.icon('arcade', 'inl') + ' Arcade</b><span>Times tables games. Race your own best!</span></span><span class="go">Play ➜</span>';
+    a.innerHTML = '<span class="ac-art">' + bunnySvg('idle') + '</span><span class="ac-txt"><b>' + NA.icon('arcade', 'inl') + ' Arcade</b><span>Times tables games. Race your own best!</span></span><span class="go">Play ➜</span>';
     return a;
   };
   NA.arcadeScreen = function () {
@@ -217,15 +223,15 @@
   }
   function alive(node) { return node.isConnected; }
 
-  /* ---------- Super Worm Sprint ---------- */
+  /* ---------- Bunny Hop Sprint ---------- */
   function worm(s, table) {
     var g = G(), tables = tablesFor(table), pb = g.best['worm:' + table];
     var goal = pb ? Math.max(8, pb.n + 2) : Math.max(8, Math.round(ROUND / (target() / 1000) * 0.8));
     var wrap = el('div', { class: 'gw' }); s.appendChild(wrap);
     wrap.innerHTML = '<p class="gm-sub">' + esc(tableName(table)) + ' · reach the flag: ' + goal + ' right answers</p>' +
       '<div class="gm-timer"><i></i></div>' +
-      '<div class="gw-track"><div class="gw-lane gl-ghost">' + (pb ? '<div class="gw-run ghost">' + wormSvg('ghost') + '</div><span class="gw-tag">Your best</span>' : '<span class="gw-tag">No ghost yet: set your first record!</span>') + '</div>' +
-      '<div class="gw-lane gl-me"><div class="gw-run me">' + wormSvg() + '<span class="gw-zoom">Super speed!</span></div></div><div class="gw-flag">' + flagSvg() + '</div></div>' +
+      '<div class="gw-track"><div class="gw-lane gl-ghost">' + (pb ? '<div class="gw-run ghost">' + bunnySvg('ghost') + '</div><span class="gw-tag">Your best</span>' : '<span class="gw-tag">No ghost yet: set your first record!</span>') + '</div>' +
+      '<div class="gw-lane gl-me"><div class="gw-run me">' + bunnySvg() + '<span class="gw-zoom">Super speed!</span></div></div><div class="gw-flag">' + flagSvg() + '</div></div>' +
       '<div class="gm-q" aria-live="polite"><span class="gm-fact"></span> = <span class="gm-box ansbox"></span></div><p class="gm-msg"></p>';
     var me = wrap.querySelector('.gw-run.me'), ghost = wrap.querySelector('.gw-run.ghost'), bar = wrap.querySelector('.gm-timer i'), fact = wrap.querySelector('.gm-fact'), box = wrap.querySelector('.gm-box'), msg = wrap.querySelector('.gm-msg');
     var right = 0, trace = [], cur = null, qStart = 0, t0 = 0, last = null, requeue = [], since = 0, over = false, timer = null;
@@ -384,9 +390,9 @@
     });
     var tricky = trickyFacts(8);
     return el('div', { class: 'gsec' }, '<h2>' + NA.icon('arcade', 'h') + 'Arcade: times tables</h2>' +
-      '<p>The KS2 curriculum expects all times tables up to 12 × 12 by the end of Year 4, when children take the national <b>Multiplication Tables Check</b> (25 questions, 6 seconds each). The arcade builds that speed gently: Super Worm starts at the child\'s own pace (8 s) and speeds up as they do, and they only ever race their own best. Wrong facts show the answer, come back later in the round, and go to the mistake notebook and the next warm-up.</p>' +
+      '<p>The KS2 curriculum expects all times tables up to 12 × 12 by the end of Year 4, when children take the national <b>Multiplication Tables Check</b> (25 questions, 6 seconds each). The arcade builds that speed gently: Rocket Bunny starts at the child\'s own pace (8 s) and speeds up as they do, and they only ever race their own best. Wrong facts show the answer, come back later in the round, and go to the mistake notebook and the next check-up.</p>' +
       '<p>Coins: the first ' + PAID_ROUNDS + ' rounds a day pay up to ' + ROUND_MAX + ' each, and beating a best pays ' + PB_BONUS + ' (once per game per day), so lessons stay the main way to earn.</p>' +
-      (rows ? '<table class="gt"><tr><th>Table</th><th>Worm best</th><th>Bubbles</th><th>Waddles</th></tr>' + rows + '</table>' : '<p class="muted">No games played yet.</p>') +
+      (rows ? '<table class="gt"><tr><th>Table</th><th>Bunny best</th><th>Bubbles</th><th>Waddles</th></tr>' + rows + '</table>' : '<p class="muted">No games played yet.</p>') +
       (tricky.length ? '<p><b>Tricky facts right now:</b> ' + tricky.map(function (f) { return f.a + ' × ' + f.b; }).join(', ') + '</p>' : '') +
       '<p class="muted">Recent answer pace: about ' + Math.round(target() / 100) / 10 + ' s per fact.</p>');
   };

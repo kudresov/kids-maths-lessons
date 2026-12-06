@@ -87,6 +87,14 @@
   }
   function dueSkills() { var t = today(), out = []; for (var k in S.skills) { var r = S.skills[k]; if (r.box && r.due != null && r.due <= t && findLesson(k)) out.push(k); } out.sort(function (a, b) { return S.skills[a].due - S.skills[b].due; }); return out; }
   NA.dueSkills = dueSkills;
+  // The home check-up: up to 2 earlier mistakes from any world or the arcade, then due skills, 5 questions at most.
+  function checkupItems() {
+    var out = oldMistakes(2), used = {}; out.forEach(function (w) { used[w.lesson.skill] = 1; });
+    shuffle(dueSkills().filter(function (k) { return !used[k]; }).slice(0, 5 - out.length)).forEach(function (k) {
+      var dl = findLesson(k); out.push({ lesson: dl, q: make(dl, Math.floor(Math.random() * 9), null, 'check'), label: wIcon(dl.world, 'inl') + ' ' + esc(dl.title) });
+    });
+    return out;
+  }
 
   /* ---------------- sound, speech, celebration ---------------- */
   var ac = null;
@@ -142,7 +150,7 @@
   /* ---------------- daily quests ---------------- */
   // Three a day, each pointing at a learning habit. Check-ups and fixing mistakes come first when there are any.
   var QUESTS = {
-    checkup: { icon: 'checkup', text: 'Do your check-up', goal: 1, when: function () { return dueSkills().length > 0; } },
+    checkup: { icon: 'checkup', text: 'Do your check-up', goal: 1, when: function () { return checkupItems().length > 0; } },
     fixed: { icon: 'notebook', text: 'Beat a mistake in your notebook', goal: 1, when: function () { return S.mistakes.some(function (m) { return !m.fixed && !m.paper && m.lesson && findLesson(m.lesson); }); } },
     lesson: { icon: 'star', text: 'Finish a lesson stop', goal: 1 },
     streak: { icon: 'flame', text: 'Get 5 right in a row', goal: 5 },
@@ -450,8 +458,8 @@
     hb.appendChild(side); head.appendChild(hb);
     s.appendChild(head);
     s.appendChild(el('div', {}, questCard()).firstChild);
-    var due = dueSkills();
-    if (due.length) s.appendChild(el('a', { href: '#/checkup', class: 'checkup-card' }, NA.icon('checkup', 'big') + '<div><b>Check-up time!</b><br>' + Math.min(5, due.length) + (Math.min(5, due.length) === 1 ? ' quick question' : ' quick questions') + ' to keep your skills strong.</div><span class="go">Go ➜</span>'));
+    var nCheck = checkupItems().length;
+    if (nCheck) s.appendChild(el('a', { href: '#/checkup', class: 'checkup-card' }, NA.icon('checkup', 'big') + '<div><b>Check-up time!</b><br>' + nCheck + (nCheck === 1 ? ' quick question' : ' quick questions') + ' to keep your skills strong.</div><span class="go">Go ➜</span>'));
     var redoable = S.mistakes.filter(function (m) { return !m.fixed && m.lesson && findLesson(m.lesson); });
     s.appendChild(el('h2', { class: 'sect' }, 'Choose a world'));
     var grid = el('div', { class: 'worlds' });
@@ -557,18 +565,24 @@
       lp.remove(); close(body, l);
     })();
   }
-  // Up to 3 warm-up questions: at most 2 mistakes from earlier days (newest first, one per question type), then due check-ups.
+  // Up to 3 warm-up questions from this lesson's own world: at most 2 mistakes from earlier days (newest first, one per
+  // question type), then due check-ups. Other worlds wait for the home check-up, so a new topic never opens with an old one.
   var NEED = 3, SHOW = 3;
-  function warmups(l) {
+  function oldMistakes(max, keep) {
     var t = today(), out = [], seen = {};
     S.mistakes.forEach(function (m) {
-      if (out.length >= 2 || m.fixed || m.paper || !m.lesson || m.at >= t) return;
-      var ml = findLesson(m.lesson), k = m.lesson + ':' + m.set + ':' + m.gen; if (!ml || seen[k]) return; seen[k] = 1;
+      if (out.length >= max || m.fixed || m.paper || !m.lesson || m.at >= t) return;
+      var ml = findLesson(m.lesson), k = m.lesson + ':' + m.set + ':' + m.gen; if (!ml || seen[k] || (keep && !keep(ml))) return; seen[k] = 1;
       var ago = t - m.at;
       out.push({ mistake: m, lesson: ml, q: make(ml, m.gen || 0, null, m.set || 'practice'), label: NA.icon('notebook', 'inl') + ' ' + (ago === 1 ? 'Tricky one from yesterday' : 'Tricky one from ' + ago + ' days ago') + ': ' + esc(ml.title) });
     });
+    return out;
+  }
+  function warmups(l) {
+    var same = function (ml) { return ml.world === l.world; };
+    var out = oldMistakes(2, same);
     var used = {}; out.forEach(function (w) { used[w.lesson.skill] = 1; });
-    dueSkills().filter(function (k) { return k !== l.skill && !used[k]; }).slice(0, 3 - out.length).forEach(function (k) {
+    dueSkills().filter(function (k) { return k !== l.skill && !used[k] && same(findLesson(k)); }).slice(0, 3 - out.length).forEach(function (k) {
       var dl = findLesson(k); out.push({ lesson: dl, q: make(dl, Math.floor(Math.random() * 99), null, 'check'), label: wIcon(dl.world, 'inl') + ' ' + esc(dl.title) });
     });
     return out;
@@ -757,18 +771,21 @@
   async function checkup() {
     var s = screen('checkup'); topbar(s, '#/', NA.icon('checkup', 't') + 'Check-up');
     var body = el('div', { class: 'lbody' }); s.appendChild(body);
-    var due = dueSkills().slice(0, 5);
-    if (!due.length) { body.innerHTML = buddy('Nothing to check today. Your skills are fresh! 🌱'); return; }
+    var items = checkupItems();
+    if (!items.length) { body.innerHTML = buddy('Nothing to check today. Your skills are fresh! 🌱'); return; }
     var t0 = today();
-    body.appendChild(el('div', { class: 'note' }, buddy(due.some(function (k) { return S.skills[k].due < t0 - 2; }) ? 'Welcome back! Let\'s wake up your skills.' : 'A few quick questions from memory.')));
+    body.appendChild(el('div', { class: 'note' }, buddy(items.some(function (w) { return !w.mistake && S.skills[w.lesson.skill].due < t0 - 2; }) ? 'Welcome back! Let\'s wake up your skills.' : 'A few quick questions from memory.')));
     NA._newGold = [];
-    var qs = shuffle(due).map(function (k) { return findLesson(k); });
     var good = 0;
-    for (var i = 0; i < qs.length; i++) { var r = await ask(body, make(qs[i], Math.floor(Math.random() * 9), null, 'check'), { hints: true, pay: 'memory', label: wIcon(qs[i].world, 'inl') + ' ' + esc(qs[i].title) }); review(qs[i].skill, r.firstTry); if (r.firstTry) good++; }
+    for (var i = 0; i < items.length; i++) {
+      var w = items[i], r = await ask(body, w.q, { hints: true, pay: 'memory', label: w.label });
+      if (w.mistake && r.firstTry) { w.mistake.fixed = true; var got = earn(REWARD.fixed); quest('fixed'); save(); if (got) toast(mochi('wow') + '<div><b>Mistake beaten!</b> +' + got + ' ' + COIN + '</div>'); }
+      review(w.lesson.skill, r.firstTry); if (r.firstTry) good++;
+    }
     quest('checkup');
     body.innerHTML = '';
     var c = el('div', { class: 'closecard' });
-    c.innerHTML = '<div class="badge-big">' + NA.icon(NA._newGold.length ? 'crown' : 'checkup') + '</div><h2>' + good + ' of ' + qs.length + ' from memory</h2>' + (NA._newGold.length ? '<p class="can">Gold badge' + (NA._newGold.length > 1 ? 's' : '') + ': ' + NA._newGold.map(function (k) { return esc(findLesson(k).title); }).join(', ') + '. That learning has stuck!</p>' : '<p>Every check-up makes the memory stronger, even the tricky ones.</p>');
+    c.innerHTML = '<div class="badge-big">' + NA.icon(NA._newGold.length ? 'crown' : 'checkup') + '</div><h2>' + good + ' of ' + items.length + ' from memory</h2>' + (NA._newGold.length ? '<p class="can">Gold badge' + (NA._newGold.length > 1 ? 's' : '') + ': ' + NA._newGold.map(function (k) { return esc(findLesson(k).title); }).join(', ') + '. That learning has stuck!</p>' : '<p>Every check-up makes the memory stronger, even the tricky ones.</p>');
     if (NA._newGold.length) { confetti(['🏅', '✨', '⭐']); NA.sound.win(); }
     body.appendChild(c); body.appendChild(el('div', { class: 'actions' }, '<a class="primary big btnlink" href="#/">Home</a>'));
   }

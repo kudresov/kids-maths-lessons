@@ -548,10 +548,11 @@ a.node:active .nd{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 .gw-tag{position:absolute;left:6px;top:2px;font-size:13px;font-weight:700;color:var(--muted)}
 .gl-ghost .gw-run.ghost ~ .gw-tag{left:auto;right:4px}
 .gw-flag{position:absolute;right:4px;top:6px;bottom:6px;width:44px}.gw-flag svg{height:100%;width:44px}
-.gw-seg{animation:gwinch .9s ease-in-out infinite}
-.gw-seg.s1{animation-delay:-.3s}.gw-seg.s2{animation-delay:-.6s}
-@keyframes gwinch{50%{transform:translateY(-4px)}}
-.gw-cape{transform-origin:64px 34px;animation:gwcape .6s ease-in-out infinite alternate}
+.gw-hop{animation:gwhop .7s ease-in-out infinite}
+@keyframes gwhop{50%{transform:translateY(-5px)}}
+.gw-ears{transform-origin:70px 24px;animation:gwears .7s ease-in-out infinite alternate}
+@keyframes gwears{to{transform:rotate(-7deg)}}
+.gw-cape{transform-origin:62px 44px;animation:gwcape .6s ease-in-out infinite alternate}
 @keyframes gwcape{to{transform:skewY(-6deg) scaleX(1.06)}}
 .gw-zoom{position:absolute;left:0;top:-20px;font:700 14px "Fredoka",sans-serif;color:var(--pink);white-space:nowrap;opacity:0}
 .gw-run.zoom .gw-zoom{animation:gwzoomtxt .9s ease-out}
@@ -603,7 +604,7 @@ a.node:active .nd{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 .gp-run.splash{left:calc(100% - 86px);top:96px;transition:left .5s,top .5s}
 .gp-run.splash::after{content:"";position:absolute;left:-14px;right:-14px;bottom:-6px;height:22px;border-radius:50%;background:radial-gradient(#fff,#BFE3FF);animation:gbpop .8s ease-out forwards}
 .gp .gm-q{font-size:36px}
-@media (prefers-reduced-motion:reduce){.gw-seg,.gw-cape,.gb-fish,.gb-bub,.gm-count{animation:none}.gw-run,.gp-run{transition:none}.gw-run.zoom::before,.gw-run.zoom .gw-zoom,.gw-run.stumble svg{animation:none}}
+@media (prefers-reduced-motion:reduce){.gw-hop,.gw-ears,.gw-cape,.gb-fish,.gb-bub,.gm-count{animation:none}.gw-run,.gp-run{transition:none}.gw-run.zoom::before,.gw-run.zoom .gw-zoom,.gw-run.stumble svg{animation:none}}
 .rv-game{padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--surface);margin-bottom:10px}
 .rv-ghead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .rv-gart svg{width:64px;height:auto;display:block}
