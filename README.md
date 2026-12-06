@@ -21,6 +21,7 @@ Every lesson, feature and change should serve these four goals. When they pull a
 | 🔢 Decimals | 6 | worksheet page 14, bonus |
 | 🏛️ Roman numerals | 6 | worksheet page 15, bonus |
 | 🌳 Perimeter Park | 4 | worksheet pages 44–45, 2 bonus puzzles |
+| ⏰ Clock Tower (time) | 6 | 2 bonus puzzles |
 
 - **Game look:** hand-drawn SVG art (`icons.js`), a level/coins HUD, world tiles, and level-select trails on each world map.
 - **Mochi**, a kawaii study buddy, gives tips and reacts to every answer: cheers, gentle nudges after a miss, streaks.

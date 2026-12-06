@@ -133,6 +133,49 @@
       v("dlHyZ1Hme1s", "Finding the Perimeter", "Math with Mr. J", 7, 795916, 6081),
       v("k6UFutxXcpw", "Perimeter - Finding Perimeter of Polygons", "Math & Learning Videos 4 Kids", 6, 304757, 1806),
       v("88kAK-4pn9Q", "Perimeter Of Compound Shapes // Finding Perimeter With Missing Sides", "Maths Tutor Tom", 8, 69921, 636)
+    ],
+    "time/hour": [
+      v("sZJL1-34I3E", "Telling the time recap song | Maths - Round the Clock", "BBC Bitesize for Teachers", 8, 3710, 9),
+      v("xdR7s8mwyp8", "Telling the Time for Kids: O'Clock Times", "Learn and Play Online!", 5, 2430628, null),
+      v("4jn2-Jv7DoE", "How to tell the time", "British Council | LearnEnglish Kids", 4, 2155160, 10606),
+      v("3Posbu-VKxU", "How to Tell the Time - Educational Resource Video for Kids - Kids TV", "Twinkl Kids TV", 3, 1486990, 7231),
+      v("NcIGVn1iAHY", "Telling the time - o'clock and half past", "Collie's Classroom", 4, 230635, 1141)
+    ],
+    "time/quarter": [
+      v("r99aJbOwJik", "How long is a quarter of an hour? | Maths - Round the Clock", "BBC Bitesize for Teachers", 8, 1816, 5),
+      v("Pht7dTlM0VA", "TELLING the TIME for KIDS! (Quarter Past, Half Past, Quarter To) | Learning Time for Children", "Learning Time Fun", 3, 1856463, 12976),
+      v("XvrPpRMsQm4", "Telling the Time for Kids: Quarter Past Times", "Learn and Play Online!", 8, 1026839, null),
+      v("HKZOGR1pz1I", "Telling the Time for Kids: Quarter To Times", "Learn and Play Online!", 8, 693202, null),
+      v("DFSVHHpn6ZA", "Telling the time - quarter to and quarter past", "Collie's Classroom", 6, 44132, 260)
+    ],
+    "time/minutes": [
+      v("wh0hTgmp3AU", "Numberblocks | Five Times Table Song | Telling Time | CBeebies", "CBeebies", 2, 13703408, 23469),
+      v("2LuVpuZu3F8", "How long is 5 minutes? | Maths - Round the Clock", "BBC Bitesize for Teachers", 6, 1676, 8),
+      v("Bqo6-DMzdB8", "Telling the Time for Kids: To the Minute", "Learn and Play Online!", 8, 766418, null),
+      v("v7VvIVN-BSc", "Telling time (4)- the minutes- past and to- grade 3- grade 4", "A nous les maths", 4, 369753, 2794),
+      v("W47g3FMFKJU", "Telling Time to 5-minute Intervals", "MatholiaChannel", 3, 153143, 367)
+    ],
+    "time/day": [
+      v("DknA7YPjQZU", "Using timetables and the 24 hour clock, Let's Do Maths!   BBC Two", "Nutty Noah Official", 4, 6792, 24),
+      v("xrwQIYmoYhs", "Telling Time (a.m. and p.m.)", "MatholiaChannel", 3, 751561, 2986),
+      v("p1Kl2K_XSoY", "Clock Island: AM PM", "Nessy", 2, 502299, 1109),
+      v("XAfP4sJa7Bg", "Why use a 24 hour clock?!", "Maths Kitchen", 3, 88179, 736),
+      v("svPu5qGc8SM", "12 & 24 Hour clock - Telling the Time - Maths", "Kapow Wow Learning", 4, 73162, 265),
+      v("Ib84G7OQY1k", "How Do You Convert Between Analogue and Digital 24 Hour Time? | KS2 Maths Concept for Kids", "Twinkl Educational Publishing", 5, 13243, 58)
+    ],
+    "time/howlong": [
+      v("EV1ablgrIAU", "How long is half an hour? | Maths - Round the Clock", "BBC Bitesize for Teachers", 8, 2542, 9),
+      v("ML6r7BEZo7M", "Calculating Elapsed Time Using a Timeline | EasyTeaching", "EasyTeaching", 6, 419889, 2547),
+      v("forUuc1R688", "Finding the Duration of Time | KS2 Maths | Telling the Time", "CENTURY Tech", 6, 25696, 119),
+      v("Es8BzhzsJyU", "How Do You Calculate Durations of Time? | KS2 Maths Concept for Kids", "Twinkl Educational Publishing", 4, 18913, 62),
+      v("2SgF_lY4rkE", "Using A Number Line To Solve Time Duration Problems", "Third Space Learning", 3, 1146, 3)
+    ],
+    "time/units": [
+      v("JFd8X_DGfxQ", "Clocks and calendars | Maths - Round the Clock", "BBC Bitesize for Teachers", 8, 4665, 13),
+      v("heJ27kLfkzU", "What is a minute? | Maths - Round the Clock", "BBC Bitesize for Teachers", 6, 2352, 5),
+      v("i6VpG1NZ9w8", "What is a leap year and why do they happen? | Newsround", "BBC Newsround", 1, 14137, 31),
+      v("drH3_Flt85g", "Days in the Months Song", "KidsTV123", 2, 2321001, 3614),
+      v("uIBjRvoifes", "How Do You Convert Units of Time? | KS2 Maths Concept for Kids", "Twinkl Educational Publishing", 6, 13955, 75)
     ]
   };
   var picks = NA.videoPicks || {};
