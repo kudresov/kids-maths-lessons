@@ -90,8 +90,12 @@
     { id: 'lavender', slot: 'colour', name: 'Lavender', price: 350, body: '#E2D4FF' },
     { id: 'snow', slot: 'colour', name: 'Snowball', price: 300, season: 'christmas', body: '#FFFFFF' },
     { id: 'pumpkinbody', slot: 'colour', name: 'Pumpkin', price: 300, season: 'halloween', body: '#FFC48A' },
-    { id: 'golden', slot: 'colour', name: 'Golden Mochi', price: 2000, needs: { gold: 10 }, body: '#FFD45E' }
+    { id: 'golden', slot: 'colour', name: 'Golden Mochi', price: 2000, needs: { gold: 10 }, body: '#FFD45E' },
+    // Any hue the child picks, but saturation and lightness are fixed so it always stays pastel.
+    { id: 'paint', slot: 'colour', name: 'Mix your own', price: 500, paint: true }
   ];
+  var HUE = 300;
+  function pastel(h) { return 'hsl(' + Math.round(h == null ? HUE : h) + ', 85%, 87%)'; }
   // Price sets the tier; the best items also need an achievement (badges, gold badges, a finished world), not just coins.
   var TIERS = [{ id: 'common', label: 'Common', max: 120 }, { id: 'rare', label: 'Rare', max: 350 }, { id: 'epic', label: 'Epic', max: 800 }, { id: 'legendary', label: 'Legendary', max: Infinity }];
   function tier(it) { for (var i = 0; i < TIERS.length; i++) if (it.price <= TIERS[i].max) return TIERS[i]; }
@@ -102,7 +106,7 @@
 
   function draw(outfit, mood, opts) {
     outfit = outfit || {}; mood = mood || 'happy'; opts = opts || {};
-    var fill = (byId[outfit.colour] || byId.cream).body;
+    var fill = outfit.colour === 'paint' ? pastel(outfit.hue) : (byId[outfit.colour] || byId.cream).body;
     var up = mood === 'cheer' || mood === 'wow';
     var arm = up ? [[13, 58], [107, 58]] : [[16, 82], [104, 82]];
     var o = '<svg class="bud ' + mood + (opts.cls ? ' ' + opts.cls : '') + '" viewBox="-10 -24 140 144" role="img" aria-label="' + (opts.label || 'Mochi') + '">';
@@ -137,5 +141,5 @@
     return '';
   }
 
-  NA.mochi = { draw: draw, tier: tier, items: ITEMS, item: function (id) { return byId[id]; }, slots: SLOTS, seasons: SEASONS, inSeason: inSeason, backIn: backIn, month: month };
+  NA.mochi = { draw: draw, tier: tier, items: ITEMS, item: function (id) { return byId[id]; }, slots: SLOTS, seasons: SEASONS, inSeason: inSeason, backIn: backIn, month: month, pastel: pastel };
 })();

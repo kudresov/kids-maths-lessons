@@ -94,6 +94,10 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:4px solid 
 .stageside{flex:1;display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}
 .stageact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .stageact .primary{min-height:48px}
+.huewrap{display:flex;flex-direction:column;gap:4px;width:100%;font-size:.9rem;font-weight:700}
+.huebar{-webkit-appearance:none;appearance:none;width:100%;max-width:280px;height:22px;border:2px solid var(--line);border-radius:12px;margin:0}
+.huebar::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #3B2F4A;cursor:pointer}
+.huebar::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #3B2F4A;cursor:pointer}
 .seasonbar{background:var(--soft-green);border:2px solid var(--green);border-radius:16px;padding:10px 14px;margin:0 0 6px}
 .shelf h2{font-size:22px;margin:18px 0 8px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}

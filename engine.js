@@ -944,8 +944,20 @@
           confetti(['💖', '✨', '⭐']); NA.sound.win(); redraw('Yay! I love my ' + esc(sel.name.toLowerCase()) + '! Thank you! 💖', 'wow');
         } }, 'Buy for ' + sel.price + ' ' + COIN + ''));
         side.appendChild(act);
+        if (sel.paint && owned(sel)) side.appendChild(paintSlider());
       }
       stage.appendChild(side);
+    }
+    // Dragging repaints only the stage figure, so the slider keeps the finger; shelves catch up on release.
+    function paintSlider() {
+      var r = el('input', { type: 'range', min: '0', max: '359', step: '1', value: String(S.outfit.hue == null ? 300 : S.outfit.hue), class: 'huebar', 'aria-label': 'Pick Mochi\'s colour' });
+      var bg = []; for (var h = 0; h <= 360; h += 30) bg.push(M.pastel(h)); r.style.background = 'linear-gradient(90deg,' + bg.join(',') + ')';
+      r.oninput = function () {
+        S.outfit.hue = +r.value; S.outfit.colour = 'paint'; save();
+        stage.querySelector('.stagefig').innerHTML = mochi('happy', '', S.outfit);
+      };
+      r.onchange = function () { drawShelves(); };
+      return el('label', { class: 'huewrap' }, '<span>Slide to pick a colour</span>').appendChild(r).parentNode;
     }
     var live = M.items.filter(function (it) { return it.season && M.inSeason(it, t); }).map(function (it) { return it.season; });
     var labels = live.filter(function (x, i) { return live.indexOf(x) === i; }).map(function (k) { return M.seasons[k].label; });
@@ -960,7 +972,7 @@
         var sec = el('section', { class: 'shelf' }); sec.appendChild(el('h2', {}, slot.title));
         var grid = el('div', { class: 'sgrid' });
         list.forEach(function (it) {
-          var st = status(it), o = { colour: S.outfit.colour }; o[it.slot] = it.id;
+          var st = status(it), o = { colour: S.outfit.colour, hue: S.outfit.hue }; o[it.slot] = it.id;
           var tr = M.tier(it);
           var b = el('button', { type: 'button', class: 'sitem ' + st.cls + ' t-' + tr.id + (sel === it ? ' sel' : ''), 'aria-label': it.name + ', ' + tr.label + ', ' + st.say },
             (it.season ? '<span class="stag">' + M.seasons[it.season].label.split(' ')[0] + '</span>' : '') + (it.price ? '<span class="tchip">' + tr.label + '</span>' : '') + mochi('happy', 'mini', o) + '<b>' + esc(it.name) + '</b><small>' + st.txt + '</small>');
