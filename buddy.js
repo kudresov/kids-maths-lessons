@@ -111,9 +111,9 @@
     o += '<path d="M60 30 C92 30 106 52 106 74 C106 96 88 106 60 106 C32 106 14 96 14 74 C14 52 28 30 60 30 Z" fill="' + fill + '"' + ST + '/>';
     o += '<ellipse cx="32" cy="80" rx="7" ry="4" fill="#FF8FAB" opacity=".75"/><ellipse cx="88" cy="80" rx="7" ry="4" fill="#FF8FAB" opacity=".75"/>';
     if (mood === 'cheer') o += '<path d="M38 70 Q44 61 50 70 M70 70 Q76 61 82 70" stroke="' + INK + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
-    else if (mood === 'think') o += '<ellipse cx="45" cy="67" rx="4.5" ry="5.5" fill="' + INK + '"/><ellipse cx="77" cy="67" rx="4.5" ry="5.5" fill="' + INK + '"/><circle cx="46.5" cy="65" r="1.6" fill="#fff"/><circle cx="78.5" cy="65" r="1.6" fill="#fff"/><path d="M38 57 Q44 54 50 57" stroke="' + INK + '" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
-    else if (mood === 'wow') o += '<circle cx="44" cy="68" r="7.5" fill="' + INK + '"/><circle cx="76" cy="68" r="7.5" fill="' + INK + '"/><circle cx="46.5" cy="65" r="2.8" fill="#fff"/><circle cx="78.5" cy="65" r="2.8" fill="#fff"/><circle cx="41.5" cy="71" r="1.4" fill="#fff"/><circle cx="73.5" cy="71" r="1.4" fill="#fff"/>';
-    else o += '<ellipse cx="44" cy="68" rx="5.5" ry="6.5" fill="' + INK + '"/><ellipse cx="76" cy="68" rx="5.5" ry="6.5" fill="' + INK + '"/><circle cx="46" cy="65.5" r="2" fill="#fff"/><circle cx="78" cy="65.5" r="2" fill="#fff"/><circle cx="42.5" cy="70" r="1" fill="#fff"/><circle cx="74.5" cy="70" r="1" fill="#fff"/>';
+    else if (mood === 'think') o += '<circle cx="45" cy="67" r="4.5" fill="' + INK + '"/><circle cx="77" cy="67" r="4.5" fill="' + INK + '"/><path d="M38 57 Q44 54 50 57" stroke="' + INK + '" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+    else if (mood === 'wow') o += '<circle cx="44" cy="68" r="6.5" fill="' + INK + '"/><circle cx="76" cy="68" r="6.5" fill="' + INK + '"/>';
+    else o += '<circle cx="44" cy="68" r="5" fill="' + INK + '"/><circle cx="76" cy="68" r="5" fill="' + INK + '"/>';
     if (mood === 'cheer') o += '<path d="M53 77 Q60 91 67 77 Z" fill="#7A2E3F"' + ST2 + '/><path d="M56 83 Q60 81 64 83 Q62 87 60 87 Q58 87 56 83 Z" fill="#FF8FAB"/>';
     else if (mood === 'think') o += '<path d="M54 81 Q57 79 60 81 Q63 83 66 81" stroke="' + INK + '" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
     else if (mood === 'wow') o += '<ellipse cx="60" cy="82" rx="4" ry="5" fill="#7A2E3F"' + ST2 + '/>';
